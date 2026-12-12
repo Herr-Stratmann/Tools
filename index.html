@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkzeuge für den Unterricht – CJD Christophorusschule Versmold</title>
+<meta name="description" content="Kleine Werkzeuge für Unterricht und Beamer: allgemein, Erdkunde und Spanisch. Laufen im Browser, ohne Konto und ohne Server.">
+<link rel="icon" href="assets/logo-cjd-blau.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/cjd.css">
+<style>
+  /* ---------- Titel mit asymmetrischen Elementen ---------- */
+  .titel {
+    position: relative;
+    max-width: var(--mass); margin: 0 auto;
+    padding: var(--space-6) var(--space-4) var(--space-5);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: var(--space-5);
+    align-items: end;
+  }
+  .titel h1 {
+    font-weight: 800;
+    font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4rem);
+    line-height: 1.02; letter-spacing: -.01em;
+  }
+  .titel__lead { margin: var(--space-3) 0 0; font-size: 1.125rem; max-width: 34rem; }
+  .titel__flaeche { display: block; width: 100%; height: auto; }
+  .titel__flaeche .mul { mix-blend-mode: multiply; }
+
+  /* ---------- Sprungleiste zu den Fächern ---------- */
+  .faecher {
+    max-width: var(--mass); margin: 0 auto; padding: 0 var(--space-4);
+  }
+  .faecher ul {
+    list-style: none; margin: 0; padding: var(--space-3) 0;
+    display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .faecher a { display: inline-flex; align-items: baseline; gap: var(--space-2); font-size: 1.0625rem; }
+  .faecher .anzahl { font-weight: 400; font-size: .875rem; color: var(--text-leise); }
+  .faecher .marke { width: .75rem; height: .75rem; align-self: center; clip-path: polygon(0 12%, 100% 0, 100% 100%, 8% 100%); }
+
+  /* ---------- Fachabschnitte ---------- */
+  main { max-width: var(--mass); margin: 0 auto; padding: 0 var(--space-4) var(--space-7); }
+  .fach {
+    display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-5);
+    padding: var(--space-6) 0; border-bottom: 1px solid var(--border);
+    scroll-margin-top: var(--space-4);
+  }
+  .fach:last-of-type { border-bottom: 0; }
+  .fach__kopf h2 { font-size: 1.75rem; font-weight: 700; }
+  .fach__kopf p { margin: var(--space-2) 0 0; font-size: .9375rem; color: var(--text-leise); }
+  .fach__kopf .marke { display: block; width: 2.5rem; height: .5rem; margin-bottom: var(--space-3); clip-path: polygon(0 0, 100% 30%, 96% 100%, 0 100%); }
+
+  .marke--allgemein { background: var(--cjd-blau); }
+  .marke--erdkunde { background: var(--cjd-gruen); }
+  .marke--spanisch { background: var(--blau-900); }
+
+  .werkzeuge { list-style: none; margin: 0; padding: 0; }
+
+  /* Ein Werkzeug: Text links, Vorschau rechts – keine Kachel */
+  .werkzeug {
+    display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-5);
+    align-items: center;
+  }
+  .werkzeug + .werkzeug { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--border); }
+  .werkzeug h3 { font-size: 1.5rem; font-weight: 700; }
+  .werkzeug h3 a { color: inherit; }
+  .werkzeug__text p { margin: var(--space-2) 0 0; }
+  .werkzeug__merkmale {
+    list-style: none; margin: var(--space-3) 0 0; padding: 0;
+    display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3);
+    font-size: .8125rem; color: var(--text-leise);
+  }
+  .werkzeug__merkmale li:not(:last-child)::after { content: "·"; margin-left: var(--space-3); }
+  .werkzeug__aktion { margin-top: var(--space-4); display: flex; gap: var(--space-3); flex-wrap: wrap; }
+  .status {
+    display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    background: var(--cjd-gruen); color: var(--on-gruen); padding: 1px 8px; vertical-align: middle; margin-left: var(--space-2);
+  }
+
+  /* Vorschau der Klausur-Uhr: zeigt, was auf dem Beamer steht */
+  .vorschau {
+    display: block; color: inherit; font-weight: 400;
+    background: var(--surface-tint); padding: var(--space-4);
+    border-left: 6px solid var(--cjd-blau);
+  }
+  .vorschau:hover { text-decoration: none; color: inherit; background: var(--blau-10); }
+  .vorschau__kurs { font-size: .8125rem; font-weight: 700; color: var(--heading); }
+  .vorschau__abgabe { font-size: .8125rem; }
+  .vorschau__noch { margin-top: var(--space-2); font-size: .8125rem; }
+  .vorschau__zeit { font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--heading); font-variant-numeric: tabular-nums; }
+  .vorschau__balken { margin-top: var(--space-3); height: 8px; background: var(--weiss); }
+  .vorschau__balken span { display: block; height: 100%; width: 62%; background: var(--cjd-blau); }
+  .vorschau__verl { margin-top: var(--space-3); font-size: .75rem; border: 1px dashed var(--schwarz-50); padding: 2px 8px; display: inline-block; }
+
+  .leer { margin: 0; padding: var(--space-4) 0; color: var(--text-leise); max-width: 36rem; }
+  .leer strong { color: var(--text); }
+
+  /* ---------- Fuß ---------- */
+  .fuss { background: var(--surface-tint); }
+  .fuss__innen {
+    max-width: var(--mass); margin: 0 auto; padding: var(--space-6) var(--space-4);
+    font-size: .875rem;
+  }
+  .fuss h2 { font-size: 1.125rem; margin-bottom: var(--space-2); }
+  .fuss p { margin: 0; max-width: 40rem; }
+
+  @media (max-width: 860px) {
+    .titel { grid-template-columns: 1fr; padding-top: var(--space-5); }
+    .titel__flaeche { max-width: 26rem; }
+    .fach { grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-5) 0; }
+    .werkzeug { grid-template-columns: 1fr; }
+    .vorschau { max-width: 22rem; }
+  }
+  @media (max-width: 560px) {
+    .kopfleiste { padding: var(--space-3); }
+    .kopfleiste__logo { width: 88px; }
+    .kopfleiste__absender { padding-left: var(--space-3); font-size: .8125rem; }
+    .kopfleiste__absender span { display: none; }
+    .titel, .faecher, main { padding-left: var(--space-3); padding-right: var(--space-3); }
+    .fuss__innen { padding: var(--space-5) var(--space-3); }
+  }
+</style>
+</head>
+<body>
+
+<header class="kopfleiste">
+  <a class="kopfleiste__marke" href="./" aria-label="Startseite: Werkzeuge für den Unterricht">
+    <img class="kopfleiste__logo" src="assets/logo-cjd-blau.svg" alt="CJD – Das Bildungs- und Sozialunternehmen" width="142" height="72">
+    <span class="kopfleiste__absender"><strong>CJD Christophorusschule Versmold</strong><span>Werkzeuge für den Unterricht</span></span>
+  </a>
+</header>
+
+<section class="titel" aria-labelledby="titel">
+  <div>
+    <h1 id="titel">Werkzeuge für den Unterricht</h1>
+    <p class="titel__lead">Kleine Helfer für Klassenraum und Beamer. Sie laufen direkt im Browser, brauchen kein Konto und schicken keine Daten an einen Server.</p>
+  </div>
+  <!-- Asymmetrische Elemente: schräge Flächen, Überschneidungen multipliziert -->
+  <svg class="titel__flaeche" viewBox="0 0 416 200" aria-hidden="true" focusable="false">
+    <rect x="0" y="40" width="416" height="160" fill="#f2f7fa"/>
+    <polygon class="mul" points="0,92 214,112 236,200 0,200" fill="#b3b3b3"/>
+    <polygon class="mul" points="150,70 330,20 344,200 168,200" fill="#006b99"/>
+    <polygon class="mul" points="300,58 416,34 416,200 308,200" fill="#96c21c"/>
+  </svg>
+</section>
+
+<nav class="faecher" aria-label="Fächer">
+  <ul>
+    <li><a href="#allgemein"><span class="marke marke--allgemein" aria-hidden="true"></span>Allgemein <span class="anzahl">1 Werkzeug</span></a></li>
+    <li><a href="#erdkunde"><span class="marke marke--erdkunde" aria-hidden="true"></span>Erdkunde <span class="anzahl">in Vorbereitung</span></a></li>
+    <li><a href="#spanisch"><span class="marke marke--spanisch" aria-hidden="true"></span>Spanisch <span class="anzahl">in Vorbereitung</span></a></li>
+  </ul>
+</nav>
+
+<main>
+  <!--
+    Neues Werkzeug eintragen: einen <li class="werkzeug"> in die Liste des Fachs kopieren
+    und die Zählung in der Sprungleiste oben anpassen.
+  -->
+  <section class="fach" id="allgemein" aria-labelledby="h-allgemein">
+    <div class="fach__kopf">
+      <span class="marke marke--allgemein" aria-hidden="true"></span>
+      <h2 id="h-allgemein">Allgemein</h2>
+      <p>Für alle Fächer: Klausuren, Organisation, Klassenraum.</p>
+    </div>
+    <ul class="werkzeuge">
+      <li class="werkzeug">
+        <div class="werkzeug__text">
+          <h3><a href="klausur-uhr/">Klausur-Uhr</a><span class="status">Beta</span></h3>
+          <p>Die Uhr für den Beamer: Abgabezeit, Restzeit und Fortschritt für bis zu sechs Kurse im Raum. Zeitverlängerungen erscheinen ohne Namen, Hinweise stehen daneben. Dazu Warnungen 30, 10 und 5 Minuten vor Schluss, Unterbrechen mit Zeitausgleich und eine WC-Anzeige.</p>
+          <ul class="werkzeug__merkmale">
+            <li>für den Beamer</li>
+            <li>läuft offline</li>
+            <li>Speicherung nur im Browser</li>
+          </ul>
+          <div class="werkzeug__aktion">
+            <a class="knopf knopf--primaer" href="klausur-uhr/">Klausur-Uhr öffnen</a>
+          </div>
+        </div>
+        <a class="vorschau" href="klausur-uhr/" tabindex="-1" aria-hidden="true">
+          <div class="vorschau__kurs">Q1 Erdkunde GK</div>
+          <div class="vorschau__abgabe">Abgabe 12:15 Uhr</div>
+          <div class="vorschau__noch">noch</div>
+          <div class="vorschau__zeit">1 h 12 min</div>
+          <div class="vorschau__balken"><span></span></div>
+          <div class="vorschau__verl">Zeitverlängerung +20 min · 12:35 Uhr</div>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="fach" id="erdkunde" aria-labelledby="h-erdkunde">
+    <div class="fach__kopf">
+      <span class="marke marke--erdkunde" aria-hidden="true"></span>
+      <h2 id="h-erdkunde">Erdkunde</h2>
+      <p>Karten, Räume, Daten – für Sekundarstufe I und Oberstufe.</p>
+    </div>
+    <ul class="werkzeuge">
+      <li><p class="leer"><strong>Noch kein Werkzeug.</strong> Neue Werkzeuge für Erdkunde erscheinen hier.</p></li>
+    </ul>
+  </section>
+
+  <section class="fach" id="spanisch" aria-labelledby="h-spanisch">
+    <div class="fach__kopf">
+      <span class="marke marke--spanisch" aria-hidden="true"></span>
+      <h2 id="h-spanisch">Spanisch</h2>
+      <p>Wortschatz, Grammatik und Sprechanlässe.</p>
+    </div>
+    <ul class="werkzeuge">
+      <li><p class="leer"><strong>Noch kein Werkzeug.</strong> Neue Werkzeuge für Spanisch erscheinen hier.</p></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="fuss">
+  <div class="fuss__innen">
+    <div>
+      <h2>Datenschutz</h2>
+      <p>Alle Werkzeuge arbeiten nur in deinem Browser. Eingaben bleiben auf diesem Gerät (im lokalen Speicher des Browsers) und werden nicht übertragen. Bitte trotzdem keine Namen von Schülerinnen und Schülern eintragen.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

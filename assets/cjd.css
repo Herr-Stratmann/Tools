@@ -1,0 +1,119 @@
+/* Gemeinsame Basis aller Werkzeuge – nach dem CJD Corporate Design.
+   Farben, Schrift und Abstände kommen aus dem Designsystem „CJD Corporate Design“.
+   Regeln: keine Verläufe, keine Schatten, Ecken kantig (Bedienelemente 3px),
+   Überschriften in CJD-Blau, Text in 80 % Schwarz, Grün nie als Textfarbe. */
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("fonts/open-sans-latin.woff2") format("woff2");
+}
+
+:root {
+  /* Markenfarben */
+  --cjd-blau: #006b99;
+  --blau-900: #0d4e6e;
+  --blau-800: #0d5a81;
+  --blau-400: #2c8cbe;
+  --blau-300: #2c9bd2;
+  --blau-50: #f2f7fa;
+  --blau-10: #e6f0f5;
+  --cjd-gruen: #96c21c;
+  --gruen-700: #61af2a;
+  --gruen-600: #79b925;
+  --gruen-200: #c6db8c;
+  --gruen-10: #f5f9e8;
+  --schwarz-80: #333333;
+  --schwarz-50: #808080;
+  --schwarz-30: #b3b3b3;
+  --schwarz-20: #cccccc;
+  --schwarz-10: #e6e6e6;
+  --weiss: #ffffff;
+
+  /* Rollen */
+  --text: var(--schwarz-80);
+  --text-leise: #5c5c5c;            /* 6.4:1 auf Weiß, für Nebeninfos */
+  --heading: var(--cjd-blau);
+  --surface: var(--weiss);
+  --surface-tint: var(--blau-50);
+  --link: var(--cjd-blau);
+  --link-hover: #084d6a;
+  --border: var(--schwarz-20);
+  --focus: var(--blau-400);
+  --on-blau: var(--weiss);
+  --on-gruen: var(--schwarz-80);
+
+  /* Schrift */
+  --font-sans: "Open Sans", Verdana, Arial, sans-serif;
+  --font-serif: "PT Serif", Georgia, serif;
+
+  /* Abstände (4/8er-Raster) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 80px;
+
+  --radius-sm: 3px;
+  --mass: 68rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 400 1rem/1.6 var(--font-sans);
+  color: var(--text);
+  background: var(--surface);
+}
+
+h1, h2, h3 { color: var(--heading); margin: 0; line-height: 1.2; }
+
+a { color: var(--link); font-weight: 700; text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Kopfleiste: Logo oben links, auf Weiß, mit Schutzzone */
+.kopfleiste {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  max-width: var(--mass); margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+.kopfleiste__marke { display: flex; align-items: center; gap: var(--space-4); color: inherit; font-weight: 400; }
+.kopfleiste__marke:hover { text-decoration: none; }
+.kopfleiste__logo { width: 112px; height: auto; display: block; }
+.kopfleiste__absender {
+  border-left: 1px solid var(--border); padding-left: var(--space-4);
+  font-size: .875rem; line-height: 1.35; color: var(--text);
+}
+.kopfleiste__absender strong { display: block; color: var(--heading); font-weight: 700; font-size: 1rem; }
+.kopfleiste__nav { display: flex; gap: var(--space-3); align-items: center; font-size: .875rem; }
+
+/* Knöpfe (nur Web) */
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 2.6rem; padding: 0 var(--space-3);
+  font: 700 .875rem/1.2 var(--font-sans);
+  border-radius: var(--radius-sm); border: 2px solid var(--cjd-blau);
+  background: var(--weiss); color: var(--cjd-blau);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.knopf:hover { background: var(--blau-50); color: var(--link-hover); text-decoration: none; }
+.knopf--primaer { background: var(--cjd-blau); color: var(--on-blau); }
+.knopf--primaer:hover { background: var(--blau-900); border-color: var(--blau-900); color: var(--on-blau); }
+.knopf--akzent { background: var(--cjd-gruen); border-color: var(--cjd-gruen); color: var(--on-gruen); }
+.knopf--akzent:hover { background: var(--gruen-600); border-color: var(--gruen-600); color: var(--on-gruen); }
+.knopf--still { border-color: transparent; background: transparent; }
+.knopf--klein { min-height: 2.2rem; padding: 0 .75rem; font-size: .8125rem; }
+.knopf[disabled] { background: var(--schwarz-10); border-color: transparent; color: var(--schwarz-50); cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

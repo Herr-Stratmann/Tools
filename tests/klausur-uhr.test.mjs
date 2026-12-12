@@ -548,6 +548,105 @@ console.log('Ruhige Ansicht');
   await ctx.close();
 }
 
+console.log('Kachel schließen');
+{
+  const sp = { titel: 'Klausur', ansicht: 'uhr', pause: null, wc: null, hinweise: ['Name und Datum auf jedes Blatt'], opt: {},
+    kurse: [
+      { id: 'a', name: 'Q1 Erdkunde GK', beginn: T0 - 50 * MIN, dauer: 45, verl: [], plus: 0, vplus: 0 },          // um
+      { id: 'b', name: 'Q2 Erdkunde LK', beginn: T0 - 60 * MIN, dauer: 135, verl: [], plus: 0, vplus: 0 },         // läuft
+      { id: 'c', name: '9b Spanisch', beginn: T0 - 30 * MIN, dauer: 45, verl: [], plus: 0, vplus: 0 },             // noch 15 min
+      { id: 'd', name: 'EF Spanisch', beginn: T0 - 10 * MIN, dauer: 90, verl: [], plus: 0, vplus: 0 }
+    ] };
+  const { ctx, page } = await neueSeite({ zeit: T0, speicher: sp });
+  await page.goto(URL_UHR);
+  await page.clock.runFor(1000);
+  const breite = () => page.locator('.uhr-karte').first().evaluate(n => n.getBoundingClientRect().width);
+
+  await test('Abgelaufener Kurs schließt ohne Rückfrage, die übrigen werden größer', async () => {
+    assert.equal(await page.locator('.uhr-karte').count(), 4);
+    assert.ok(await page.locator('.karten').evaluate(n => n.classList.contains('viele')));
+    const vorher = await breite();
+    await page.getByRole('button', { name: 'Q1 Erdkunde GK schließen' }).click();
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    assert.equal(await page.locator('.uhr-karte').count(), 3);
+    assert.ok(!(await page.locator('.karten').evaluate(n => n.classList.contains('viele'))));
+    assert.ok(await breite() > vorher * 1.2, 'Karten breiter');
+    await assertText(page.getByRole('button', { name: /Geschlossene Kurse/ }), 'Geschlossene Kurse (1)');
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('klausuruhr')).kurse.map(k => k.zu)), [true, false, false, false]);
+  });
+
+  await test('Laufender Kurs: Rückfrage, Abbrechen lässt die Kachel stehen', async () => {
+    await page.getByRole('button', { name: 'Q2 Erdkunde LK schließen' }).click();
+    await assertText(page.locator('dialog[open]'), 'Die Zeit dieses Kurses läuft noch (Abgabe 11:15 Uhr)');
+    await page.locator('dialog[open]').getByRole('button', { name: 'Abbrechen' }).click();
+    assert.equal(await page.locator('.uhr-karte').count(), 3);
+    await page.getByRole('button', { name: 'Q2 Erdkunde LK schließen' }).click();
+    await page.locator('dialog[open]').getByRole('button', { name: 'Schließen', exact: true }).click();
+    assert.equal(await page.locator('.uhr-karte').count(), 2);
+    await assertText(page.getByRole('button', { name: /Geschlossene Kurse/ }), 'Geschlossene Kurse (2)');
+  });
+
+  await test('Geschlossene Kurse melden keine Warnungen', async () => {
+    await page.getByRole('button', { name: '9b Spanisch schließen' }).click();
+    await page.locator('dialog[open]').getByRole('button', { name: 'Schließen', exact: true }).click();
+    assert.equal(await page.locator('.uhr-karte').count(), 1);
+    assert.ok(await page.locator('.karten').evaluate(n => n.classList.contains('einzeln')));
+    await assertText(page.locator('.k-name'), 'EF Spanisch');
+    assert.equal(await page.locator('.k-schliessen').count(), 0, 'letzte Kachel lässt sich nicht schließen');
+    await page.clock.runFor(5 * MIN + 1000);   // 9b Spanisch: noch 10 Minuten
+    assert.equal(await page.locator('#ansage').isVisible(), false);
+  });
+
+  await test('Nach dem Neuladen bleiben Kacheln geschlossen; „Wieder zeigen“', async () => {
+    await page.reload();
+    await page.clock.runFor(500);
+    assert.equal(await page.locator('.uhr-karte').count(), 1);
+    await page.getByRole('button', { name: /Geschlossene Kurse/ }).click();
+    await page.getByRole('button', { name: 'Q2 Erdkunde LK wieder zeigen' }).click();
+    assert.equal(await page.locator('.uhr-karte').count(), 2);
+    await assertText(page.locator('.uhr-karte').nth(0).locator('.k-name'), 'Q2 Erdkunde LK');
+  });
+
+  await test('Einrichten zeigt geschlossene Kurse und öffnet sie wieder', async () => {
+    await page.getByRole('button', { name: '← Einrichten' }).click();
+    assert.equal(await page.locator('.kurs__zu').count(), 2);
+    await page.locator('.kurs').nth(0).getByRole('button', { name: 'Wieder zeigen' }).click();
+    assert.equal(await page.locator('.kurs__zu').count(), 1);
+    await page.click('#starten');
+    await page.clock.runFor(500);
+    assert.equal(await page.locator('.uhr-karte').count(), 3);
+  });
+
+  await test('Prüfen: ein Kurs oder alle geschlossen → alle offen; Übergabe trägt „zu“', async () => {
+    const r = await page.evaluate(async () => {
+      const K = window.KlausurUhr;
+      const eins = K.pruefen({ kurse: [{ id: 'a', beginn: 0, dauer: 90, zu: true }] }).kurse.map(k => k.zu);
+      const alle = K.pruefen({ kurse: [{ id: 'a', zu: true }, { id: 'b', zu: true }] }).kurse.map(k => k.zu);
+      const teil = K.pruefen({ kurse: [{ id: 'a', zu: true }, { id: 'b', zu: 'ja' }] }).kurse.map(k => k.zu);
+      const ueb = await K.uebergabeLesen(await K.uebergabeKodieren(K.zustandLesen()));
+      return [eins, alle, teil, ueb.kurse.map(k => k.zu)];
+    });
+    assert.deepEqual(r, [[false], [false, false], [true, false], [false, false, true, false]]);
+  });
+
+  await test('Tageswechsel öffnet alle Kacheln wieder', async () => {
+    const r = await page.evaluate(t => {
+      const K = window.KlausurUhr;
+      const S = { kurse: [{ id: 'a', beginn: t - 86400000, dauer: 90, verl: [], plus: 0, vplus: 0, hplus: 0, zu: true },
+                          { id: 'b', beginn: t - 86400000, dauer: 90, verl: [], plus: 0, vplus: 0, hplus: 0, zu: false }] };
+      K.tageswechsel(S, t);
+      return S.kurse.map(k => k.zu);
+    }, T0);
+    assert.deepEqual(r, [false, false]);
+  });
+  if (BILDER) {
+    await page.getByRole('button', { name: '9b Spanisch schließen' }).click().catch(() => {});
+    await page.clock.runFor(500);
+    await bild(page, 'uhr-1280x720-kachel-geschlossen');
+  }
+  await ctx.close();
+}
+
 if (BILDER) {
   console.log('Bildschirmfotos');
   fs.mkdirSync(bildOrdner, { recursive: true });

@@ -174,6 +174,18 @@
   .karten.einzeln .k-zeit.mittel { font-size: clamp(2.2rem, 13cqi, 11rem); }
   .karten.einzeln .k-zeit.satz { font-size: clamp(1.6rem, 8.5cqi, 6.5rem); }
   .k-name { font-size: clamp(1.15rem, 6cqi, 2.2rem); font-weight: 800; line-height: 1.15; }
+  /* Kachel schließen (nur bei mehreren Kursen) */
+  .k-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+  .k-kopf .k-name { min-width: 0; }
+  .k-schliessen { flex: none; margin: -.25rem -.5rem 0 0; color: var(--text-leise); }
+  @media (hover: hover) and (pointer: fine) {
+    .k-schliessen { opacity: .55; transition: opacity .2s; }
+    .uhr-karte:hover .k-schliessen, .k-schliessen:focus-visible, .uhr-karte.fertig .k-schliessen { opacity: 1; }
+  }
+  .uhr-karte.letzte .k-schliessen { color: var(--on-blau); }
+  .zu-liste { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
+  .zu-liste li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .kurs__zu { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); background: var(--surface); border-left: 4px solid var(--cjd-gruen); }
   .k-abgabe { font-size: clamp(1rem, 4.6cqi, 1.9rem); }
   .k-abgabe b { font-weight: 800; }
   .k-abgabe__neben { font-size: .7em; color: var(--text-leise); }
@@ -550,7 +562,7 @@
     S.kurse.forEach(function (k) {
       var b = new Date(k.beginn), d = new Date(t);
       d.setHours(b.getHours(), b.getMinutes(), 0, 0);
-      k.beginn = d.getTime(); zuruecksetzen(k);
+      k.beginn = d.getTime(); zuruecksetzen(k); k.zu = false;
     });
     S.pause = null; S.wc = null; S.ansicht = 'einrichten';
     return true;
@@ -560,7 +572,7 @@
      Zustand: laden, prüfen, sichern
      ------------------------------------------------------------------ */
   function neuerKurs(beginn) {
-    return { id: neueId(), name: '', beginn: beginn || aufFuenf(jetzt()), dauer: 90, org: false, hmf: 0, verl: [], plus: 0, vplus: 0, hplus: 0 };
+    return { id: neueId(), name: '', beginn: beginn || aufFuenf(jetzt()), dauer: 90, org: false, hmf: 0, verl: [], plus: 0, vplus: 0, hplus: 0, zu: false };
   }
   function standard() {
     return {
@@ -592,13 +604,16 @@
           vplus: zahl(k.vplus, 0, 600 * MIN, 0),
           org: k.org === true,
           hmf: zahl(k.hmf, 0, 595, 0),
-          hplus: zahl(k.hplus, -600 * MIN, 600 * MIN, 0)
+          hplus: zahl(k.hplus, -600 * MIN, 600 * MIN, 0),
+          zu: k.zu === true
         };
       });
       s.kurse.forEach(function (k) {
         if (k.hmf && (k.hmf < 5 || k.hmf > k.dauer - 5)) k.hmf = 0;
         if (!k.hmf) k.hplus = 0;
       });
+      // Mindestens eine Kachel bleibt offen; bei nur einem Kurs gibt es nichts zu schließen
+      if (s.kurse.length < 2 || s.kurse.every(function (k) { return k.zu; })) s.kurse.forEach(function (k) { k.zu = false; });
     }
     if (Array.isArray(o.hinweise)) {
       s.hinweise = o.hinweise.filter(function (h) { return typeof h === 'string' && h.trim(); })
@@ -934,10 +949,15 @@
     verlZeichnen();
 
     var entfernen = S.kurse.length > 1 ? el('button', { type: 'button', class: 'knopf knopf--klein knopf--still', text: 'Kurs entfernen',
-      onclick: function () { S.kurse.splice(i, 1); sichern(); einrichten(); } }) : null;
+      onclick: function () { S.kurse.splice(i, 1); S = pruefen(S); sichern(); einrichten(); } }) : null;
+
+    var zuHinweis = k.zu ? el('p', { class: 'kurs__zu' }, 'In der Uhr geschlossen. ',
+      el('button', { type: 'button', class: 'knopf knopf--klein', text: 'Wieder zeigen',
+        onclick: function () { k.zu = false; sichern(); einrichten(); } })) : null;
 
     var karte = el('div', { class: 'kurs', role: 'group', 'aria-labelledby': 'k-titel-' + i },
       el('div', { class: 'kurs__kopf' }, el('h3', { id: 'k-titel-' + i, text: S.kurse.length > 1 ? 'Kurs ' + (i + 1) : 'Angaben' }), entfernen),
+      zuHinweis,
       el('div', { class: 'kurs__raster' },
         el('div', null, el('label', { for: 'k-name-' + i, text: 'Kursname' }), name),
         el('div', null, el('label', { for: 'k-beginn-' + i, text: 'Beginn heute um' }), el('div', { class: 'zeile' }, beginn, jetztKnopf)),
@@ -973,7 +993,8 @@
     var t = jetzt();
     gemeldet = vorbelegen(S.kurse, S.pause || t);
 
-    var n = S.kurse.length;
+    var offen = S.kurse.filter(function (k) { return !k.zu; });
+    var n = offen.length, zuAnzahl = S.kurse.length - n;
     var viele = n >= 4;
     var hatHinweise = S.hinweise.length > 0;
 
@@ -989,9 +1010,13 @@
 
     var karten = el('div', { class: 'karten' + (n === 1 ? ' einzeln' : '') + (viele ? ' viele' : '') });
     S.kurse.forEach(function (k, i) {
+      if (k.zu) return;
       var r = { k: k };
       r.karte = el('article', { class: 'uhr-karte', 'aria-label': kursName(k, i) });
-      if (n > 1 || k.name) r.karte.append(el('h2', { class: 'k-name', text: kursName(k, i) }));
+      var schliessen = n > 1 ? el('button', { type: 'button', class: 'knopf knopf--klein knopf--still k-schliessen',
+        text: 'Schließen', 'aria-label': kursName(k, i) + ' schließen', title: 'Kachel schließen, die übrigen werden größer',
+        onclick: function () { kachelSchliessen(k, i); } }) : null;
+      if (S.kurse.length > 1 || k.name) r.karte.append(el('div', { class: 'k-kopf' }, el('h2', { class: 'k-name', text: kursName(k, i) }), schliessen));
       r.abgabe = el('div', { class: 'k-abgabe' });
       r.noch = el('div', { class: 'k-noch' });
       r.zeit = el('div', { class: 'k-zeit', role: 'timer', 'aria-live': 'off' });
@@ -1033,6 +1058,7 @@
         refs.ansichtKnopf,
         el('button', { type: 'button', class: 'knopf', text: 'Übergeben', onclick: uebergabeDialog }),
         refs.vollbild,
+        zuAnzahl ? el('button', { type: 'button', class: 'knopf', text: 'Geschlossene Kurse (' + zuAnzahl + ')', onclick: geschlosseneDialog }) : null,
         el('span', { class: 'platz' }),
         el('button', { type: 'button', class: 'knopf thema-knopf', onclick: themaWechseln }))));
 
@@ -1078,7 +1104,7 @@
     refs.karten.forEach(function (r) { karteAktualisieren(r, t); });
 
     if (!S.pause && S.opt.warn) {
-      var neu = faellige(S.kurse, t, gemeldet);
+      var neu = faellige(S.kurse, t, gemeldet).filter(function (m) { return !m.kurs.zu; });
       if (neu.length) {
         ansage(neu.map(function (m) { return meldungsText(m, kursName(m.kurs, m.index)); }));
         if (S.opt.ton) ton();
@@ -1180,6 +1206,32 @@
     S.opt.ruhig = !S.opt.ruhig;
     sichern(); tick();
     if (refs && refs.seitlich) refs.seitlich();
+  }
+
+  /* Kachel schließen: Zeit abgelaufen oder alle haben abgegeben. Läuft die Zeit noch, erst nachfragen. */
+  function kachelSchliessen(k, i) {
+    function zu() { k.zu = true; sichern(); uhrZeigen(); }
+    if (zustand(k, S.pause || jetzt()).art === 'um') { zu(); return; }
+    bestaetigen(kursName(k, i) + ' schließen?',
+      'Die Zeit dieses Kurses läuft noch (Abgabe ' + uhrzeit(letztesEnde(k)) + ' Uhr). Nur schließen, wenn alle abgegeben haben. ' +
+      'Warnungen für diesen Kurs entfallen dann. Über „Geschlossene Kurse“ lässt sich die Kachel wieder zeigen.',
+      'Schließen', zu);
+  }
+  function geschlosseneDialog() {
+    var d = el('dialog', { 'aria-labelledby': 'zu-titel' },
+      el('div', { class: 'dialog__innen' },
+        el('h2', { id: 'zu-titel', text: 'Geschlossene Kurse' }),
+        el('ul', { class: 'zu-liste' }, S.kurse.map(function (k, i) {
+          if (!k.zu) return null;
+          return el('li', null, el('span', { text: kursName(k, i) + ' · Abgabe ' + uhrzeit(letztesEnde(k)) + ' Uhr' }),
+            el('button', { type: 'button', class: 'knopf knopf--klein', text: 'Wieder zeigen', 'aria-label': kursName(k, i) + ' wieder zeigen',
+              onclick: function () { k.zu = false; sichern(); d.close(); uhrZeigen(); } }));
+        })),
+        el('div', { class: 'dialog__fuss' },
+          el('button', { type: 'button', class: 'knopf', text: 'Schließen', onclick: function () { d.close(); } }))));
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.append(d);
+    d.showModal();
   }
 
   function wcUmschalten() {

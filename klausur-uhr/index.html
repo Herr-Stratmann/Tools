@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Klausur-Uhr – Werkzeuge für den Unterricht</title>
-<link rel="icon" href="../assets/logo-cjd-blau.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/cjd.css">
 <script>
   // Thema vor dem ersten Zeichnen setzen, damit nichts aufblitzt
@@ -101,8 +100,29 @@
   .neu-kurs { margin-top: var(--space-4); }
 
   .optionen { display: grid; gap: var(--space-2); }
-  .optionen label { display: flex; gap: var(--space-2); align-items: center; font-weight: 400; font-size: 1rem; margin: 0; cursor: pointer; }
-  .optionen input { width: 1.2rem; height: 1.2rem; accent-color: var(--cjd-blau); }
+  .optionen label { display: flex; gap: var(--space-2); align-items: flex-start; font-weight: 400; font-size: 1rem; margin: 0; cursor: pointer; }
+  .optionen input[type="checkbox"] { flex: none; width: 1.2rem; height: 1.2rem; margin-top: .2rem; accent-color: var(--cjd-blau); }
+  .optionen small { display: block; font-size: .8125rem; color: var(--text-leise); }
+  .dauer-zeile { display: flex; gap: var(--space-3); align-items: flex-end; flex-wrap: wrap; }
+  .oder { padding-bottom: .6rem; color: var(--text-leise); font-size: .875rem; }
+  .unterfeld { margin: 0 0 var(--space-2) 1.95rem; padding-left: var(--space-3); border-left: 3px solid var(--cjd-gruen); }
+  .optionen .unterfeld label { display: block; font-weight: 700; font-size: .875rem; margin-bottom: var(--space-1); cursor: default; }
+  .feldfehler { margin: var(--space-3) 0 0; color: #a3001b; font-weight: 700; font-size: .875rem; }
+  .feldfehler:empty { display: none; }
+  :root[data-theme="dark"] .feldfehler { color: #ffb3b3; }
+
+  /* Übergabe */
+  dialog.uebergabe { max-width: min(96vw, 56rem); }
+  .ueb-raster { display: grid; grid-template-columns: minmax(12rem, 22rem) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+  .qr svg { display: block; width: 100%; height: auto; }
+  .ueb-schritte { margin: 0 0 var(--space-3); padding-left: 1.2em; display: grid; gap: var(--space-2); }
+  .ueb-link { font-size: .8125rem; }
+  .ueb-aktion { margin-top: var(--space-2); }
+  .ueb-meldung { margin: var(--space-2) 0 0; font-weight: 700; color: var(--heading); min-height: 1.5em; }
+  .ueb-liste { margin: 0 0 var(--space-3); }
+  dialog .hilfe { font-size: .875rem; color: var(--text-leise); }
+  @media (max-width: 640px) { .ueb-raster { grid-template-columns: 1fr; } .qr { max-width: 18rem; } }
+
 
   .start { margin-top: var(--space-6); display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
   .start .knopf--primaer { min-height: 3rem; font-size: 1rem; padding: 0 var(--space-4); }
@@ -118,7 +138,7 @@
   .uhrzeit { font-size: clamp(1.4rem, 2.4vw, 2.6rem); font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .uhrzeit small { font-size: .55em; font-weight: 600; color: var(--text-leise); }
   .wc { font-size: clamp(.9rem, 1.2vw, 1.2rem); min-height: 2.6em; }
-  .wc[aria-pressed="true"] { background: var(--cjd-blau); border-color: var(--cjd-blau); color: var(--on-blau) !important; }
+  .knopf.wc[aria-pressed="true"] { background: var(--cjd-blau) !important; border-color: var(--cjd-blau) !important; color: var(--on-blau) !important; }
 
   .pause-banner {
     background: var(--cjd-gruen); color: var(--on-gruen);
@@ -155,6 +175,10 @@
   .k-name { font-size: clamp(1.15rem, 6cqi, 2.2rem); font-weight: 800; line-height: 1.15; }
   .k-abgabe { font-size: clamp(1rem, 4.6cqi, 1.9rem); }
   .k-abgabe b { font-weight: 800; }
+  .k-abgabe__neben { font-size: .7em; color: var(--text-leise); }
+  .uhr-karte.letzte .k-abgabe__neben { color: var(--on-blau); }
+  .uhr-karte.im-hmf .k-noch { color: var(--heading); font-weight: 700; }
+  .uhr-karte.letzte.im-hmf .k-noch { color: var(--on-blau); }
   .k-noch { margin-top: .35rem; font-size: clamp(.9rem, 3.6cqi, 1.4rem); color: var(--text-leise); min-height: 1.2em; }
   .k-zeit {
     font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--zeit);
@@ -163,8 +187,9 @@
   }
   .k-zeit.mittel { font-size: clamp(2rem, 13cqi, 7rem); }
   .k-zeit.satz { font-size: clamp(1.5rem, 8.5cqi, 4.4rem); white-space: normal; line-height: 1.1; }
-  .k-balken { margin-top: .7rem; height: clamp(8px, 2.4cqi, 18px); background: var(--spur); overflow: hidden; }
-  .k-balken span { display: block; height: 100%; background: var(--balken); transform-origin: left center; transform: scaleX(var(--anteil, 0)); transition: transform .9s linear; }
+  .k-balken { position: relative; margin-top: .7rem; height: clamp(8px, 2.4cqi, 18px); background: var(--spur); }
+  .k-balken .marke { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--text); }
+  .k-balken .fuell { display: block; height: 100%; background: var(--balken); transform-origin: left center; transform: scaleX(var(--anteil, 0)); transition: transform .9s linear; }
   .k-status { margin-top: .4rem; min-height: 1.3em; font-weight: 700; font-size: clamp(.95rem, 4cqi, 1.6rem); }
   .k-status.leise { font-weight: 400; color: var(--text-leise); }
   .k-verl { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .4rem; }
@@ -185,11 +210,12 @@
   .uhr-karte.letzte { background: var(--cjd-blau); border-color: var(--cjd-blau); color: var(--on-blau); }
   .uhr-karte.letzte :is(.k-name, .k-zeit, .k-noch, .k-anpass) { color: var(--on-blau); }
   .uhr-karte.letzte .k-balken { background: rgba(255, 255, 255, .28); }
-  .uhr-karte.letzte .k-balken span { background: var(--weiss); }
+  .uhr-karte.letzte .k-balken .fuell { background: var(--weiss); }
+  .uhr-karte.letzte .k-balken .marke { background: var(--weiss); }
   .uhr-karte.wartet .k-zeit { color: var(--text); }
   .uhr-karte.wartet .k-balken { opacity: .4; }
   .uhr-karte.um .k-zeit { color: var(--text-leise); }
-  .uhr-karte.um .k-balken span { background: var(--schwarz-30); }
+  .uhr-karte.um .k-balken .fuell { background: var(--schwarz-30); }
   .uhr-karte.um.fertig { opacity: .72; }
 
   .hinweise { background: var(--karte); border-left: 6px solid var(--cjd-gruen); padding: 1rem 1.25rem; align-self: start; }
@@ -197,8 +223,12 @@
   .hinweise ul { margin: 0; padding-left: 1.1em; display: grid; gap: .45rem; font-size: clamp(1rem, 1.5vw, 1.7rem); line-height: 1.3; }
   .uhr-mitte:not(.seitlich) .hinweise ul { display: flex; flex-wrap: wrap; gap: .4rem 2.2rem; }
 
-  .leiste { display: flex; flex-wrap: wrap; gap: .5rem; opacity: .55; transition: opacity .2s; }
-  .leiste:hover, .leiste:focus-within { opacity: 1; }
+  .leiste { display: flex; flex-wrap: wrap; gap: .5rem; }
+  /* Nur mit Maus abblenden: auf Touch-Geräten kein „erst Hover, dann Klick“ */
+  @media (hover: hover) and (pointer: fine) {
+    .leiste { opacity: .55; transition: opacity .2s; }
+    .leiste:hover, .leiste:focus-within { opacity: 1; }
+  }
   .leiste .platz { flex: 1; }
 
   /* Einblendung: Infofahne mit Warnung */
@@ -245,8 +275,7 @@
 
 <header class="kopfleiste seitenkopf">
   <a class="kopfleiste__marke" href="../" aria-label="Zur Übersicht aller Werkzeuge">
-    <img class="kopfleiste__logo" src="../assets/logo-cjd-blau.svg" alt="CJD – Das Bildungs- und Sozialunternehmen" width="142" height="72" style="width:92px">
-    <span class="kopfleiste__absender"><strong>CJD Christophorusschule Versmold</strong>Werkzeuge für den Unterricht</span>
+    <span class="kopfleiste__absender"><strong>Werkzeuge für den Unterricht</strong>CJD Christophorusschule Versmold</span>
   </a>
   <nav class="kopfleiste__nav" aria-label="Seite">
     <a href="../">← Alle Werkzeuge</a>
@@ -270,7 +299,7 @@
   var MIN = 60000;
   var MAX_KURSE = 6, MAX_VERL = 3, MAX_HINWEISE = 6;
   var SCHWELLEN = [30, 10, 5, 0];
-  var DAUER_CHIPS = [45, 60, 90, 135, 180, 225, 270];
+  var DAUER_CHIPS = [45, 60, 90, 135, 150, 180, 210, 225, 240, 255, 285, 300, 315];
   var TITEL_CHIPS = ['Klausur', 'Klassenarbeit', 'Test', 'Lernstandserhebung', 'Nachschreibtermin'];
   var VORLAGEN = [
     'Name und Datum auf jedes Blatt',
@@ -335,8 +364,17 @@
 
   /* ------------------------------------------------------------------
      Zeitlogik (rein, ohne DOM – wird auch von den Tests genutzt)
+     Kurs: beginn (ms), dauer (Schreibzeit in min),
+           org  (+10 min: 5 min Organisationszeit und 5 min Pause –
+                 die Schreibzeit endet dadurch nur 5 min später),
+           hmf  (Dauer des hilfsmittelfreien Teils in min, 0 = keiner),
+           verl[] (Zeitverlängerungen in min),
+           plus / vplus / hplus (Anpassungen in ms: Schreibzeit, nur Verlängerung, hilfsmittelfreier Teil)
      ------------------------------------------------------------------ */
-  function ende(k) { return k.beginn + k.dauer * MIN + k.plus; }
+  var ORG_SCHREIBZEIT = 5;
+  function grundEnde(k) { return k.beginn + (k.dauer + (k.org ? ORG_SCHREIBZEIT : 0)) * MIN; }
+  function ende(k) { return grundEnde(k) + k.plus; }
+  function hmfEnde(k) { return k.hmf ? k.beginn + k.hmf * MIN + k.hplus : null; }
   function verlWerte(k) {
     // gleiche Verlängerungen nur einmal zeigen: verrät weniger über einzelne Personen
     return k.verl.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
@@ -347,15 +385,18 @@
   }
 
   function zustand(k, t) {
-    var e = ende(k), le = letztesEnde(k);
-    if (t < k.beginn) return { art: 'wartet', rest: k.beginn - t, anteil: 0 };
+    var e = ende(k), le = letztesEnde(k), h = hmfEnde(k);
+    var hAnteil = h ? clamp((h - k.beginn) / Math.max(1, e - k.beginn), 0, 1) : null;
+    if (t < k.beginn) return { art: 'wartet', phase: h ? 'hmf' : 'haupt', rest: k.beginn - t, anteil: 0, hmfAnteil: hAnteil };
     var anteil = clamp((t - k.beginn) / Math.max(1, e - k.beginn), 0, 1);
     if (t < e) {
-      var rest = e - t;
-      return { art: rest <= 5 * MIN ? 'letzte' : rest <= 10 * MIN ? 'knapp' : 'laeuft', rest: rest, anteil: anteil };
+      var imHmf = h !== null && t < h;
+      var rest = (imHmf ? h : e) - t;
+      return { art: rest <= 5 * MIN ? 'letzte' : rest <= 10 * MIN ? 'knapp' : 'laeuft', phase: imHmf ? 'hmf' : 'haupt',
+               rest: rest, anteil: anteil, hmfAnteil: hAnteil };
     }
-    if (t < le) return { art: 'verl', rest: le - t, anteil: 1 };
-    return { art: 'um', rest: 0, anteil: 1 };
+    if (t < le) return { art: 'verl', phase: 'haupt', rest: le - t, anteil: 1, hmfAnteil: hAnteil };
+    return { art: 'um', phase: 'haupt', rest: 0, anteil: 1, hmfAnteil: hAnteil };
   }
   var KLASSEN = { wartet: 'wartet', laeuft: 'laeuft', knapp: 'knapp', letzte: 'knapp letzte', verl: 'um mit-verl', um: 'um fertig' };
 
@@ -367,20 +408,23 @@
     return { art: 'um' };
   }
 
-  /* Endpunkte für Warnungen: reguläres Ende und jede (verschiedene) Verlängerung */
+  /* Endpunkte für Warnungen: hilfsmittelfreier Teil, reguläres Ende, jede (verschiedene) Verlängerung */
   function endpunkte(k) {
-    var p = [{ id: 'r', zeit: ende(k) }];
+    var p = [];
+    if (k.hmf) p.push({ id: 'h', hmf: true, zeit: hmfEnde(k) });
+    p.push({ id: 'r', zeit: ende(k) });
     verlWerte(k).forEach(function (v) { p.push({ id: 'v' + v, v: v, zeit: verlEnde(k, v) }); });
     return p;
   }
   /* Liefert alle Schwellen eines Kurses: {schluessel, zeitpunkt, s, punkt} */
   function schwellen(k) {
-    var e = ende(k), out = [];
+    var e = ende(k), h = hmfEnde(k), out = [];
     endpunkte(k).forEach(function (p) {
       SCHWELLEN.forEach(function (s) {
         var zp = p.zeit - s * MIN;
-        if (s > 0 && zp <= k.beginn) return;          // „noch 30 min“ bei 20-Minuten-Test: nie wahr
-        if (p.v && s > 0 && zp <= e) return;          // Verlängerung warnt erst, wenn sie allein läuft
+        if (s > 0 && zp <= k.beginn) return;                      // „noch 30 min“ bei 20-Minuten-Test: nie wahr
+        if (p.v && s > 0 && zp <= e) return;                      // Verlängerung warnt erst, wenn sie allein läuft
+        if (p.id === 'r' && h !== null && s > 0 && zp <= h) return; // Gesamtende warnt erst nach dem hilfsmittelfreien Teil
         out.push({ schluessel: k.id + '|' + p.id + '|' + s, zeitpunkt: zp, s: s, punkt: p });
       });
     });
@@ -412,7 +456,10 @@
   }
   function meldungsText(m, name) {
     var k = m.kurs, txt;
-    if (m.punkt.v) {
+    if (m.punkt.hmf) {
+      txt = m.s ? name + ': noch ' + m.s + ' Minuten für den hilfsmittelfreien Teil'
+                : name + ': Abgabe des hilfsmittelfreien Teils. Jetzt die Hilfsmittel ausgeben.';
+    } else if (m.punkt.v) {
       var vor = name + ', Zeitverlängerung +' + m.punkt.v + ' min: ';
       txt = m.s ? vor + 'noch ' + m.s + ' Minuten' : vor + 'Die Zeit ist um. Bitte abgeben.';
     } else if (m.s) {
@@ -430,22 +477,49 @@
     var p = S.pause, d = Math.max(1, Math.ceil((t - p) / MIN)) * MIN;
     S.kurse.forEach(function (k) {
       if (k.beginn > p) return;                       // noch nicht begonnen: unberührt
-      if (ende(k) > p) k.plus = clamp(k.plus + d, -600 * MIN, 600 * MIN);
-      else if (letztesEnde(k) > p) k.vplus = clamp(k.vplus + d, 0, 600 * MIN);
+      if (ende(k) > p) {
+        if (k.hmf && hmfEnde(k) > p) k.hplus = clamp(k.hplus + d, -600 * MIN, 600 * MIN);
+        k.plus = clamp(k.plus + d, -600 * MIN, 600 * MIN);
+      } else if (letztesEnde(k) > p) k.vplus = clamp(k.vplus + d, 0, 600 * MIN);
     });
     S.pause = null;
     return d;
   }
 
-  /* Zeit anpassen um d Minuten; false, wenn das Ende vor den Beginn rutschen würde */
-  function anpassen(k, dMin) {
+  /* Zeit anpassen um d Minuten. Läuft noch der hilfsmittelfreie Teil (t davor), verschiebt sich
+     dessen Abgabe mit. false, wenn ein Ende vor den Beginn oder das Gesamtende vor die
+     Abgabe des hilfsmittelfreien Teils rutschen würde. */
+  function anpassen(k, dMin, t) {
     var neu = k.plus + dMin * MIN;
     if (Math.abs(neu) > 600 * MIN) return false;
-    if (k.dauer * MIN + neu <= 0) return false;
+    var neuEnde = grundEnde(k) + neu;
+    if (neuEnde <= k.beginn) return false;
+    var h = hmfEnde(k), mitHmf = h !== null && typeof t === 'number' && t < h;
+    var neuH = h === null ? null : mitHmf ? h + dMin * MIN : h;
+    if (neuH !== null && (neuH <= k.beginn || neuH >= neuEnde)) return false;
     k.plus = neu;
+    if (mitHmf) k.hplus += dMin * MIN;
     return true;
   }
-  function beginnJetzt(k, t) { k.beginn = aufMinute(t); k.plus = 0; k.vplus = 0; }
+  function zuruecksetzen(k) { k.plus = 0; k.vplus = 0; k.hplus = 0; }
+  function beginnJetzt(k, t) { k.beginn = aufMinute(t); zuruecksetzen(k); }
+
+  /* Uhrzeit hh:mm am Tag von basis als Zeitstempel */
+  function zeitAm(wert, basis) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(wert || '');
+    if (!m) return null;
+    var d = new Date(basis); d.setHours(+m[1], +m[2], 0, 0);
+    return d.getTime();
+  }
+  /* Abgabezeit statt Dauer: Schreibzeit in min oder null, wenn unmöglich */
+  function dauerAusAbgabe(k, abgabe) {
+    var d = Math.round((abgabe - k.beginn) / MIN) - (k.org ? ORG_SCHREIBZEIT : 0);
+    return d >= 5 && d <= 600 ? d : null;
+  }
+  function hmfAusAbgabe(k, abgabe) {
+    var d = Math.round((abgabe - k.beginn) / MIN);
+    return d >= 5 && d <= k.dauer - 5 ? d : null;
+  }
 
   /* Tageswechsel: alles auf heute legen, Anpassungen verwerfen */
   function tageswechsel(S, t) {
@@ -455,7 +529,7 @@
     S.kurse.forEach(function (k) {
       var b = new Date(k.beginn), d = new Date(t);
       d.setHours(b.getHours(), b.getMinutes(), 0, 0);
-      k.beginn = d.getTime(); k.plus = 0; k.vplus = 0;
+      k.beginn = d.getTime(); zuruecksetzen(k);
     });
     S.pause = null; S.wc = null; S.ansicht = 'einrichten';
     return true;
@@ -465,12 +539,12 @@
      Zustand: laden, prüfen, sichern
      ------------------------------------------------------------------ */
   function neuerKurs(beginn) {
-    return { id: neueId(), name: '', beginn: beginn || aufFuenf(jetzt()), dauer: 90, verl: [], plus: 0, vplus: 0 };
+    return { id: neueId(), name: '', beginn: beginn || aufFuenf(jetzt()), dauer: 90, org: false, hmf: 0, verl: [], plus: 0, vplus: 0, hplus: 0 };
   }
   function standard() {
     return {
       titel: 'Klausur', kurse: [neuerKurs()], hinweise: VORLAGEN.slice(0, 2),
-      opt: { sek: false, warn: true, ton: false, wc: true },
+      opt: { sek: false, warn: true, ton: false, wc: false },
       ansicht: 'einrichten', wc: null, pause: null, geaendert: 0
     };
   }
@@ -494,8 +568,15 @@
           verl: (Array.isArray(k.verl) ? k.verl : []).map(function (v) { return zahl(v, 1, 300, null); })
             .filter(function (v) { return v !== null; }).slice(0, MAX_VERL),
           plus: zahl(k.plus, -600 * MIN, 600 * MIN, 0),
-          vplus: zahl(k.vplus, 0, 600 * MIN, 0)
+          vplus: zahl(k.vplus, 0, 600 * MIN, 0),
+          org: k.org === true,
+          hmf: zahl(k.hmf, 0, 595, 0),
+          hplus: zahl(k.hplus, -600 * MIN, 600 * MIN, 0)
         };
+      });
+      s.kurse.forEach(function (k) {
+        if (k.hmf && (k.hmf < 5 || k.hmf > k.dauer - 5)) k.hmf = 0;
+        if (!k.hmf) k.hplus = 0;
       });
     }
     if (Array.isArray(o.hinweise)) {
@@ -503,7 +584,7 @@
         .map(function (h) { return h.trim().slice(0, 90); }).slice(0, MAX_HINWEISE);
     }
     var op = o.opt && typeof o.opt === 'object' ? o.opt : {};
-    s.opt = { sek: op.sek === true, warn: op.warn !== false, ton: op.ton === true, wc: op.wc !== false };
+    s.opt = { sek: op.sek === true, warn: op.warn !== false, ton: op.ton === true, wc: op.wc === true };
     s.ansicht = o.ansicht === 'uhr' ? 'uhr' : 'einrichten';
     s.wc = zahl(o.wc, 0, 8.64e15, null);
     s.pause = zahl(o.pause, 0, 8.64e15, null);
@@ -522,6 +603,8 @@
   window.KlausurUhr = {
     MIN: MIN, ende: ende, verlEnde: verlEnde, letztesEnde: letztesEnde, zustand: zustand, verlZustand: verlZustand,
     restText: restText, pauseBeenden: pauseBeenden, anpassen: anpassen, beginnJetzt: beginnJetzt,
+    grundEnde: grundEnde, hmfEnde: hmfEnde, dauerAusAbgabe: dauerAusAbgabe, hmfAusAbgabe: hmfAusAbgabe,
+    uebergabeKodieren: uebergabeKodieren, uebergabeLesen: uebergabeLesen, qr: function (t) { return QR.kodieren(t); },
     tageswechsel: tageswechsel, pruefen: pruefen, standard: standard, vorbelegen: vorbelegen, faellige: faellige,
     meldungsText: meldungsText, zustandLesen: function () { return JSON.parse(JSON.stringify(S)); }
   };
@@ -612,7 +695,7 @@
     var d = el('dialog', { 'aria-labelledby': 'best-titel' },
       el('div', { class: 'dialog__innen' },
         el('h2', { id: 'best-titel', text: titel }),
-        el('p', { text: text }),
+        typeof text === 'string' ? el('p', { text: text }) : text,
         el('div', { class: 'dialog__fuss' },
           el('button', { type: 'button', class: 'knopf', text: 'Abbrechen', onclick: function () { d.close(); } }),
           el('button', { type: 'button', class: 'knopf knopf--primaer', text: jaText, onclick: function () { d.close(); ja(); } }))));
@@ -724,37 +807,89 @@
 
   function kursKarte(k, i) {
     var vorschau = el('p', { class: 'kurs__vorschau', 'aria-live': 'polite' });
-    function vorschauAktualisieren() {
-      var txt = 'Abgabe ' + uhrzeit(ende(k)) + ' Uhr';
-      verlWerte(k).forEach(function (v) { txt += ' · mit Zeitverlängerung (+' + v + ' min) ' + uhrzeit(verlEnde(k, v)) + ' Uhr'; });
-      if (k.plus || k.vplus) txt += ' · angepasst ' + vorzeichenMin(k.plus + k.vplus);
-      vorschau.textContent = txt;
+    var fehler = el('p', { class: 'feldfehler', role: 'alert' });
+    function melden(txt) { fehler.textContent = txt || ''; }
+    function aktualisieren() {
+      var teile = [];
+      if (k.hmf) teile.push('Abgabe hilfsmittelfreier Teil ' + uhrzeit(hmfEnde(k)) + ' Uhr');
+      teile.push('Abgabe ' + uhrzeit(ende(k)) + ' Uhr' + (k.org ? ' (inkl. 5 min Pause)' : ''));
+      verlWerte(k).forEach(function (v) { teile.push('mit Zeitverlängerung (+' + v + ' min) ' + uhrzeit(verlEnde(k, v)) + ' Uhr'); });
+      if (k.plus || k.vplus) teile.push('angepasst ' + vorzeichenMin(k.plus + k.vplus));
+      vorschau.textContent = teile.join(' · ');
+      if (document.activeElement !== dauer) dauer.value = k.dauer;
+      if (document.activeElement !== abgabe) abgabe.value = uhrzeit(grundEnde(k));
+      hmfBox.hidden = !k.hmf;
+      if (k.hmf) {
+        if (document.activeElement !== hmfDauer) hmfDauer.value = k.hmf;
+        if (document.activeElement !== hmfAbgabe) hmfAbgabe.value = uhrzeit(k.beginn + k.hmf * MIN);
+      }
+      dauerChips();
     }
+    function hmfPassend() {
+      // hilfsmittelfreier Teil muss mindestens 5 min vor dem Gesamtende abgegeben werden
+      if (k.hmf && k.hmf > k.dauer - 5) k.hmf = k.dauer >= 10 ? k.dauer - 5 : 0;
+    }
+    function geaendert() { hmfPassend(); sichern(); aktualisieren(); }
 
     var name = el('input', { type: 'text', id: 'k-name-' + i, maxlength: 40, value: k.name, autocomplete: 'off',
-      placeholder: S.kurse.length > 1 ? 'z. B. Q1 Erdkunde GK' : 'optional, z. B. 9b',
+      placeholder: S.kurse.length > 1 ? 'z. B. Q1 Mathematik LK' : 'optional, z. B. 9b',
       oninput: function () { k.name = name.value.slice(0, 40); sichern(); } });
 
     var beginn = el('input', { type: 'time', id: 'k-beginn-' + i, step: 60, value: uhrzeit(k.beginn), required: true,
       onchange: function () {
-        var m = /^(\d{1,2}):(\d{2})/.exec(beginn.value); if (!m) return;
-        var d = new Date(); d.setHours(+m[1], +m[2], 0, 0);
-        k.beginn = d.getTime(); k.plus = 0; k.vplus = 0; sichern(); vorschauAktualisieren();
+        var b = zeitAm(beginn.value, jetzt()); if (b === null) return;
+        k.beginn = b; zuruecksetzen(k); melden(); geaendert();
       } });
     var jetztKnopf = el('button', { type: 'button', class: 'knopf knopf--klein', text: 'Jetzt',
-      onclick: function () { beginnJetzt(k, jetzt()); beginn.value = uhrzeit(k.beginn); sichern(); vorschauAktualisieren(); } });
+      onclick: function () { beginnJetzt(k, jetzt()); beginn.value = uhrzeit(k.beginn); melden(); geaendert(); } });
 
+    /* Schreibzeit: Dauer oder Abgabezeit */
     var dauer = el('input', { type: 'number', id: 'k-dauer-' + i, min: 5, max: 600, step: 5, value: k.dauer, inputmode: 'numeric',
-      onchange: function () { k.dauer = clamp(Math.round(+dauer.value) || 90, 5, 600); dauer.value = k.dauer; sichern(); dauerChips(); vorschauAktualisieren(); } });
+      onchange: function () { k.dauer = clamp(Math.round(+dauer.value) || 90, 5, 600); dauer.value = k.dauer; melden(); geaendert(); } });
+    var abgabe = el('input', { type: 'time', id: 'k-abgabe-' + i, step: 60,
+      onchange: function () {
+        var d = dauerAusAbgabe(k, zeitAm(abgabe.value, k.beginn));
+        if (d === null) { melden('Die Abgabe muss mindestens 5 Minuten nach dem Beginn liegen (am selben Tag).'); abgabe.value = uhrzeit(grundEnde(k)); return; }
+        k.dauer = d; melden(); geaendert();
+      } });
     var dauerChipBox = el('div', { class: 'chips', role: 'group', 'aria-label': 'Übliche Dauer' });
     function dauerChips() {
       dauerChipBox.textContent = '';
       DAUER_CHIPS.forEach(function (d) {
         dauerChipBox.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(k.dauer === d), text: d + ' min',
-          onclick: function () { k.dauer = d; dauer.value = d; sichern(); dauerChips(); vorschauAktualisieren(); } }));
+          onclick: function () { k.dauer = d; melden(); geaendert(); } }));
       });
     }
-    dauerChips();
+
+    var org = el('input', { type: 'checkbox', id: 'k-org-' + i, checked: k.org,
+      onchange: function () { k.org = org.checked; geaendert(); } });
+
+    /* Hilfsmittelfreier Teil */
+    var hmfAn = el('input', { type: 'checkbox', id: 'k-hmf-an-' + i, checked: !!k.hmf,
+      onchange: function () {
+        k.hmf = hmfAn.checked ? Math.min(60, Math.max(5, k.dauer - 5)) : 0; k.hplus = 0;
+        if (k.dauer < 10) { k.hmf = 0; hmfAn.checked = false; melden('Für einen hilfsmittelfreien Teil muss die Klausur mindestens 10 Minuten dauern.'); }
+        geaendert();
+        if (k.hmf) hmfDauer.focus();
+      } });
+    var hmfDauer = el('input', { type: 'number', id: 'k-hmf-dauer-' + i, min: 5, max: 595, step: 5, inputmode: 'numeric',
+      onchange: function () {
+        var d = Math.round(+hmfDauer.value);
+        if (!(d >= 5 && d <= k.dauer - 5)) { melden('Der hilfsmittelfreie Teil muss zwischen 5 Minuten und ' + (k.dauer - 5) + ' Minuten dauern.'); hmfDauer.value = k.hmf; return; }
+        k.hmf = d; k.hplus = 0; melden(); geaendert();
+      } });
+    var hmfAbgabe = el('input', { type: 'time', id: 'k-hmf-abgabe-' + i, step: 60,
+      onchange: function () {
+        var d = hmfAusAbgabe(k, zeitAm(hmfAbgabe.value, k.beginn));
+        if (d === null) { melden('Die Abgabe des hilfsmittelfreien Teils muss nach dem Beginn und mindestens 5 Minuten vor der Gesamtabgabe liegen.'); hmfAbgabe.value = uhrzeit(k.beginn + k.hmf * MIN); return; }
+        k.hmf = d; k.hplus = 0; melden(); geaendert();
+      } });
+    var hmfBox = el('div', { class: 'unterfeld' },
+      el('div', { class: 'dauer-zeile' },
+        el('div', null, el('label', { for: 'k-hmf-dauer-' + i, text: 'Dauer hilfsmittelfreier Teil' }),
+          el('div', { class: 'zeile' }, hmfDauer, el('span', { class: 'einheit', text: 'min' }))),
+        el('span', { class: 'oder', text: 'oder' }),
+        el('div', null, el('label', { for: 'k-hmf-abgabe-' + i, text: 'Abgabe um' }), hmfAbgabe)));
 
     var verlBox = el('div');
     function verlZeichnen() {
@@ -762,29 +897,45 @@
       var liste = el('div', { class: 'verl-liste' });
       k.verl.forEach(function (v, j) {
         var feld = el('input', { type: 'number', min: 1, max: 300, value: v, 'aria-label': 'Zeitverlängerung ' + (j + 1) + ' in Minuten', inputmode: 'numeric',
-          onchange: function () { k.verl[j] = clamp(Math.round(+feld.value) || 1, 1, 300); feld.value = k.verl[j]; sichern(); vorschauAktualisieren(); } });
+          onchange: function () { k.verl[j] = clamp(Math.round(+feld.value) || 1, 1, 300); feld.value = k.verl[j]; sichern(); aktualisieren(); } });
         liste.append(el('span', { class: 'verl-feld' }, '+', feld, el('span', { class: 'einheit', text: 'min' }),
           el('button', { type: 'button', class: 'knopf knopf--klein knopf--still', 'aria-label': 'Zeitverlängerung ' + (j + 1) + ' entfernen', text: '✕',
-            onclick: function () { k.verl.splice(j, 1); sichern(); verlZeichnen(); vorschauAktualisieren(); } })));
+            onclick: function () { k.verl.splice(j, 1); sichern(); verlZeichnen(); aktualisieren(); } })));
       });
       if (k.verl.length) verlBox.append(liste);
       if (k.verl.length < MAX_VERL) verlBox.append(el('button', { type: 'button', class: 'knopf knopf--klein', text: '+ Zeitverlängerung',
-        onclick: function () { k.verl.push(15); sichern(); verlZeichnen(); vorschauAktualisieren(); var f = verlBox.querySelectorAll('input'); if (f.length) f[f.length - 1].select(); } }));
+        onclick: function () { k.verl.push(15); sichern(); verlZeichnen(); aktualisieren(); var f = verlBox.querySelectorAll('input'); if (f.length) f[f.length - 1].select(); } }));
     }
     verlZeichnen();
-    vorschauAktualisieren();
 
     var entfernen = S.kurse.length > 1 ? el('button', { type: 'button', class: 'knopf knopf--klein knopf--still', text: 'Kurs entfernen',
       onclick: function () { S.kurse.splice(i, 1); sichern(); einrichten(); } }) : null;
 
-    return el('div', { class: 'kurs', role: 'group', 'aria-labelledby': 'k-titel-' + i },
+    var karte = el('div', { class: 'kurs', role: 'group', 'aria-labelledby': 'k-titel-' + i },
       el('div', { class: 'kurs__kopf' }, el('h3', { id: 'k-titel-' + i, text: S.kurse.length > 1 ? 'Kurs ' + (i + 1) : 'Angaben' }), entfernen),
       el('div', { class: 'kurs__raster' },
         el('div', null, el('label', { for: 'k-name-' + i, text: 'Kursname' }), name),
         el('div', null, el('label', { for: 'k-beginn-' + i, text: 'Beginn heute um' }), el('div', { class: 'zeile' }, beginn, jetztKnopf)),
-        el('div', { class: 'breit' }, el('label', { for: 'k-dauer-' + i, text: 'Dauer in Minuten' }), el('div', { class: 'zeile' }, dauer, el('span', { class: 'einheit', text: 'min' })), dauerChipBox),
+        el('div', { class: 'breit' },
+          el('div', { class: 'dauer-zeile' },
+            el('div', null, el('label', { for: 'k-dauer-' + i, text: 'Dauer (Schreibzeit)' }),
+              el('div', { class: 'zeile' }, dauer, el('span', { class: 'einheit', text: 'min' }))),
+            el('span', { class: 'oder', text: 'oder' }),
+            el('div', null, el('label', { for: 'k-abgabe-' + i, text: 'Abgabe um' }), abgabe)),
+          dauerChipBox),
+        el('div', { class: 'breit optionen' },
+          el('label', { for: 'k-org-' + i }, org,
+            el('span', null, '+10 min: 5 min Organisationszeit und 5 min Pause',
+              el('small', { text: 'Die Schreibzeit endet dadurch 5 Minuten später. Die Pause nicht zusätzlich mit „Unterbrechen“ stoppen.' }))),
+          el('label', { for: 'k-hmf-an-' + i }, hmfAn,
+            el('span', null, 'Hilfsmittelfreier Teil (z. B. Mathematik)',
+              el('small', { text: 'Getrennte Abgabe: erst der hilfsmittelfreie Teil, danach der Teil mit Hilfsmitteln.' }))),
+          hmfBox),
         el('div', { class: 'breit' }, el('span', { class: 'label', text: 'Zeitverlängerungen (Nachteilsausgleich)' }), verlBox)),
+      fehler,
       vorschau);
+    aktualisieren();
+    return karte;
   }
 
   /* ==================================================================
@@ -802,7 +953,8 @@
     var hatHinweise = S.hinweise.length > 0;
 
     refs = { karten: [] };
-    refs.uhrzeit = el('div', { class: 'uhrzeit', 'aria-label': 'Aktuelle Uhrzeit' });
+    refs.uhrzeitZahl = el('span', { text: uhrzeit(t) });
+    refs.uhrzeit = el('div', { class: 'uhrzeit', 'aria-label': 'Aktuelle Uhrzeit' }, refs.uhrzeitZahl, ' ', el('small', { text: 'Uhr' }));
     refs.wc = S.opt.wc ? el('button', { type: 'button', class: 'knopf wc', onclick: wcUmschalten, title: 'Taste W' }) : null;
     refs.pause = el('div', { class: 'pause-banner', role: 'status', hidden: true });
 
@@ -814,7 +966,8 @@
       r.abgabe = el('div', { class: 'k-abgabe' });
       r.noch = el('div', { class: 'k-noch' });
       r.zeit = el('div', { class: 'k-zeit', role: 'timer', 'aria-live': 'off' });
-      r.balkenFuell = el('span');
+      r.balkenFuell = el('span', { class: 'fuell' });
+      r.marke = k.hmf ? el('span', { class: 'marke', title: 'Abgabe hilfsmittelfreier Teil' }) : null;
       r.status = el('div', { class: 'k-status' });
       r.verl = el('ul', { class: 'k-verl' });
       r.verlZeilen = verlWerte(k).map(function (v) {
@@ -824,7 +977,7 @@
         return z;
       });
       r.anpass = el('div', { class: 'k-anpass' });
-      anhaengen(r.karte, [r.abgabe, r.noch, r.zeit, el('div', { class: 'k-balken', 'aria-hidden': 'true' }, r.balkenFuell), r.status,
+      anhaengen(r.karte, [r.abgabe, r.noch, r.zeit, el('div', { class: 'k-balken', 'aria-hidden': 'true' }, r.balkenFuell, r.marke), r.status,
         r.verlZeilen.length ? r.verl : null, r.anpass]);
       karten.append(r.karte);
       refs.karten.push(r);
@@ -847,6 +1000,7 @@
         el('button', { type: 'button', class: 'knopf', text: '← Einrichten', onclick: function () { einrichten(); } }),
         el('button', { type: 'button', class: 'knopf', text: 'Zeit anpassen', onclick: function () { anpassenDialog(0); } }),
         refs.pauseKnopf,
+        el('button', { type: 'button', class: 'knopf', text: 'Übergeben', onclick: uebergabeDialog }),
         refs.vollbild,
         el('span', { class: 'platz' }),
         el('button', { type: 'button', class: 'knopf thema-knopf', onclick: themaWechseln }))));
@@ -874,19 +1028,18 @@
     if (!refs) return;
     var echt = jetzt();
     var t = S.pause || echt;
-    refs.uhrzeit.textContent = '';
-    refs.uhrzeit.append(uhrzeit(echt) + ' ', el('small', { text: 'Uhr' }));
+    setzeText(refs.uhrzeitZahl, uhrzeit(echt));
 
     if (refs.wc) {
       var besetzt = !!S.wc;
-      refs.wc.setAttribute('aria-pressed', String(besetzt));
-      refs.wc.textContent = besetzt ? 'WC besetzt seit ' + uhrzeit(S.wc) + ' (' + Math.floor((echt - S.wc) / MIN) + ' min)' : 'WC frei';
+      if (refs.wc.getAttribute('aria-pressed') !== String(besetzt)) refs.wc.setAttribute('aria-pressed', String(besetzt));
+      setzeText(refs.wc, besetzt ? 'WC besetzt seit ' + uhrzeit(S.wc) + ' (' + Math.floor((echt - S.wc) / MIN) + ' min)' : 'WC frei');
     }
 
-    refs.pause.hidden = !S.pause;
-    if (S.pause) refs.pause.textContent = 'Unterbrochen seit ' + uhrzeit(S.pause) + ' Uhr. Die Zeit steht, danach wird sie angehängt.';
-    refs.pauseKnopf.textContent = S.pause ? 'Weiter' : 'Unterbrechen';
-    refs.pauseKnopf.className = S.pause ? 'knopf knopf--primaer' : 'knopf';
+    if (refs.pause.hidden !== !S.pause) refs.pause.hidden = !S.pause;
+    if (S.pause) setzeText(refs.pause, 'Unterbrochen seit ' + uhrzeit(S.pause) + ' Uhr. Die Zeit steht, danach wird sie angehängt.');
+    setzeText(refs.pauseKnopf, S.pause ? 'Weiter' : 'Unterbrechen');
+    setzeKlasse(refs.pauseKnopf, S.pause ? 'knopf knopf--primaer' : 'knopf');
 
     refs.karten.forEach(function (r) { karteAktualisieren(r, t); });
 
@@ -901,39 +1054,50 @@
 
   function karteAktualisieren(r, t) {
     var k = r.k, z = zustand(k, t), sek = S.opt.sek;
-    var klasse = 'uhr-karte ' + KLASSEN[z.art];
+    var klasse = 'uhr-karte ' + KLASSEN[z.art] + (z.phase === 'hmf' && z.art !== 'wartet' ? ' im-hmf' : '');
     if (r.karte.className !== klasse) r.karte.className = klasse;
 
-    var abgabe = uhrzeit(ende(k));
-    if (r.abgabe.dataset.zeit !== abgabe) {
-      r.abgabe.dataset.zeit = abgabe;
+    // Abgabezeilen nur neu aufbauen, wenn sich etwas ändert (nie im Takt)
+    var h = hmfEnde(k), imHmf = z.phase === 'hmf';
+    var schluessel = [uhrzeit(ende(k)), h ? uhrzeit(h) : '', imHmf].join('|');
+    if (r.abgabe.dataset.s !== schluessel) {
+      r.abgabe.dataset.s = schluessel;
       r.abgabe.textContent = '';
-      r.abgabe.append('Abgabe ', el('b', { text: abgabe }), ' Uhr');
+      if (h && imHmf) {
+        r.abgabe.append(el('div', null, 'Abgabe hilfsmittelfreier Teil ', el('b', { text: uhrzeit(h) }), ' Uhr'),
+          el('div', { class: 'k-abgabe__neben' }, 'Abgabe mit Hilfsmitteln ' + uhrzeit(ende(k)) + ' Uhr'));
+      } else {
+        r.abgabe.append(el('div', null, 'Abgabe ', el('b', { text: uhrzeit(ende(k)) }), ' Uhr'));
+        if (h) r.abgabe.append(el('div', { class: 'k-abgabe__neben' }, 'Hilfsmittelfreier Teil abgegeben um ' + uhrzeit(h) + ' Uhr'));
+      }
     }
 
     var noch = '', zeit = '', status = '', leise = false;
     if (z.art === 'wartet') {
       noch = 'Beginn'; zeit = uhrzeit(k.beginn);
       status = 'in ' + restText(z.rest, false) + ' · Dauer ' + minText(Math.round((ende(k) - k.beginn) / MIN));
+      if (h) status += ', davon ' + minText(Math.round((h - k.beginn) / MIN)) + ' hilfsmittelfrei';
       leise = true;
     } else if (z.art === 'verl') {
       zeit = 'Reguläre Zeit ist um.'; status = 'Die Zeitverlängerung läuft.';
     } else if (z.art === 'um') {
       zeit = 'Die Zeit ist um.'; status = 'Bitte abgeben.';
     } else {
-      noch = 'noch'; zeit = restText(z.rest, sek);
-      if (z.art === 'letzte') status = 'Letzte 5 Minuten';
-      else if (z.art === 'knapp') status = 'Letzte 10 Minuten';
+      noch = imHmf ? 'noch für den hilfsmittelfreien Teil' : 'noch'; zeit = restText(z.rest, sek);
+      if (z.art === 'letzte') status = 'Letzte 5 Minuten' + (imHmf ? ' für den hilfsmittelfreien Teil' : '');
+      else if (z.art === 'knapp') status = 'Letzte 10 Minuten' + (imHmf ? ' für den hilfsmittelfreien Teil' : '');
+      else if (imHmf) { status = 'Danach Teil mit Hilfsmitteln bis ' + uhrzeit(ende(k)) + ' Uhr'; leise = true; }
       else { status = 'Beginn ' + uhrzeit(k.beginn) + ' Uhr'; leise = true; }
     }
     setzeText(r.noch, noch);
     setzeText(r.zeit, zeit);
     var gr = zeit.length > 9 && /[a-z]/i.test(zeit) && zeit.indexOf('min') < 0 ? 'satz' : zeit.length > 6 ? 'mittel' : '';
-    var zk = 'k-zeit' + (gr ? ' ' + gr : '');
-    if (r.zeit.className !== zk) r.zeit.className = zk;
+    setzeKlasse(r.zeit, 'k-zeit' + (gr ? ' ' + gr : ''));
     setzeText(r.status, status);
-    r.status.className = 'k-status' + (leise ? ' leise' : '');
-    r.balkenFuell.style.setProperty('--anteil', z.anteil.toFixed(4));
+    setzeKlasse(r.status, 'k-status' + (leise ? ' leise' : ''));
+    var anteil = z.anteil.toFixed(4);
+    if (r.balkenFuell.style.getPropertyValue('--anteil') !== anteil) r.balkenFuell.style.setProperty('--anteil', anteil);
+    if (r.marke) r.marke.style.left = (z.hmfAnteil * 100).toFixed(2) + '%';
 
     r.verlZeilen.forEach(function (v) {
       var vz = verlZustand(k, v.v, t), txt;
@@ -941,17 +1105,25 @@
       else if (vz.art === 'wartend') txt = 'Abgabe ' + uhrzeit(vz.ende) + ' Uhr';
       else if (vz.art === 'um') txt = 'beendet';
       else txt = 'noch ' + restText(vz.rest, sek) + ' · Abgabe ' + uhrzeit(vz.ende) + ' Uhr';
-      var kl = 'verl ' + vz.art;
-      if (v.li.className !== kl) v.li.className = kl;
+      setzeKlasse(v.li, 'verl ' + vz.art);
       setzeText(v.rest, txt);
     });
 
     var a = [];
+    if (k.org) a.push('Schreibzeit inkl. 5 min Pause');
     if (k.plus) a.push('Zeit angepasst: ' + vorzeichenMin(k.plus));
     if (k.vplus) a.push('Zeitverlängerung nach Unterbrechung: ' + vorzeichenMin(k.vplus));
     setzeText(r.anpass, a.join(' · '));
   }
-  function setzeText(n, txt) { if (txt !== null && n.textContent !== txt) n.textContent = txt; }
+  /* Text ändern, ohne Knoten auszutauschen: Wird der Knoten unter dem Finger oder Mauszeiger
+     zwischen Drücken und Loslassen ersetzt, verwerfen Safari und Firefox den Klick. */
+  function setzeText(n, txt) {
+    if (txt === null || txt === undefined) return;
+    var f = n.firstChild;
+    if (f && f === n.lastChild && f.nodeType === 3) { if (f.data !== txt) f.data = txt; }
+    else if (n.textContent !== txt) n.textContent = txt;
+  }
+  function setzeKlasse(n, kl) { if (n.className !== kl) n.className = kl; }
 
   /* ---------- Aktionen in der Uhr ---------- */
   function pauseUmschalten() {
@@ -975,21 +1147,23 @@
     var stand = el('p', { class: 'anpassen__stand', 'aria-live': 'polite' });
     var fehler = el('p', { class: 'anpassen__fehler', role: 'alert' });
     var reset = el('button', { type: 'button', class: 'knopf', text: 'Zurücksetzen', onclick: function () {
-      var k = S.kurse[idx]; k.plus = 0; k.vplus = 0; nachAenderung(); } });
+      zuruecksetzen(S.kurse[idx]); nachAenderung(); } });
 
     function nachAenderung() { fehler.textContent = ''; sichern(); gemeldet = vorbelegen(S.kurse, S.pause || jetzt()); zeigen(); tick(); }
     function zeigen() {
-      var k = S.kurse[idx];
-      var txt = 'Abgabe ' + uhrzeit(ende(k)) + ' Uhr';
-      if (k.plus) txt += ' (' + vorzeichenMin(k.plus) + ')';
-      verlWerte(k).forEach(function (v) { txt += ' · mit Zeitverlängerung ' + uhrzeit(verlEnde(k, v)) + ' Uhr'; });
-      stand.textContent = txt;
-      reset.hidden = !(k.plus || k.vplus);
+      var k = S.kurse[idx], teile = [];
+      if (k.hmf) teile.push('Hilfsmittelfreier Teil ' + uhrzeit(hmfEnde(k)) + ' Uhr');
+      teile.push('Abgabe ' + uhrzeit(ende(k)) + ' Uhr' + (k.plus ? ' (' + vorzeichenMin(k.plus) + ')' : ''));
+      verlWerte(k).forEach(function (v) { teile.push('mit Zeitverlängerung ' + uhrzeit(verlEnde(k, v)) + ' Uhr'); });
+      stand.textContent = teile.join(' · ');
+      reset.hidden = !(k.plus || k.vplus || k.hplus);
     }
     function schritt(d) {
       return el('button', { type: 'button', class: 'knopf', text: (d > 0 ? '+' : '−') + Math.abs(d) + ' min', onclick: function () {
-        if (anpassen(S.kurse[idx], d)) nachAenderung();
-        else fehler.textContent = 'So weit geht es nicht: Das Ende läge vor dem Beginn.';
+        if (anpassen(S.kurse[idx], d, S.pause || jetzt())) nachAenderung();
+        else fehler.textContent = S.kurse[idx].hmf
+          ? 'So weit geht es nicht: Das Ende läge vor dem Beginn oder vor der Abgabe des hilfsmittelfreien Teils.'
+          : 'So weit geht es nicht: Das Ende läge vor dem Beginn.';
       } });
     }
 
@@ -999,6 +1173,7 @@
         auswahl ? el('div', null, el('label', { for: 'anp-kurs', text: 'Kurs' }), auswahl) : null,
         stand,
         el('div', { class: 'anpassen__knoepfe' }, [-5, -1, 1, 5, 10].map(schritt)),
+        el('p', { class: 'hilfe', text: 'Läuft noch der hilfsmittelfreie Teil, verschiebt sich dessen Abgabe mit.' }),
         el('div', { class: 'anpassen__knoepfe' },
           el('button', { type: 'button', class: 'knopf', text: 'Beginn jetzt', onclick: function () { beginnJetzt(S.kurse[idx], jetzt()); nachAenderung(); } }),
           reset),
@@ -1010,6 +1185,304 @@
     zeigen();
     d.showModal();
   }
+
+  /* ------------------------------------------------------------------
+     Übergabe an die nächste Aufsicht
+     Der ganze Stand (Kurse, Zeiten, Anpassungen, Pause, Hinweise, Einstellungen)
+     steckt gepackt im Link hinter „#uebergabe=“. Der Teil nach # wird vom Browser
+     nie an einen Server geschickt.
+     ------------------------------------------------------------------ */
+  function b64url(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function vonB64url(t) {
+    var s = atob(t.replace(/-/g, '+').replace(/_/g, '/'));
+    var b = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    return b;
+  }
+  function durchStrom(bytes, Strom) {
+    return new Response(new Blob([bytes]).stream().pipeThrough(new Strom('deflate-raw'))).arrayBuffer()
+      .then(function (b) { return new Uint8Array(b); });
+  }
+  function uebergabeKodieren(stand) {
+    var daten = JSON.parse(JSON.stringify(stand));
+    delete daten.geaendert;
+    var bytes = new TextEncoder().encode(JSON.stringify(daten));
+    if (window.CompressionStream) return durchStrom(bytes, CompressionStream).then(function (z) { return '1.' + b64url(z); });
+    return Promise.resolve('0.' + b64url(bytes));
+  }
+  function uebergabeLesen(code) {
+    var m = /^([01])\.([A-Za-z0-9_-]+)$/.exec(code || '');
+    if (!m) return Promise.reject(new Error('Format'));
+    var bytes;
+    try { bytes = vonB64url(m[2]); } catch (e) { return Promise.reject(e); }
+    var p = m[1] === '0' ? Promise.resolve(bytes)
+      : window.DecompressionStream ? durchStrom(bytes, DecompressionStream) : Promise.reject(new Error('Entpacken'));
+    return p.then(function (b) { return pruefen(JSON.parse(new TextDecoder().decode(b))); });
+  }
+  function uebergabeLink(code) { return location.href.split('#')[0] + '#uebergabe=' + code; }
+
+  function uebergabeDialog() {
+    var qrBox = el('div', { class: 'qr' }, el('p', { class: 'hilfe', text: 'QR-Code wird erstellt …' }));
+    var link = el('input', { type: 'text', id: 'ueb-link', readonly: true, class: 'ueb-link', onfocus: function () { link.select(); } });
+    var meldung = el('p', { class: 'ueb-meldung', role: 'status' });
+    var kopieren = el('button', { type: 'button', class: 'knopf knopf--primaer', text: 'Link kopieren', disabled: true, onclick: function () {
+      var fertig = function () { meldung.textContent = 'Link kopiert.'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link.value).then(fertig, function () { link.select(); document.execCommand('copy'); fertig(); });
+      else { link.select(); document.execCommand('copy'); fertig(); }
+    } });
+    var d = el('dialog', { class: 'uebergabe', 'aria-labelledby': 'ueb-titel' },
+      el('div', { class: 'dialog__innen' },
+        el('h2', { id: 'ueb-titel', text: 'Uhr an die nächste Aufsicht übergeben' }),
+        el('div', { class: 'ueb-raster' },
+          qrBox,
+          el('div', null,
+            el('ol', { class: 'ueb-schritte' },
+              el('li', { text: 'Mit dem Gerät für den Beamer den QR-Code scannen – oder den Link schicken, z. B. per Teams oder Mail.' }),
+              el('li', { text: 'Dort „Übernehmen“ wählen. Die Uhr läuft mit allen Kursen, Zeitverlängerungen, Anpassungen, Hinweisen und Einstellungen weiter.' }),
+              el('li', { text: 'Ab dann nur noch das neue Gerät bedienen. Spätere Änderungen hier werden nicht übertragen.' })),
+            el('label', { for: 'ueb-link', text: 'Übergabe-Link' }), link,
+            el('div', { class: 'zeile ueb-aktion' }, kopieren), meldung)),
+        el('p', { class: 'hilfe', text: 'Der Stand steckt vollständig im Link und geht über keinen Server. Wer den Link hat, sieht Titel, Kursnamen und Hinweise. Beide Geräte sollten die richtige Uhrzeit haben.' }),
+        el('div', { class: 'dialog__fuss' },
+          el('button', { type: 'button', class: 'knopf', text: 'Schließen', onclick: function () { d.close(); } }))));
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.append(d);
+    d.showModal();
+    uebergabeKodieren(S).then(function (code) {
+      var url = uebergabeLink(code);
+      link.value = url;
+      kopieren.disabled = false;
+      qrBox.textContent = '';
+      var svg = QR.svg(url);
+      qrBox.append(svg || el('p', { class: 'hilfe', text: 'Für einen QR-Code ist der Stand zu groß. Bitte den Link schicken.' }));
+    });
+  }
+
+  /* Empfang: Link mit #uebergabe=… geöffnet */
+  function uebergabeEmpfangen() {
+    var m = /[#&]uebergabe=([^&]+)/.exec(location.hash);
+    if (!m) return;
+    var ohneHash = function () { history.replaceState(null, '', location.pathname + location.search); };
+    uebergabeLesen(decodeURIComponent(m[1])).then(function (neu) {
+      ohneHash();
+      var liste = el('ul', { class: 'ueb-liste' }, neu.kurse.map(function (k, i) {
+        var n = k.name || (neu.kurse.length > 1 ? 'Kurs ' + (i + 1) : neu.titel || 'Klausur');
+        return el('li', { text: n + ': ' + (k.hmf ? 'hilfsmittelfreier Teil bis ' + uhrzeit(hmfEnde(k)) + ' Uhr, ' : '') + 'Abgabe ' + uhrzeit(ende(k)) + ' Uhr' });
+      }));
+      bestaetigen('Klausur-Uhr übernehmen?',
+        [el('p', { text: 'Übergeben wurde „' + (neu.titel || 'Klausur') + '“:' }), liste,
+         el('p', { text: 'Der bisherige Stand auf diesem Gerät wird ersetzt.' })],
+        'Übernehmen', function () {
+          neu.ansicht = 'uhr';
+          S = neu;
+          tageswechsel(S, jetzt());
+          sichern();
+          if (S.ansicht === 'uhr') uhrZeigen(); else einrichten();
+        });
+    }).catch(function () {
+      ohneHash();
+      bestaetigen('Übergabe nicht lesbar', 'Der Link ist unvollständig oder beschädigt. Bitte den Link oder QR-Code noch einmal übertragen.', 'OK', function () {});
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     QR-Code (Byte-Modus, Fehlerkorrektur M, bei langen Links L), ohne Fremdbibliothek.
+     Verfahren nach ISO/IEC 18004, Aufbau wie in der Referenz von Project Nayuki.
+     ------------------------------------------------------------------ */
+  var QR = (function () {
+    var STUFEN = {
+      M: { bits: 0,
+        len: [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+        bloecke: [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49] },
+      L: { bits: 1,
+        len: [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+        bloecke: [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25] }
+    };
+    function rohModule(v) {
+      var r = (16 * v + 128) * v + 64;
+      if (v >= 2) { var n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+      return r;
+    }
+    function datenWorte(v, st) { return Math.floor(rohModule(v) / 8) - st.len[v] * st.bloecke[v]; }
+    function gfMul(x, y) {
+      var z = 0;
+      for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; }
+      return z;
+    }
+    function rsTeiler(grad) {
+      var r = [], i, j, w = 1;
+      for (i = 0; i < grad - 1; i++) r.push(0);
+      r.push(1);
+      for (i = 0; i < grad; i++) {
+        for (j = 0; j < r.length; j++) { r[j] = gfMul(r[j], w); if (j + 1 < r.length) r[j] ^= r[j + 1]; }
+        w = gfMul(w, 0x02);
+      }
+      return r;
+    }
+    function rsRest(daten, teiler) {
+      var r = teiler.map(function () { return 0; });
+      daten.forEach(function (b) {
+        var f = b ^ r.shift(); r.push(0);
+        teiler.forEach(function (c, i) { r[i] ^= gfMul(c, f); });
+      });
+      return r;
+    }
+    function ausrichtung(v, n) {
+      if (v === 1) return [];
+      var anz = Math.floor(v / 7) + 2, schritt = Math.floor((v * 8 + anz * 3 + 5) / (anz * 4 - 4)) * 2, r = [6];
+      for (var p = n - 7; r.length < anz; p -= schritt) r.splice(1, 0, p);
+      return r;
+    }
+
+    function kodieren(text) {
+      var bytes = Array.from(new TextEncoder().encode(text)), v = 0, st = null;
+      function passt(s) {
+        for (var x = 1; x <= 40; x++) {
+          if (4 + (x <= 9 ? 8 : 16) + 8 * bytes.length <= datenWorte(x, s) * 8) return x;
+        }
+        return 0;
+      }
+      v = passt(STUFEN.M); st = STUFEN.M;
+      if (!v || v > 25) { var vl = passt(STUFEN.L); if (vl && (!v || vl < v)) { v = vl; st = STUFEN.L; } }
+      if (!v) return null;
+
+      var bits = [], i, j;
+      function dazu(wert, n) { for (var b = n - 1; b >= 0; b--) bits.push((wert >>> b) & 1); }
+      dazu(4, 4); dazu(bytes.length, v <= 9 ? 8 : 16); bytes.forEach(function (b) { dazu(b, 8); });
+      var kap = datenWorte(v, st) * 8;
+      dazu(0, Math.min(4, kap - bits.length));
+      dazu(0, (8 - bits.length % 8) % 8);
+      for (var fuell = 0xec; bits.length < kap; fuell ^= 0xec ^ 0x11) dazu(fuell, 8);
+      var daten = [];
+      for (i = 0; i < bits.length; i += 8) { var w = 0; for (j = 0; j < 8; j++) w = (w << 1) | bits[i + j]; daten.push(w); }
+
+      var nb = st.bloecke[v], el2 = st.len[v], roh = Math.floor(rohModule(v) / 8);
+      var kurz = nb - roh % nb, kurzLen = Math.floor(roh / nb), teiler = rsTeiler(el2), bloecke = [], pos = 0;
+      for (i = 0; i < nb; i++) {
+        var d = daten.slice(pos, pos + kurzLen - el2 + (i < kurz ? 0 : 1));
+        pos += d.length;
+        var ecc = rsRest(d, teiler);
+        if (i < kurz) d.push(0);
+        bloecke.push(d.concat(ecc));
+      }
+      var worte = [];
+      for (i = 0; i < bloecke[0].length; i++) for (j = 0; j < nb; j++) if (i !== kurzLen - el2 || j >= kurz) worte.push(bloecke[j][i]);
+
+      var n = v * 4 + 17, mod = [], fn = [];
+      for (i = 0; i < n; i++) { mod.push(new Array(n).fill(false)); fn.push(new Array(n).fill(false)); }
+      function setz(x, y, dunkel) { mod[y][x] = dunkel; fn[y][x] = true; }
+      for (i = 0; i < n; i++) { setz(6, i, i % 2 === 0); setz(i, 6, i % 2 === 0); }
+      [[3, 3], [n - 4, 3], [3, n - 4]].forEach(function (p) {
+        for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+          var x = p[0] + dx, y = p[1] + dy;
+          if (x >= 0 && x < n && y >= 0 && y < n) { var ab = Math.max(Math.abs(dx), Math.abs(dy)); setz(x, y, ab !== 2 && ab !== 4); }
+        }
+      });
+      var ap = ausrichtung(v, n);
+      for (i = 0; i < ap.length; i++) for (j = 0; j < ap.length; j++) {
+        if ((i === 0 && j === 0) || (i === 0 && j === ap.length - 1) || (i === ap.length - 1 && j === 0)) continue;
+        for (var ay = -2; ay <= 2; ay++) for (var ax = -2; ax <= 2; ax++) setz(ap[i] + ax, ap[j] + ay, Math.max(Math.abs(ax), Math.abs(ay)) !== 1);
+      }
+      function format(maske) {
+        var dat = (st.bits << 3) | maske, rest = dat, q;
+        for (q = 0; q < 10; q++) rest = (rest << 1) ^ ((rest >>> 9) * 0x537);
+        var b = ((dat << 10) | rest) ^ 0x5412;
+        function bit(x) { return ((b >>> x) & 1) !== 0; }
+        for (q = 0; q <= 5; q++) setz(8, q, bit(q));
+        setz(8, 7, bit(6)); setz(8, 8, bit(7)); setz(7, 8, bit(8));
+        for (q = 9; q < 15; q++) setz(14 - q, 8, bit(q));
+        for (q = 0; q < 8; q++) setz(n - 1 - q, 8, bit(q));
+        for (q = 8; q < 15; q++) setz(8, n - 15 + q, bit(q));
+        setz(8, n - 8, true);
+      }
+      format(0);
+      if (v >= 7) {
+        var rv = v, q;
+        for (q = 0; q < 12; q++) rv = (rv << 1) ^ ((rv >>> 11) * 0x1f25);
+        var vb = (v << 12) | rv;
+        for (q = 0; q < 18; q++) { var bt = ((vb >>> q) & 1) !== 0, a = n - 11 + q % 3, c = Math.floor(q / 3); setz(a, c, bt); setz(c, a, bt); }
+      }
+      var idx = 0;
+      for (var rechts = n - 1; rechts >= 1; rechts -= 2) {
+        if (rechts === 6) rechts = 5;
+        for (var vert = 0; vert < n; vert++) for (j = 0; j < 2; j++) {
+          var x = rechts - j, hoch = ((rechts + 1) & 2) === 0, y = hoch ? n - 1 - vert : vert;
+          if (!fn[y][x] && idx < worte.length * 8) { mod[y][x] = ((worte[idx >>> 3] >>> (7 - (idx & 7))) & 1) === 1; idx++; }
+        }
+      }
+      var MASKEN = [
+        function (x, y) { return (x + y) % 2 === 0; }, function (x, y) { return y % 2 === 0; },
+        function (x) { return x % 3 === 0; }, function (x, y) { return (x + y) % 3 === 0; },
+        function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; },
+        function (x, y) { return x * y % 2 + x * y % 3 === 0; },
+        function (x, y) { return (x * y % 2 + x * y % 3) % 2 === 0; },
+        function (x, y) { return ((x + y) % 2 + x * y % 3) % 2 === 0; }
+      ];
+      function maskieren(m) {
+        for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (!fn[y][x] && MASKEN[m](x, y)) mod[y][x] = !mod[y][x];
+      }
+      function linie(get) {
+        var p = 0, lauf = 1, q;
+        for (q = 1; q <= n; q++) {
+          if (q < n && get(q) === get(q - 1)) lauf++;
+          else { if (lauf >= 5) p += lauf - 2; lauf = 1; }
+        }
+        for (q = 0; q + 7 <= n; q++) {
+          if (get(q) && !get(q + 1) && get(q + 2) && get(q + 3) && get(q + 4) && !get(q + 5) && get(q + 6)) {
+            var vor = true, nach = true;
+            for (var s = 1; s <= 4; s++) { if (q - s >= 0 && get(q - s)) vor = false; if (q + 6 + s < n && get(q + 6 + s)) nach = false; }
+            if (vor || nach) p += 40;
+          }
+        }
+        return p;
+      }
+      function strafe() {
+        var p = 0, dunkel = 0, x, y;
+        for (y = 0; y < n; y++) p += linie(function (q) { return mod[y][q]; });
+        for (x = 0; x < n; x++) p += linie(function (q) { return mod[q][x]; });
+        for (y = 0; y < n - 1; y++) for (x = 0; x < n - 1; x++) {
+          var c = mod[y][x];
+          if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3;
+        }
+        for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (mod[y][x]) dunkel++;
+        p += Math.max(0, Math.ceil(Math.abs(dunkel * 20 - n * n * 10) / (n * n)) - 1) * 10;
+        return p;
+      }
+      var beste = 0, besteP = Infinity;
+      for (var m = 0; m < 8; m++) {
+        maskieren(m); format(m);
+        var p = strafe();
+        if (p < besteP) { besteP = p; beste = m; }
+        maskieren(m);
+      }
+      maskieren(beste); format(beste);
+      return mod;
+    }
+
+    function svg(text) {
+      var mod = kodieren(text);
+      if (!mod) return null;
+      var n = mod.length, rand = 4, groesse = n + 2 * rand, d = '';
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (mod[y][x]) d += 'M' + (x + rand) + ' ' + (y + rand) + 'h1v1h-1z';
+      var NS = 'http://www.w3.org/2000/svg';
+      var s = document.createElementNS(NS, 'svg');
+      s.setAttribute('viewBox', '0 0 ' + groesse + ' ' + groesse);
+      s.setAttribute('shape-rendering', 'crispEdges');
+      s.setAttribute('role', 'img');
+      s.setAttribute('aria-label', 'QR-Code mit dem Übergabe-Link');
+      var hg = document.createElementNS(NS, 'rect');
+      hg.setAttribute('width', groesse); hg.setAttribute('height', groesse); hg.setAttribute('fill', '#fff');
+      var pfad = document.createElementNS(NS, 'path');
+      pfad.setAttribute('d', d); pfad.setAttribute('fill', '#000');
+      s.append(hg, pfad);
+      return s;
+    }
+    return { kodieren: kodieren, svg: svg };
+  })();
 
   /* ---------- Tastatur ---------- */
   document.addEventListener('keydown', function (e) {
@@ -1039,6 +1512,8 @@
   if (tageswechsel(S, jetzt())) sichern();
   themaBeschriften();
   if (S.ansicht === 'uhr') uhrZeigen(); else einrichten();
+  uebergabeEmpfangen();
+  window.addEventListener('hashchange', uebergabeEmpfangen);
 })();
 </script>
 </body>

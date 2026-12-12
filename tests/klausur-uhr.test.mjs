@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
+const jsqrPfad = (() => { try { return createRequire(import.meta.url).resolve('jsqr'); } catch { return null; } })();
 const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URL_UHR = pathToFileURL(path.join(wurzel, 'klausur-uhr/index.html')).href;
 const URL_START = pathToFileURL(path.join(wurzel, 'index.html')).href;
@@ -109,9 +110,10 @@ console.log('Zeitlogik');
         hinweise: ['  a  ', '', 3, 'b'.repeat(200)], opt: { sek: 1, warn: false } });
       return [s.titel.length, s.kurse.length, s.kurse[0].dauer, s.kurse[0].verl, s.kurse[0].plus, s.hinweise.map(h => h.length), s.opt];
     });
-    assert.deepEqual(r, [40, 6, 600, [1, 300, 20], 0, [1, 90], { sek: false, warn: false, ton: false, wc: true }]);
+    assert.deepEqual(r, [40, 6, 600, [1, 300, 20], 0, [1, 90], { sek: false, warn: false, ton: false, wc: false }]);
     const leer = await KU(K => K.pruefen(null).opt.wc);
-    assert.equal(leer, true);
+    assert.equal(leer, false);
+    assert.equal(await KU(K => K.pruefen({ opt: { wc: true } }).opt.wc), true);
   });
 
   await test('Warnungen: 30, 10, 5, 0 genau einmal, Verlängerung erst nach regulärem Ende', async () => {
@@ -171,6 +173,12 @@ console.log('Oberfläche mit simulierter Uhr');
     await page.getByRole('button', { name: '135 min' }).nth(1).click();
   });
 
+  await test('WC-Anzeige ist zunächst aus und lässt sich einschalten', async () => {
+    const wc = page.getByLabel('WC-Anzeige (frei / besetzt)');
+    assert.equal(await wc.isChecked(), false);
+    await wc.check();
+  });
+
   await test('Uhr starten: Karten zeigen Abgabe und Restzeit', async () => {
     await page.click('#starten');
     await page.clock.runFor(1000);
@@ -223,6 +231,8 @@ console.log('Oberfläche mit simulierter Uhr');
     await page.keyboard.press('w');
     await page.clock.runFor(300);
     await assertText(page.locator('.wc'), 'WC besetzt seit');
+    const farben = await page.locator('.wc').evaluate(n => { const c = getComputedStyle(n); return [c.backgroundColor, c.color]; });
+    assert.deepEqual(farben, ['rgb(0, 107, 153)', 'rgb(255, 255, 255)'], 'besetzt: weiße Schrift auf CJD-Blau');
     await page.keyboard.press('w');
     await page.clock.runFor(300);
     await assertText(page.locator('.wc'), 'WC frei');
@@ -266,6 +276,215 @@ console.log('Tageswechsel beim Laden');
     assert.equal(await page.inputValue('#k-beginn-0'), '10:15');
     const s = await page.evaluate(() => window.KlausurUhr.zustandLesen());
     assert.deepEqual([s.pause, s.kurse[0].plus, s.ansicht], [null, 0, 'einrichten']);
+  });
+  await ctx.close();
+}
+
+console.log('Mathe: hilfsmittelfreier Teil, +10 min, Abgabezeit');
+{
+  const { ctx, page } = await neueSeite({ zeit: T0 });
+  await page.goto(URL_UHR);
+  const KU = (fn, ...a) => page.evaluate(([f, a]) => { const K = window.KlausurUhr; return new Function('K', 'a', 'return (' + f + ')(K, ...a)')(K, a); }, [fn.toString(), a]);
+  const kurs = (x = {}) => ({ id: 'm', name: 'Q2 Mathe', beginn: T0, dauer: 255, org: false, hmf: 0, verl: [], plus: 0, vplus: 0, hplus: 0, ...x });
+
+  await test('+10 min verlängert die Schreibzeit nur um 5 min', async () => {
+    const r = await KU((K, k) => [K.ende(k) - k.beginn, K.grundEnde(k) - k.beginn], kurs({ dauer: 90, org: true }));
+    assert.deepEqual(r, [95 * MIN, 95 * MIN]);
+  });
+
+  await test('Abgabezeit statt Dauer, mit und ohne +10 min', async () => {
+    const r = await KU((K, k, t) => [
+      K.dauerAusAbgabe(k, t + 135 * K.MIN), K.dauerAusAbgabe({ ...k, org: true }, t + 135 * K.MIN),
+      K.dauerAusAbgabe(k, t + 2 * K.MIN), K.hmfAusAbgabe(k, t + 70 * K.MIN), K.hmfAusAbgabe(k, t + 252 * K.MIN)
+    ], kurs(), T0);
+    assert.deepEqual(r, [135, 130, null, 70, null]);
+  });
+
+  await test('Zustände mit hilfsmittelfreiem Teil', async () => {
+    const r = await KU((K, k, t) => [10, 61, 66, 71, 200].map(m => { const z = K.zustand(k, t + m * K.MIN); return z.phase + ':' + z.art + ':' + Math.round(z.rest / K.MIN); }), kurs({ hmf: 70 }), T0);
+    assert.deepEqual(r, ['hmf:laeuft:60', 'hmf:knapp:9', 'hmf:letzte:4', 'haupt:laeuft:184', 'haupt:laeuft:55']);
+  });
+
+  await test('Warnungen: hilfsmittelfreier Teil, danach erst das Gesamtende', async () => {
+    const r = await KU((K, k) => {
+      const g = K.vorbelegen([k], k.beginn), log = [];
+      for (let x = k.beginn; x <= k.beginn + 125 * K.MIN; x += 15000)
+        K.faellige([k], x, g).forEach(m => log.push(Math.round((x - k.beginn) / K.MIN) + ':' + K.meldungsText(m, 'Q2')));
+      return log;
+    }, kurs({ dauer: 120, hmf: 70, org: true }));
+    assert.deepEqual(r, [
+      '40:Q2: noch 30 Minuten für den hilfsmittelfreien Teil',
+      '60:Q2: noch 10 Minuten für den hilfsmittelfreien Teil',
+      '65:Q2: noch 5 Minuten für den hilfsmittelfreien Teil',
+      '70:Q2: Abgabe des hilfsmittelfreien Teils. Jetzt die Hilfsmittel ausgeben.',
+      '95:Q2: noch 30 Minuten',
+      '115:Q2: noch 10 Minuten',
+      '120:Q2: noch 5 Minuten',
+      '125:Q2: Die Zeit ist um. Bitte abgeben.'
+    ]);
+  });
+
+  await test('Pause im hilfsmittelfreien Teil verschiebt beide Abgaben, danach nur das Ende', async () => {
+    const r = await KU((K, k) => {
+      const a = { ...k, verl: [] }, b = { ...k, id: 'b', verl: [] };
+      const S1 = { pause: k.beginn + 30 * K.MIN, kurse: [a] }; K.pauseBeenden(S1, k.beginn + 32 * K.MIN);
+      const S2 = { pause: k.beginn + 100 * K.MIN, kurse: [b] }; K.pauseBeenden(S2, k.beginn + 103 * K.MIN);
+      return [a.hplus / K.MIN, a.plus / K.MIN, b.hplus / K.MIN, b.plus / K.MIN];
+    }, kurs({ hmf: 70 }));
+    assert.deepEqual(r, [2, 2, 0, 3]);
+  });
+
+  await test('Zeit anpassen: im hilfsmittelfreien Teil beide, danach nur das Ende, nie vor die Abgabe', async () => {
+    const r = await KU((K, k) => {
+      const a = { ...k }, b = { ...k, id: 'b' };
+      const x1 = K.anpassen(a, 5, k.beginn + 10 * K.MIN);
+      const x2 = K.anpassen(b, 5, k.beginn + 80 * K.MIN);
+      const c = { ...k, id: 'c', dauer: 80 };                         // hmf 70, Ende 80
+      const x3 = K.anpassen(c, -5, k.beginn + 75 * K.MIN);            // Ende 75 > 70: geht
+      const x4 = K.anpassen(c, -5, k.beginn + 75 * K.MIN);            // Ende 70 = Abgabe hmf: nein
+      return [x1, a.hplus / K.MIN, a.plus / K.MIN, x2, b.hplus / K.MIN, b.plus / K.MIN, x3, x4, c.plus / K.MIN];
+    }, kurs({ hmf: 70 }));
+    assert.deepEqual(r, [true, 5, 5, true, 0, 5, true, false, -5]);
+  });
+  await ctx.close();
+}
+
+console.log('Mathe-Klausur in der Oberfläche');
+{
+  const { ctx, page } = await neueSeite({ zeit: T0 });
+  await page.goto(URL_UHR);
+
+  await test('Abgabezeit eingeben setzt die Dauer, Chips mit neuen Dauern', async () => {
+    for (const d of [150, 210, 240, 255, 285, 300, 315]) assert.equal(await page.getByRole('button', { name: d + ' min', exact: true }).count(), 1);
+    await page.fill('#k-beginn-0', '08:00'); await page.locator('#k-beginn-0').dispatchEvent('change');
+    await page.fill('#k-abgabe-0', '12:15'); await page.locator('#k-abgabe-0').dispatchEvent('change');
+    assert.equal(await page.inputValue('#k-dauer-0'), '255');
+    assert.equal(await page.getByRole('button', { name: '255 min', exact: true }).getAttribute('aria-pressed'), 'true');
+    await page.fill('#k-abgabe-0', '07:30');          // fill löst „change“ bereits aus
+    await assertText(page.locator('.feldfehler'), 'mindestens 5 Minuten nach dem Beginn');
+    assert.equal(await page.inputValue('#k-dauer-0'), '255');
+  });
+
+  await test('+10 min und hilfsmittelfreier Teil in der Vorschau', async () => {
+    await page.check('#k-org-0');
+    assert.equal(await page.inputValue('#k-abgabe-0'), '12:20');
+    await page.check('#k-hmf-an-0');
+    await page.fill('#k-hmf-abgabe-0', '09:10'); await page.locator('#k-hmf-abgabe-0').dispatchEvent('change');
+    assert.equal(await page.inputValue('#k-hmf-dauer-0'), '70');
+    await page.fill('#k-name-0', 'Q2 Mathematik LK');
+    await assertText(page.locator('.kurs__vorschau'), 'Abgabe hilfsmittelfreier Teil 09:10 Uhr · Abgabe 12:20 Uhr (inkl. 5 min Pause)');
+    if (BILDER) await bild(page, 'einrichten-mathe', true);
+  });
+
+  await ctx.close();
+}
+{
+  // eigener Durchlauf mit Uhr ab 08:20
+  const T = new Date('2026-12-12T08:20:00+01:00').getTime();
+  const start = new Date('2026-12-12T08:00:00+01:00').getTime();
+  const { ctx, page } = await neueSeite({ zeit: T, speicher: {
+    titel: 'Abiturklausur', ansicht: 'uhr', pause: null, wc: null, hinweise: ['Taschenrechner erst nach der Abgabe des hilfsmittelfreien Teils'], opt: { wc: true },
+    kurse: [{ id: 'm', name: 'Q2 Mathematik LK', beginn: start, dauer: 255, org: true, hmf: 70, verl: [30], plus: 0, vplus: 0, hplus: 0 }] } });
+  await page.goto(URL_UHR);
+  await page.clock.runFor(1000);
+  const k = page.locator('.uhr-karte').first();
+  await test('Phase 1: Restzeit bis zur Abgabe des hilfsmittelfreien Teils', async () => {
+    await assertText(k.locator('.k-abgabe'), 'Abgabe hilfsmittelfreier Teil 09:10 Uhr');
+    await assertText(k.locator('.k-abgabe'), 'Abgabe mit Hilfsmitteln 12:20 Uhr');
+    await assertText(k.locator('.k-noch'), 'noch für den hilfsmittelfreien Teil');
+    await assertText(k.locator('.k-zeit'), '50 min');
+    assert.equal(await k.locator('.k-balken .marke').count(), 1);
+    if (BILDER) await bild(page, 'uhr-1280x720-mathe-hmf');
+  });
+  await test('Abgabe hilfsmittelfreier Teil: Meldung und Wechsel zur Gesamtzeit', async () => {
+    await page.clock.runFor(50 * MIN);
+    await assertText(page.locator('#ansage'), 'Abgabe des hilfsmittelfreien Teils. Jetzt die Hilfsmittel ausgeben.');
+    await assertText(k.locator('.k-abgabe'), 'Abgabe 12:20 Uhr');
+    await assertText(k.locator('.k-abgabe'), 'Hilfsmittelfreier Teil abgegeben um 09:10 Uhr');
+    await assertText(k.locator('.k-zeit'), '3 h 10 min');
+    await assertText(k.locator('.k-anpass'), 'Schreibzeit inkl. 5 min Pause');
+    if (BILDER) { await page.clock.runFor(13000); await bild(page, 'uhr-1280x720-mathe-teil2'); }
+  });
+
+  await test('Knöpfe: Text wird nie durch neue Knoten ersetzt (Klicks gehen nicht verloren)', async () => {
+    await page.evaluate(() => {
+      window.__ersetzt = 0;
+      new MutationObserver(l => l.forEach(m => { window.__ersetzt += m.removedNodes.length; }))
+        .observe(document.querySelector('.uhr'), { subtree: true, childList: true });
+    });
+    await page.keyboard.press('w');                     // WC-Text ändert sich im Minutentakt
+    await page.clock.runFor(3 * MIN + 1000);
+    const r = await page.evaluate(() => [window.__ersetzt, document.querySelector('.wc').textContent]);
+    assert.equal(r[0], 0, 'ersetzte Knoten: ' + r[0]);
+    assert.match(r[1], /WC besetzt seit 09:10 \(3 min\)/);
+  });
+
+  await test('Klick mit Takt zwischen Drücken und Loslassen kommt an', async () => {
+    const box = await page.locator('.wc').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down(); await page.clock.runFor(700); await page.mouse.up();
+    await page.clock.runFor(300);
+    await assertText(page.locator('.wc'), 'WC frei');
+  });
+
+  let link = '';
+  await test('Übergeben: Dialog mit Link und QR-Code, QR-Code enthält genau den Link', async () => {
+    await page.getByRole('button', { name: 'Übergeben' }).click();
+    await page.waitForFunction(() => document.querySelector('#ueb-link').value.includes('#uebergabe='));
+    link = await page.inputValue('#ueb-link');
+    assert.ok(link.length < 1200, 'Link zu lang: ' + link.length);
+    assert.equal(await page.locator('.qr svg').count(), 1);
+    const gelesen = await qrLesen(page, '.qr svg');
+    assert.equal(gelesen, link);
+    if (BILDER) await bild(page, 'uhr-1280x720-uebergabe');
+    await page.getByRole('button', { name: 'Schließen' }).click();
+  });
+
+  await test('Übernehmen auf einem anderen Gerät: gleicher Stand, Uhr läuft weiter', async () => {
+    const vorher = await page.evaluate(() => KlausurUhr.zustandLesen());
+    const zweit = await neueSeite({ zeit: await page.evaluate(() => Date.now()) });
+    await zweit.page.goto(link);
+    await zweit.page.getByRole('button', { name: 'Übernehmen' }).click();
+    await zweit.page.clock.runFor(1000);
+    const nachher = await zweit.page.evaluate(() => KlausurUhr.zustandLesen());
+    for (const f of ['titel', 'hinweise', 'opt', 'wc', 'pause']) assert.deepEqual(nachher[f], vorher[f], f);
+    assert.deepEqual(nachher.kurse, vorher.kurse);
+    assert.equal(nachher.ansicht, 'uhr');
+    assert.equal(await zweit.page.evaluate(() => location.hash), '');
+    await assertText(zweit.page.locator('.uhr-karte .k-abgabe'), 'Abgabe 12:20 Uhr');
+    await assertText(zweit.page.locator('.uhr-karte .k-abgabe'), 'Hilfsmittelfreier Teil abgegeben um 09:10 Uhr');
+    // keine nachträglichen Warnungen für längst vergangene Schwellen
+    assert.equal(await zweit.page.locator('#ansage').isHidden(), true);
+    await zweit.ctx.close();
+  });
+
+  await test('Beschädigter Übergabe-Link wird abgefangen', async () => {
+    const zweit = await neueSeite({ zeit: T });
+    await zweit.page.goto(URL_UHR + '#uebergabe=1.kaputt');
+    await assertText(zweit.page.locator('dialog'), 'Übergabe nicht lesbar');
+    await zweit.ctx.close();
+  });
+  await ctx.close();
+}
+
+console.log('QR-Code');
+{
+  const { ctx, page } = await neueSeite({ zeit: T0 });
+  await page.goto(URL_UHR);
+  await test('QR-Codes verschiedener Größen lassen sich lesen', async () => {
+    for (const n of [10, 60, 150, 400, 900, 1600]) {
+      const text = 'https://herr-stratmann.github.io/Tools/klausur-uhr/#uebergabe=1.' + 'aB3_-x'.repeat(Math.ceil(n / 6)).slice(0, n);
+      await page.evaluate(t => {
+        document.querySelector('#qr-test')?.remove();
+        const mod = window.KlausurUhr.qr(t), n = mod.length, r = 4, s = 3;
+        const c = document.createElement('canvas'); c.id = 'qr-test'; c.width = c.height = (n + 2 * r) * s;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+        mod.forEach((zeile, y) => zeile.forEach((d, x) => { if (d) g.fillRect((x + r) * s, (y + r) * s, s, s); }));
+        document.body.append(c);
+      }, text);
+      const gelesen = await qrLesen(page, '#qr-test');
+      assert.equal(gelesen, text, 'Länge ' + n);
+    }
   });
   await ctx.close();
 }
@@ -320,6 +539,24 @@ process.exit(fehl ? 1 : 0);
 async function assertText(loc, erwartet) {
   const t = (await loc.first().innerText()).replace(/\s+/g, ' ').trim();
   assert.ok(t.includes(erwartet), `erwartet „${erwartet}“, gefunden „${t}“`);
+}
+async function qrLesen(page, sel) {
+  if (!jsqrPfad) throw new Error('jsqr fehlt – einmal „npm install“ ausführen');
+  await page.addScriptTag({ path: jsqrPfad });
+  return page.evaluate(async sel => {
+    const n = document.querySelector(sel);
+    let c = n;
+    if (n.tagName.toLowerCase() !== 'canvas') {
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(n));
+      await img.decode();
+      c = document.createElement('canvas'); c.width = c.height = 640;
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, 640, 640);
+    }
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+    const r = window.jsQR(d.data, d.width, d.height);
+    return r ? r.data : null;
+  }, sel);
 }
 async function bild(page, name, ganz = false) {
   fs.mkdirSync(bildOrdner, { recursive: true });

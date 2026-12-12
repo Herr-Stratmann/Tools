@@ -88,7 +88,6 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 }
 .kopfleiste__marke { display: flex; align-items: center; gap: var(--space-4); color: inherit; font-weight: 400; }
 .kopfleiste__marke:hover { text-decoration: none; }
-.kopfleiste__logo { width: 112px; height: auto; display: block; }
 .kopfleiste__absender {
   border-left: 1px solid var(--border); padding-left: var(--space-4);
   font-size: .875rem; line-height: 1.35; color: var(--text);

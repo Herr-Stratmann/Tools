@@ -178,7 +178,7 @@ Eigene Implementierung in `klausur-uhr/index.html` (CSS und JS eingebettet). Die
 
 **Hilfsmittelfreier Teil (Mathematik):** Pro Kurs zuschaltbar. Eingabe als Dauer (`hmf` in Minuten, 5 bis Gesamtdauer − 5) oder als Abgabezeit. Daraus `hmfEnde = beginn + hmf + hplus`. Bis dahin zählt die Karte die Restzeit bis zur Abgabe des hilfsmittelfreien Teils („noch für den hilfsmittelfreien Teil“, darunter klein „Abgabe mit Hilfsmitteln hh:mm Uhr“). Danach wechselt sie auf die Gesamtzeit und zeigt „Hilfsmittelfreier Teil abgegeben um hh:mm Uhr“. Der Balken trägt eine Marke an der Abgabe des ersten Teils. Warnungen: 30, 10 und 5 Minuten vor der Abgabe des hilfsmittelfreien Teils (soweit nach dem Beginn) sowie bei der Abgabe selbst („Jetzt die Hilfsmittel ausgeben.“). Schwellen der Gesamtzeit, die vor dieser Abgabe lägen, entfallen.
 - Pause im ersten Teil verschiebt beide Abgaben (`hplus` und `plus`), danach nur noch das Ende. „Zeit anpassen“ ebenso. Die Abgabe des ersten Teils darf nie an oder hinter das Gesamtende rutschen.
-- Zeitverlängerungen (Nachteilsausgleich) gelten nur für das Gesamtende, nicht für den hilfsmittelfreien Teil. [offene Frage an den Nutzer]
+- Zeitverlängerungen (Nachteilsausgleich) gelten nur für das Gesamtende, nicht für den hilfsmittelfreien Teil (so vom Nutzer bestätigt).
 
 **+10 min (5 min Organisationszeit, 5 min Pause):** Häkchen pro Kurs (`org`). Die Schreibzeit endet nur 5 Minuten später: `grundEnde = beginn + dauer + 5`. Die Karte vermerkt „Schreibzeit inkl. 5 min Pause“.
 
@@ -189,6 +189,8 @@ Eigene Implementierung in `klausur-uhr/index.html` (CSS und JS eingebettet). Die
 **WC-Anzeige:** Standardmäßig aus (`opt.wc` nur bei gespeichertem `true` an). Der besetzte Zustand war unlesbar (weiße Schrift auf weißem Grund, weil die allgemeine Knopf-Regel stärker war). Behoben.
 
 **Zuverlässige Klicks:** Der Sekundentakt ersetzte bisher die Textknoten in Knöpfen (WC, Unterbrechen). Safari und Firefox verwerfen einen Klick, wenn der gedrückte Knoten zwischen Drücken und Loslassen ersetzt wird. Jetzt wird nur der Text des vorhandenen Knotens geändert. Das Abblenden der unteren Leiste gilt nur noch bei Geräten mit Maus (`hover: hover`).
+
+**Ruhige Ansicht** (`opt.ruhig`, Standard aus): Um den Countdown-Druck zu senken, steht die aktuelle Uhrzeit groß in der Mitte. Die Karten zeigen nur Abgabezeiten und als Information „Beginn hh:mm Uhr · Dauer …“ (bei hilfsmittelfreiem Teil „davon … hilfsmittelfrei“), Zeitverlängerungen mit ihrer Abgabezeit. Keine Restzeit, kein Balken, keine Eskalationsfarben. Warn-Einblendungen bleiben (abschaltbar über „Warnungen einblenden“). Umschalten in der Uhr per Knopf „Ruhige Ansicht“ / „Restzeit zeigen“ oder Taste U, voreinstellbar in der Einrichtung. Die Wahl wird gespeichert und bei der Übergabe mitgegeben.
 
 **Kopfleiste:** ohne Logo, Absender „Werkzeuge für den Unterricht“ (ohne Schulnamen).
 

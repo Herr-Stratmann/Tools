@@ -128,10 +128,11 @@
   .start .knopf--primaer { min-height: 3rem; font-size: 1rem; padding: 0 var(--space-4); }
   .datenschutz { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--border); font-size: .875rem; color: var(--text-leise); max-width: 44rem; }
   .datenschutz strong { color: var(--text); }
+  .entstehung { margin: var(--space-2) 0 0; font-size: .875rem; color: var(--text-leise); max-width: 44rem; }
 
   /* ================= Uhr ================= */
-  .uhr { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto auto 1fr auto; gap: .75rem; padding: 1rem 1.25rem .75rem; }
-  .uhr > .pause-banner[hidden] + .uhr-mitte { grid-row: 2 / 4; }
+  .uhr { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; gap: .75rem; padding: 1rem 1.25rem .75rem; }
+  .uhr-mitte { flex: 1 1 auto; }
   .uhr-kopf { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
   .uhr-kopf h1 { font-size: clamp(1.4rem, 2.4vw, 2.6rem); font-weight: 800; }
   .uhr-kopf__rechts { display: flex; gap: 1rem; align-items: center; }
@@ -222,6 +223,26 @@
   .hinweise h2 { font-size: clamp(1.1rem, 1.6vw, 1.8rem); font-weight: 800; margin-bottom: .5rem; }
   .hinweise ul { margin: 0; padding-left: 1.1em; display: grid; gap: .45rem; font-size: clamp(1rem, 1.5vw, 1.7rem); line-height: 1.3; }
   .uhr-mitte:not(.seitlich) .hinweise ul { display: flex; flex-wrap: wrap; gap: .4rem 2.2rem; }
+
+  /* Ruhige Ansicht: Uhrzeit als Hauptelement, Karten nur mit Abgabezeiten und Dauer */
+  .gross-uhr { display: none; }
+  .uhr.ruhig .gross-uhr {
+    display: grid; place-items: center; flex: 1 1 0; min-height: 7rem; container-type: size;
+  }
+  .gross-uhr__zeit {
+    font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--zeit);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+    font-size: min(30cqi, 82cqh);
+  }
+  .gross-uhr__zeit small { font-size: .22em; font-weight: 600; color: var(--text-leise); letter-spacing: 0; }
+  .uhr.ruhig .uhr-mitte { flex: 0 0 auto; }
+  .uhr.ruhig .uhr-mitte.n1 { grid-template-rows: auto; }
+  .uhr.ruhig .karten.einzeln { grid-template-rows: auto; }
+  .uhr.ruhig .uhr-kopf .uhrzeit, .uhr.ruhig :is(.k-noch, .k-zeit, .k-balken) { display: none; }
+  .uhr.ruhig .uhr-karte { gap: .35rem; }
+  .uhr.ruhig .karten.einzeln .uhr-karte { padding: 1.1rem 1.4rem 1.2rem; }
+  .uhr.ruhig .karten.einzeln :is(.k-name, .k-abgabe) { font-size: clamp(1.2rem, 3.4cqi, 2.6rem); }
+  .uhr.ruhig .karten.einzeln :is(.k-status, .verl) { font-size: clamp(1rem, 2.4cqi, 1.8rem); }
 
   .leiste { display: flex; flex-wrap: wrap; gap: .5rem; }
   /* Nur mit Maus abblenden: auf Touch-Geräten kein „erst Hover, dann Klick“ */
@@ -544,7 +565,7 @@
   function standard() {
     return {
       titel: 'Klausur', kurse: [neuerKurs()], hinweise: VORLAGEN.slice(0, 2),
-      opt: { sek: false, warn: true, ton: false, wc: false },
+      opt: { sek: false, warn: true, ton: false, wc: false, ruhig: false },
       ansicht: 'einrichten', wc: null, pause: null, geaendert: 0
     };
   }
@@ -584,7 +605,7 @@
         .map(function (h) { return h.trim().slice(0, 90); }).slice(0, MAX_HINWEISE);
     }
     var op = o.opt && typeof o.opt === 'object' ? o.opt : {};
-    s.opt = { sek: op.sek === true, warn: op.warn !== false, ton: op.ton === true, wc: op.wc === true };
+    s.opt = { sek: op.sek === true, warn: op.warn !== false, ton: op.ton === true, wc: op.wc === true, ruhig: op.ruhig === true };
     s.ansicht = o.ansicht === 'uhr' ? 'uhr' : 'einrichten';
     s.wc = zahl(o.wc, 0, 8.64e15, null);
     s.pause = zahl(o.pause, 0, 8.64e15, null);
@@ -782,7 +803,10 @@
           option('sek', 'Sekunden immer zeigen'),
           option('warn', 'Warnungen einblenden (30, 10 und 5 Minuten vor Schluss)'),
           option('ton', 'Ton bei Warnungen'),
-          option('wc', 'WC-Anzeige (frei / besetzt)'))),
+          option('wc', 'WC-Anzeige (frei / besetzt)'),
+          el('label', null, el('input', { type: 'checkbox', checked: S.opt.ruhig, onchange: function (e) { S.opt.ruhig = e.target.checked; sichern(); } }),
+            el('span', null, 'Ruhige Ansicht: Uhrzeit groß, Abgabezeiten als Info, kein Countdown',
+              el('small', { text: 'In der Uhr jederzeit umschaltbar (Knopf „Ruhige Ansicht“ oder Taste U).' }))))),
 
       el('div', { class: 'start' },
         el('button', { type: 'button', class: 'knopf knopf--primaer', id: 'starten', text: 'Uhr starten',
@@ -795,7 +819,8 @@
 
       el('p', { class: 'datenschutz' },
         el('strong', { text: 'Datenschutz: ' }),
-        'Die Klausur-Uhr läuft nur in diesem Browser. Alle Eingaben bleiben auf diesem Gerät im lokalen Speicher und werden an keinen Server geschickt. Bitte keine Namen von Schülerinnen und Schülern eintragen.')
+        'Die Klausur-Uhr läuft nur in diesem Browser. Alle Eingaben bleiben auf diesem Gerät im lokalen Speicher und werden an keinen Server geschickt. Bitte keine Namen von Schülerinnen und Schülern eintragen.'),
+      el('p', { class: 'entstehung' }, 'Entwickelt von Herrn Stratmann, ko-konstruiert mit Claude, einem KI-Modell von Anthropic.')
     ));
     themaBeschriften();
   }
@@ -957,6 +982,10 @@
     refs.uhrzeit = el('div', { class: 'uhrzeit', 'aria-label': 'Aktuelle Uhrzeit' }, refs.uhrzeitZahl, ' ', el('small', { text: 'Uhr' }));
     refs.wc = S.opt.wc ? el('button', { type: 'button', class: 'knopf wc', onclick: wcUmschalten, title: 'Taste W' }) : null;
     refs.pause = el('div', { class: 'pause-banner', role: 'status', hidden: true });
+    refs.grossZahl = el('span', { text: uhrzeit(t) });
+    refs.gross = el('div', { class: 'gross-uhr', role: 'timer', 'aria-label': 'Aktuelle Uhrzeit' },
+      el('div', { class: 'gross-uhr__zeit' }, refs.grossZahl, el('small', { text: ' Uhr' })));
+    refs.ansichtKnopf = el('button', { type: 'button', class: 'knopf', onclick: ansichtUmschalten, title: 'Taste U' });
 
     var karten = el('div', { class: 'karten' + (n === 1 ? ' einzeln' : '') + (viele ? ' viele' : '') });
     S.kurse.forEach(function (k, i) {
@@ -990,16 +1019,18 @@
     refs.pauseKnopf = el('button', { type: 'button', class: 'knopf', onclick: pauseUmschalten, title: 'Taste P' });
     refs.vollbild = el('button', { type: 'button', class: 'knopf', text: document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild', onclick: vollbild, title: 'Taste F' });
 
-    app.append(el('div', { class: 'uhr' },
+    app.append(refs.uhr = el('div', { class: 'uhr' + (S.opt.ruhig ? ' ruhig' : '') },
       el('header', { class: 'uhr-kopf' },
         el('h1', { text: S.titel || 'Klausur' }),
         el('div', { class: 'uhr-kopf__rechts' }, refs.wc, refs.uhrzeit)),
       refs.pause,
+      refs.gross,
       refs.mitte = el('div', { class: 'uhr-mitte n' + Math.min(n, 4) + (hatHinweise ? ' mit-hinweisen' : '') + (viele ? ' viele' : '') }, karten, hinweise),
       el('nav', { class: 'leiste', 'aria-label': 'Bedienung' },
         el('button', { type: 'button', class: 'knopf', text: '← Einrichten', onclick: function () { einrichten(); } }),
         el('button', { type: 'button', class: 'knopf', text: 'Zeit anpassen', onclick: function () { anpassenDialog(0); } }),
         refs.pauseKnopf,
+        refs.ansichtKnopf,
         el('button', { type: 'button', class: 'knopf', text: 'Übergeben', onclick: uebergabeDialog }),
         refs.vollbild,
         el('span', { class: 'platz' }),
@@ -1029,6 +1060,9 @@
     var echt = jetzt();
     var t = S.pause || echt;
     setzeText(refs.uhrzeitZahl, uhrzeit(echt));
+    setzeText(refs.grossZahl, uhrzeit(echt));
+    setzeKlasse(refs.uhr, 'uhr' + (S.opt.ruhig ? ' ruhig' : ''));
+    setzeText(refs.ansichtKnopf, S.opt.ruhig ? 'Restzeit zeigen' : 'Ruhige Ansicht');
 
     if (refs.wc) {
       var besetzt = !!S.wc;
@@ -1053,8 +1087,10 @@
   }
 
   function karteAktualisieren(r, t) {
-    var k = r.k, z = zustand(k, t), sek = S.opt.sek;
-    var klasse = 'uhr-karte ' + KLASSEN[z.art] + (z.phase === 'hmf' && z.art !== 'wartet' ? ' im-hmf' : '');
+    var k = r.k, z = zustand(k, t), sek = S.opt.sek, ruhig = S.opt.ruhig;
+    // Ruhige Ansicht: keine Eskalation über Farben
+    var art = ruhig && (z.art === 'knapp' || z.art === 'letzte') ? 'laeuft' : z.art;
+    var klasse = 'uhr-karte ' + KLASSEN[art] + (z.phase === 'hmf' && z.art !== 'wartet' ? ' im-hmf' : '');
     if (r.karte.className !== klasse) r.karte.className = klasse;
 
     // Abgabezeilen nur neu aufbauen, wenn sich etwas ändert (nie im Takt)
@@ -1073,7 +1109,14 @@
     }
 
     var noch = '', zeit = '', status = '', leise = false;
-    if (z.art === 'wartet') {
+    var dauerInfo = 'Beginn ' + uhrzeit(k.beginn) + ' Uhr · Dauer ' + minText(Math.round((ende(k) - k.beginn) / MIN)) +
+      (h ? ', davon ' + minText(Math.round((h - k.beginn) / MIN)) + ' hilfsmittelfrei' : '');
+    if (ruhig) {
+      // keine Restzeit: nur Uhrzeiten und Dauer als Information
+      if (z.art === 'verl') { status = 'Reguläre Zeit ist um. Die Zeitverlängerung läuft.'; }
+      else if (z.art === 'um') { status = 'Die Zeit ist um.'; }
+      else { status = dauerInfo; leise = true; }
+    } else if (z.art === 'wartet') {
       noch = 'Beginn'; zeit = uhrzeit(k.beginn);
       status = 'in ' + restText(z.rest, false) + ' · Dauer ' + minText(Math.round((ende(k) - k.beginn) / MIN));
       if (h) status += ', davon ' + minText(Math.round((h - k.beginn) / MIN)) + ' hilfsmittelfrei';
@@ -1102,7 +1145,7 @@
     r.verlZeilen.forEach(function (v) {
       var vz = verlZustand(k, v.v, t), txt;
       if (vz.art === 'vorher') txt = 'Gesamtdauer ' + minText(vz.gesamt);
-      else if (vz.art === 'wartend') txt = 'Abgabe ' + uhrzeit(vz.ende) + ' Uhr';
+      else if (vz.art === 'wartend' || (ruhig && vz.art !== 'um')) txt = 'Abgabe ' + uhrzeit(vz.ende) + ' Uhr';
       else if (vz.art === 'um') txt = 'beendet';
       else txt = 'noch ' + restText(vz.rest, sek) + ' · Abgabe ' + uhrzeit(vz.ende) + ' Uhr';
       setzeKlasse(v.li, 'verl ' + vz.art);
@@ -1133,6 +1176,12 @@
     sichern();
     tick();
   }
+  function ansichtUmschalten() {
+    S.opt.ruhig = !S.opt.ruhig;
+    sichern(); tick();
+    if (refs && refs.seitlich) refs.seitlich();
+  }
+
   function wcUmschalten() {
     if (!S.opt.wc) return;
     S.wc = S.wc ? null : jetzt();
@@ -1494,6 +1543,7 @@
     if (key === 'p') { e.preventDefault(); pauseUmschalten(); }
     else if (key === 'w' && S.opt.wc) { e.preventDefault(); wcUmschalten(); }
     else if (key === 'f') { e.preventDefault(); vollbild(); }
+    else if (key === 'u') { e.preventDefault(); ansichtUmschalten(); }
     else if (key === 'escape' && !ansageEl.hidden) ansageWeg();
   });
 

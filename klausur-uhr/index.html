@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klausur-Uhr – Werkzeuge für den Unterricht</title>
+<link rel="icon" href="../assets/logo-cjd-blau.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/cjd.css">
+<script>
+  // Thema vor dem ersten Zeichnen setzen, damit nichts aufblitzt
+  try { var t = localStorage.getItem('tools-thema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+  html { font-size: clamp(16px, .5vw + 12px, 20px); }
+
+  /* ---------- Farbrollen der Uhr (hell) ---------- */
+  :root {
+    --bg: var(--blau-50);
+    --karte: var(--weiss);
+    --zeit: var(--cjd-blau);
+    --spur: var(--blau-10);
+    --balken: var(--cjd-blau);
+    --knapp-bg: var(--blau-10);
+    --knapp-rand: var(--cjd-blau);
+    --knapp-zeit: var(--blau-900);
+    --verl-aktiv-bg: var(--gruen-10);
+    --feld-rand: var(--schwarz-50);
+  }
+  /* ---------- Dunkel: für abgedunkelte Räume am Beamer ---------- */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #07161f; --surface: #0b1f2c; --surface-tint: #0f2a3a; --karte: #0f2a3a;
+      --text: #e6edf2; --text-leise: #a6b8c6; --heading: #ffffff; --zeit: #ffffff;
+      --border: #24465c; --feld-rand: #4d7088; --spur: #1b3b4f; --balken: var(--blau-300);
+      --knapp-bg: #123d55; --knapp-rand: var(--blau-300); --knapp-zeit: #ffffff;
+      --verl-aktiv-bg: #1c3a1a; --link: #8ccbea; --link-hover: #b7def2; --focus: var(--blau-300);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #07161f; --surface: #0b1f2c; --surface-tint: #0f2a3a; --karte: #0f2a3a;
+    --text: #e6edf2; --text-leise: #a6b8c6; --heading: #ffffff; --zeit: #ffffff;
+    --border: #24465c; --feld-rand: #4d7088; --spur: #1b3b4f; --balken: var(--blau-300);
+    --knapp-bg: #123d55; --knapp-rand: var(--blau-300); --knapp-zeit: #ffffff;
+    --verl-aktiv-bg: #1c3a1a; --link: #8ccbea; --link-hover: #b7def2; --focus: var(--blau-300);
+  }
+
+  body { background: var(--bg); }
+  .seitenkopf { max-width: none; background: var(--weiss); padding: var(--space-3) var(--space-4); }
+  .seitenkopf .kopfleiste__nav a { color: var(--cjd-blau); }
+  body.ist-uhr .seitenkopf { display: none; }
+
+  .knopf:not(.knopf--primaer):not(.knopf--akzent):not(.knopf--still) { background: var(--surface); }
+  .knopf--still { background: transparent; }
+  :root[data-theme="dark"] .knopf:not(.knopf--primaer):not(.knopf--akzent) { color: #fff; border-color: #4d7088; background: transparent; }
+  :root[data-theme="dark"] .knopf:not(.knopf--primaer):not(.knopf--akzent):hover { background: #163a50; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .knopf:not(.knopf--primaer):not(.knopf--akzent) { color: #fff; border-color: #4d7088; background: transparent; }
+  }
+
+  /* ================= Einrichten ================= */
+  .einrichten { max-width: 60rem; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-7); }
+  .einrichten > h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); font-weight: 800; }
+  .einrichten .lead { margin: var(--space-2) 0 0; max-width: 40rem; }
+  .abschnitt { margin-top: var(--space-6); }
+  .abschnitt > h2 { font-size: 1.375rem; font-weight: 700; margin-bottom: var(--space-3); }
+  .abschnitt > .hilfe { margin: calc(-1 * var(--space-2)) 0 var(--space-3); font-size: .875rem; color: var(--text-leise); }
+
+  label, .label { display: block; font-weight: 700; font-size: .875rem; margin-bottom: var(--space-1); }
+  input[type="text"], input[type="number"], input[type="time"], textarea, select {
+    font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--feld-rand); border-radius: var(--radius-sm);
+    padding: .45rem .65rem; min-height: 2.6rem; width: 100%;
+  }
+  textarea { min-height: 9rem; line-height: 1.5; resize: vertical; }
+  input[type="number"] { width: 6.5rem; }
+  input[type="time"] { width: 8.5rem; }
+  .zeile { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2); }
+  .chip {
+    font: 600 .8125rem/1 var(--font-sans); padding: .5rem .7rem; min-height: 2.2rem;
+    border: 1px solid var(--cjd-blau); background: transparent; color: var(--link);
+    border-radius: var(--radius-sm); cursor: pointer;
+  }
+  .chip:hover { background: var(--blau-10); color: var(--link-hover); }
+  .chip[aria-pressed="true"] { background: var(--cjd-blau); color: var(--on-blau); }
+  :root[data-theme="dark"] .chip { border-color: #4d7088; }
+  :root[data-theme="dark"] .chip:hover { background: #163a50; }
+
+  .kurs { background: var(--surface-tint); border-top: 4px solid var(--cjd-blau); padding: var(--space-4); }
+  .kurs + .kurs { margin-top: var(--space-4); }
+  .kurs__kopf { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+  .kurs__kopf h3 { font-size: 1.125rem; }
+  .kurs__raster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); }
+  .kurs__raster .breit { grid-column: 1 / -1; }
+  .verl-liste { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .verl-feld { display: inline-flex; align-items: center; gap: 6px; }
+  .verl-feld input { width: 5.5rem; }
+  .einheit { font-size: .875rem; color: var(--text-leise); }
+  .kurs__vorschau { margin-top: var(--space-4); font-weight: 700; color: var(--heading); }
+  .neu-kurs { margin-top: var(--space-4); }
+
+  .optionen { display: grid; gap: var(--space-2); }
+  .optionen label { display: flex; gap: var(--space-2); align-items: center; font-weight: 400; font-size: 1rem; margin: 0; cursor: pointer; }
+  .optionen input { width: 1.2rem; height: 1.2rem; accent-color: var(--cjd-blau); }
+
+  .start { margin-top: var(--space-6); display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+  .start .knopf--primaer { min-height: 3rem; font-size: 1rem; padding: 0 var(--space-4); }
+  .datenschutz { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--border); font-size: .875rem; color: var(--text-leise); max-width: 44rem; }
+  .datenschutz strong { color: var(--text); }
+
+  /* ================= Uhr ================= */
+  .uhr { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto auto 1fr auto; gap: .75rem; padding: 1rem 1.25rem .75rem; }
+  .uhr > .pause-banner[hidden] + .uhr-mitte { grid-row: 2 / 4; }
+  .uhr-kopf { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .uhr-kopf h1 { font-size: clamp(1.4rem, 2.4vw, 2.6rem); font-weight: 800; }
+  .uhr-kopf__rechts { display: flex; gap: 1rem; align-items: center; }
+  .uhrzeit { font-size: clamp(1.4rem, 2.4vw, 2.6rem); font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .uhrzeit small { font-size: .55em; font-weight: 600; color: var(--text-leise); }
+  .wc { font-size: clamp(.9rem, 1.2vw, 1.2rem); min-height: 2.6em; }
+  .wc[aria-pressed="true"] { background: var(--cjd-blau); border-color: var(--cjd-blau); color: var(--on-blau) !important; }
+
+  .pause-banner {
+    background: var(--cjd-gruen); color: var(--on-gruen);
+    font-weight: 700; font-size: clamp(1rem, 1.6vw, 1.6rem); padding: .6rem 1.25rem;
+    clip-path: polygon(0 0, 100% 0, 99.4% 100%, 0 100%);
+  }
+
+  .uhr-mitte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-content: start; }
+  /* Hinweise rechts nur, wenn daneben genug Platz für die Karten bleibt, sonst als Zeile darunter */
+  @media (min-width: 1100px) {
+    .uhr-mitte.mit-hinweisen.n1 { grid-template-columns: minmax(0, 1fr) minmax(15rem, 24rem); }
+  }
+  @media (min-width: 1600px) {
+    .uhr-mitte.mit-hinweisen:is(.n2, .n3) { grid-template-columns: minmax(0, 1fr) minmax(15rem, 24rem); }
+  }
+  .karten { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-content: start; }
+  @media (min-width: 1000px) { .karten.viele { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .uhr-karte {
+    container-type: inline-size;
+    background: var(--karte); border: 1px solid var(--border);
+    padding: 1.1rem 1.4rem 1.2rem;
+    display: flex; flex-direction: column; gap: .2rem;
+  }
+  .viele .uhr-karte { padding: .8rem 1rem .9rem; }
+  /* Ein Kurs: Karte füllt die Fläche, Restzeit so groß wie möglich */
+  .uhr-mitte.n1 { grid-template-rows: 1fr auto; }
+  .uhr-mitte.n1.seitlich { grid-template-rows: 1fr; }
+  .karten.einzeln { grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+  .karten.einzeln .uhr-karte { justify-content: center; padding: 1.5rem 2rem; }
+  .karten.einzeln .k-zeit { font-size: clamp(2.6rem, 22cqi, 18rem); }
+  .karten.einzeln .k-zeit.mittel { font-size: clamp(2.2rem, 13cqi, 11rem); }
+  .karten.einzeln .k-zeit.satz { font-size: clamp(1.6rem, 8.5cqi, 6.5rem); }
+  .k-name { font-size: clamp(1.15rem, 6cqi, 2.2rem); font-weight: 800; line-height: 1.15; }
+  .k-abgabe { font-size: clamp(1rem, 4.6cqi, 1.9rem); }
+  .k-abgabe b { font-weight: 800; }
+  .k-noch { margin-top: .35rem; font-size: clamp(.9rem, 3.6cqi, 1.4rem); color: var(--text-leise); min-height: 1.2em; }
+  .k-zeit {
+    font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--zeit);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+    font-size: clamp(2.2rem, 22cqi, 10rem);
+  }
+  .k-zeit.mittel { font-size: clamp(2rem, 13cqi, 7rem); }
+  .k-zeit.satz { font-size: clamp(1.5rem, 8.5cqi, 4.4rem); white-space: normal; line-height: 1.1; }
+  .k-balken { margin-top: .7rem; height: clamp(8px, 2.4cqi, 18px); background: var(--spur); overflow: hidden; }
+  .k-balken span { display: block; height: 100%; background: var(--balken); transform-origin: left center; transform: scaleX(var(--anteil, 0)); transition: transform .9s linear; }
+  .k-status { margin-top: .4rem; min-height: 1.3em; font-weight: 700; font-size: clamp(.95rem, 4cqi, 1.6rem); }
+  .k-status.leise { font-weight: 400; color: var(--text-leise); }
+  .k-verl { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .4rem; }
+  .verl {
+    display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+    border: 1px dashed var(--schwarz-50); padding: .35rem .65rem;
+    font-size: clamp(.9rem, 3.8cqi, 1.5rem);
+  }
+  .verl b { font-weight: 700; }
+  .verl.aktiv { border: 2px solid var(--cjd-gruen); background: var(--verl-aktiv-bg); }
+  .verl.aktiv .verl__rest { font-weight: 800; }
+  .verl.um { opacity: .6; }
+  .k-anpass { margin-top: .35rem; font-size: clamp(.8rem, 3cqi, 1.1rem); color: var(--text-leise); }
+
+  /* Zustände: je knapper, desto kräftiger das Blau */
+  .uhr-karte.knapp { background: var(--knapp-bg); border-color: var(--knapp-rand); border-width: 2px; }
+  .uhr-karte.knapp .k-zeit { color: var(--knapp-zeit); }
+  .uhr-karte.letzte { background: var(--cjd-blau); border-color: var(--cjd-blau); color: var(--on-blau); }
+  .uhr-karte.letzte :is(.k-name, .k-zeit, .k-noch, .k-anpass) { color: var(--on-blau); }
+  .uhr-karte.letzte .k-balken { background: rgba(255, 255, 255, .28); }
+  .uhr-karte.letzte .k-balken span { background: var(--weiss); }
+  .uhr-karte.wartet .k-zeit { color: var(--text); }
+  .uhr-karte.wartet .k-balken { opacity: .4; }
+  .uhr-karte.um .k-zeit { color: var(--text-leise); }
+  .uhr-karte.um .k-balken span { background: var(--schwarz-30); }
+  .uhr-karte.um.fertig { opacity: .72; }
+
+  .hinweise { background: var(--karte); border-left: 6px solid var(--cjd-gruen); padding: 1rem 1.25rem; align-self: start; }
+  .hinweise h2 { font-size: clamp(1.1rem, 1.6vw, 1.8rem); font-weight: 800; margin-bottom: .5rem; }
+  .hinweise ul { margin: 0; padding-left: 1.1em; display: grid; gap: .45rem; font-size: clamp(1rem, 1.5vw, 1.7rem); line-height: 1.3; }
+  .uhr-mitte:not(.seitlich) .hinweise ul { display: flex; flex-wrap: wrap; gap: .4rem 2.2rem; }
+
+  .leiste { display: flex; flex-wrap: wrap; gap: .5rem; opacity: .55; transition: opacity .2s; }
+  .leiste:hover, .leiste:focus-within { opacity: 1; }
+  .leiste .platz { flex: 1; }
+
+  /* Einblendung: Infofahne mit Warnung */
+  #ansage {
+    position: fixed; left: 50%; bottom: 4.5rem; transform: translateX(-50%); z-index: 50;
+    width: max-content; max-width: min(92vw, 62rem);
+    background: var(--cjd-blau); color: var(--on-blau);
+    border-left: .8rem solid var(--cjd-gruen);
+    padding: .9rem 2.2rem .9rem 1.4rem;
+    font-weight: 700; font-size: clamp(1.25rem, 2.6vw, 2.6rem); line-height: 1.25;
+    clip-path: polygon(0 0, 100% 7%, 98.5% 100%, 0 100%);
+    cursor: pointer;
+  }
+  #ansage p { margin: 0; }
+  #ansage p + p { margin-top: .3em; }
+
+  /* Dialoge */
+  dialog { border: 0; padding: 0; background: var(--surface); color: var(--text); max-width: min(94vw, 36rem); width: 100%; }
+  dialog::backdrop { background: rgba(5, 10, 20, .5); }
+  .dialog__innen { padding: var(--space-4); }
+  dialog h2 { font-size: 1.375rem; margin-bottom: var(--space-3); }
+  dialog p { margin: 0 0 var(--space-3); }
+  .anpassen__knoepfe { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
+  .anpassen__knoepfe .knopf { min-width: 4.2rem; font-size: 1rem; }
+  .anpassen__stand { font-weight: 700; color: var(--heading); min-height: 1.5em; }
+  .anpassen__fehler { color: #a3001b; font-weight: 700; min-height: 1.5em; margin: 0; }
+  :root[data-theme="dark"] .anpassen__fehler { color: #ffb3b3; }
+  .dialog__fuss { display: flex; gap: var(--space-2); justify-content: flex-end; flex-wrap: wrap; margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+
+  @media (max-width: 520px) {
+    .kurs__raster { grid-template-columns: 1fr; }
+    .einrichten { padding: var(--space-4) var(--space-3) var(--space-6); }
+    .kurs { padding: var(--space-3); }
+    .seitenkopf { padding: var(--space-3); }
+    .seitenkopf .kopfleiste__absender { display: none; }
+  }
+
+  @media print {
+    .leiste, #ansage, .seitenkopf { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="kopfleiste seitenkopf">
+  <a class="kopfleiste__marke" href="../" aria-label="Zur Übersicht aller Werkzeuge">
+    <img class="kopfleiste__logo" src="../assets/logo-cjd-blau.svg" alt="CJD – Das Bildungs- und Sozialunternehmen" width="142" height="72" style="width:92px">
+    <span class="kopfleiste__absender"><strong>CJD Christophorusschule Versmold</strong>Werkzeuge für den Unterricht</span>
+  </a>
+  <nav class="kopfleiste__nav" aria-label="Seite">
+    <a href="../">← Alle Werkzeuge</a>
+    <button type="button" id="n-hell" class="knopf knopf--klein"></button>
+  </nav>
+</header>
+
+<main id="app"></main>
+<div id="ansage" role="status" aria-live="assertive" hidden></div>
+<noscript><p style="padding:2rem">Die Klausur-Uhr braucht JavaScript.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     Konstanten
+     ------------------------------------------------------------------ */
+  var SCHLUESSEL = 'klausuruhr';
+  var THEMA = 'tools-thema';
+  var MIN = 60000;
+  var MAX_KURSE = 6, MAX_VERL = 3, MAX_HINWEISE = 6;
+  var SCHWELLEN = [30, 10, 5, 0];
+  var DAUER_CHIPS = [45, 60, 90, 135, 180, 225, 270];
+  var TITEL_CHIPS = ['Klausur', 'Klassenarbeit', 'Test', 'Lernstandserhebung', 'Nachschreibtermin'];
+  var VORLAGEN = [
+    'Name und Datum auf jedes Blatt',
+    'Handys aus und in die Tasche',
+    'Nur die zugelassenen Hilfsmittel auf dem Tisch',
+    'Zur Toilette nur einzeln und mit Abmeldung',
+    'Rand lassen und sauber schreiben',
+    'Wer fertig ist, bleibt leise sitzen'
+  ];
+
+  /* ------------------------------------------------------------------
+     Hilfen
+     ------------------------------------------------------------------ */
+  function jetzt() { return Date.now(); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
+  function neueId() { return Math.random().toString(36).slice(2, 9); }
+  function aufMinute(ms) { var d = new Date(ms); d.setSeconds(0, 0); return d.getTime(); }
+  function aufFuenf(ms) {
+    var d = new Date(ms); d.setSeconds(0, 0);
+    var m = Math.round(d.getMinutes() / 5) * 5;
+    d.setMinutes(0); return d.getTime() + m * MIN;
+  }
+  function uhrzeit(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function grossAnfang(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function minText(min) {
+    var h = Math.floor(min / 60), r = min % 60;
+    if (!h) return min + ' min';
+    return r ? h + ' h ' + r + ' min' : h + ' h';
+  }
+  function vorzeichenMin(ms) { var m = Math.round(ms / MIN); return (m > 0 ? '+' : m < 0 ? '−' : '±') + Math.abs(m) + ' min'; }
+
+  /* Restzeit: ab 2 min ganze Minuten (aufgerundet), darunter oder auf Wunsch m:ss */
+  function restText(ms, sek) {
+    if (ms <= 0) return '0:00';
+    if (!sek && ms >= 2 * MIN) return minText(Math.ceil(ms / MIN));
+    var s = Math.ceil(ms / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return h ? h + ':' + pad(m) + ':' + pad(ss) : m + ':' + pad(ss);
+  }
+
+  /* DOM-Helfer: el('div', {class:'x', text:'…', onclick: fn}, kinder…) */
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === false || v === null || v === undefined) return;
+      if (k === 'text') n.textContent = v;
+      else if (k === 'class') n.className = v;
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') n.addEventListener(k.slice(2), v);
+      else if (v === true) n.setAttribute(k, '');
+      else n.setAttribute(k, v);
+    });
+    for (var i = 2; i < arguments.length; i++) anhaengen(n, arguments[i]);
+    return n;
+  }
+  function anhaengen(n, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { anhaengen(n, x); }); return; }
+    n.append(c instanceof Node ? c : String(c));
+  }
+
+  /* ------------------------------------------------------------------
+     Zeitlogik (rein, ohne DOM – wird auch von den Tests genutzt)
+     ------------------------------------------------------------------ */
+  function ende(k) { return k.beginn + k.dauer * MIN + k.plus; }
+  function verlWerte(k) {
+    // gleiche Verlängerungen nur einmal zeigen: verrät weniger über einzelne Personen
+    return k.verl.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+  }
+  function verlEnde(k, v) { return ende(k) + v * MIN + k.vplus; }
+  function letztesEnde(k) {
+    return k.verl.length ? Math.max.apply(null, k.verl.map(function (v) { return verlEnde(k, v); })) : ende(k);
+  }
+
+  function zustand(k, t) {
+    var e = ende(k), le = letztesEnde(k);
+    if (t < k.beginn) return { art: 'wartet', rest: k.beginn - t, anteil: 0 };
+    var anteil = clamp((t - k.beginn) / Math.max(1, e - k.beginn), 0, 1);
+    if (t < e) {
+      var rest = e - t;
+      return { art: rest <= 5 * MIN ? 'letzte' : rest <= 10 * MIN ? 'knapp' : 'laeuft', rest: rest, anteil: anteil };
+    }
+    if (t < le) return { art: 'verl', rest: le - t, anteil: 1 };
+    return { art: 'um', rest: 0, anteil: 1 };
+  }
+  var KLASSEN = { wartet: 'wartet', laeuft: 'laeuft', knapp: 'knapp', letzte: 'knapp letzte', verl: 'um mit-verl', um: 'um fertig' };
+
+  function verlZustand(k, v, t) {
+    var ve = verlEnde(k, v), e = ende(k);
+    if (t < k.beginn) return { art: 'vorher', gesamt: Math.round((ve - k.beginn) / MIN) };
+    if (t < e) return { art: 'wartend', ende: ve };
+    if (t < ve) return { art: ve - t <= 10 * MIN ? 'aktiv knapp' : 'aktiv', rest: ve - t, ende: ve };
+    return { art: 'um' };
+  }
+
+  /* Endpunkte für Warnungen: reguläres Ende und jede (verschiedene) Verlängerung */
+  function endpunkte(k) {
+    var p = [{ id: 'r', zeit: ende(k) }];
+    verlWerte(k).forEach(function (v) { p.push({ id: 'v' + v, v: v, zeit: verlEnde(k, v) }); });
+    return p;
+  }
+  /* Liefert alle Schwellen eines Kurses: {schluessel, zeitpunkt, s, punkt} */
+  function schwellen(k) {
+    var e = ende(k), out = [];
+    endpunkte(k).forEach(function (p) {
+      SCHWELLEN.forEach(function (s) {
+        var zp = p.zeit - s * MIN;
+        if (s > 0 && zp <= k.beginn) return;          // „noch 30 min“ bei 20-Minuten-Test: nie wahr
+        if (p.v && s > 0 && zp <= e) return;          // Verlängerung warnt erst, wenn sie allein läuft
+        out.push({ schluessel: k.id + '|' + p.id + '|' + s, zeitpunkt: zp, s: s, punkt: p });
+      });
+    });
+    return out;
+  }
+  /* Bereits überschrittene Schwellen als gemeldet vormerken */
+  function vorbelegen(kurse, t) {
+    var g = new Set();
+    kurse.forEach(function (k) { schwellen(k).forEach(function (x) { if (t >= x.zeitpunkt) g.add(x.schluessel); }); });
+    return g;
+  }
+  /* Neue fällige Meldungen; je Endpunkt nur die jüngste, verspätete werden still verbucht */
+  function faellige(kurse, t, gemeldet) {
+    var out = [];
+    kurse.forEach(function (k, i) {
+      if (t < k.beginn) return;
+      var jeEnde = {};
+      schwellen(k).forEach(function (x) {
+        if (gemeldet.has(x.schluessel) || t < x.zeitpunkt) return;
+        gemeldet.add(x.schluessel);
+        var spaet = x.s > 0 ? t >= x.punkt.zeit : t >= x.punkt.zeit + MIN;
+        if (spaet) return;
+        var bisher = jeEnde[x.punkt.id];
+        if (!bisher || x.s < bisher.s) jeEnde[x.punkt.id] = x;
+      });
+      Object.keys(jeEnde).forEach(function (id) { out.push({ kurs: k, index: i, s: jeEnde[id].s, punkt: jeEnde[id].punkt }); });
+    });
+    return out;
+  }
+  function meldungsText(m, name) {
+    var k = m.kurs, txt;
+    if (m.punkt.v) {
+      var vor = name + ', Zeitverlängerung +' + m.punkt.v + ' min: ';
+      txt = m.s ? vor + 'noch ' + m.s + ' Minuten' : vor + 'Die Zeit ist um. Bitte abgeben.';
+    } else if (m.s) {
+      txt = name + ': noch ' + m.s + ' Minuten';
+    } else {
+      txt = k.verl.length ? name + ': Die reguläre Zeit ist um. Die Zeitverlängerung läuft weiter.'
+                          : name + ': Die Zeit ist um. Bitte abgeben.';
+    }
+    return grossAnfang(txt);
+  }
+
+  /* Pause beenden: Dauer aufrunden (mind. 1 min) und anhängen */
+  function pauseBeenden(S, t) {
+    if (!S.pause) return 0;
+    var p = S.pause, d = Math.max(1, Math.ceil((t - p) / MIN)) * MIN;
+    S.kurse.forEach(function (k) {
+      if (k.beginn > p) return;                       // noch nicht begonnen: unberührt
+      if (ende(k) > p) k.plus = clamp(k.plus + d, -600 * MIN, 600 * MIN);
+      else if (letztesEnde(k) > p) k.vplus = clamp(k.vplus + d, 0, 600 * MIN);
+    });
+    S.pause = null;
+    return d;
+  }
+
+  /* Zeit anpassen um d Minuten; false, wenn das Ende vor den Beginn rutschen würde */
+  function anpassen(k, dMin) {
+    var neu = k.plus + dMin * MIN;
+    if (Math.abs(neu) > 600 * MIN) return false;
+    if (k.dauer * MIN + neu <= 0) return false;
+    k.plus = neu;
+    return true;
+  }
+  function beginnJetzt(k, t) { k.beginn = aufMinute(t); k.plus = 0; k.vplus = 0; }
+
+  /* Tageswechsel: alles auf heute legen, Anpassungen verwerfen */
+  function tageswechsel(S, t) {
+    var heute = new Date(t).toDateString();
+    var alt = S.kurse.some(function (k) { return new Date(k.beginn).toDateString() !== heute; });
+    if (!alt) return false;
+    S.kurse.forEach(function (k) {
+      var b = new Date(k.beginn), d = new Date(t);
+      d.setHours(b.getHours(), b.getMinutes(), 0, 0);
+      k.beginn = d.getTime(); k.plus = 0; k.vplus = 0;
+    });
+    S.pause = null; S.wc = null; S.ansicht = 'einrichten';
+    return true;
+  }
+
+  /* ------------------------------------------------------------------
+     Zustand: laden, prüfen, sichern
+     ------------------------------------------------------------------ */
+  function neuerKurs(beginn) {
+    return { id: neueId(), name: '', beginn: beginn || aufFuenf(jetzt()), dauer: 90, verl: [], plus: 0, vplus: 0 };
+  }
+  function standard() {
+    return {
+      titel: 'Klausur', kurse: [neuerKurs()], hinweise: VORLAGEN.slice(0, 2),
+      opt: { sek: false, warn: true, ton: false, wc: true },
+      ansicht: 'einrichten', wc: null, pause: null, geaendert: 0
+    };
+  }
+  function pruefen(o) {
+    var s = standard();
+    if (!o || typeof o !== 'object') return s;
+    function text(v, max, def) { return typeof v === 'string' ? v.slice(0, max) : def; }
+    function zahl(v, min, max, def) {
+      if (typeof v !== 'number' || !isFinite(v)) return def;
+      return clamp(Math.round(v), min, max);
+    }
+    s.titel = text(o.titel, 40, s.titel);
+    if (Array.isArray(o.kurse) && o.kurse.length) {
+      s.kurse = o.kurse.slice(0, MAX_KURSE).map(function (k) {
+        k = k && typeof k === 'object' ? k : {};
+        return {
+          id: text(k.id, 20, '') || neueId(),
+          name: text(k.name, 40, ''),
+          beginn: zahl(k.beginn, 0, 8.64e15, aufFuenf(jetzt())),
+          dauer: zahl(k.dauer, 5, 600, 90),
+          verl: (Array.isArray(k.verl) ? k.verl : []).map(function (v) { return zahl(v, 1, 300, null); })
+            .filter(function (v) { return v !== null; }).slice(0, MAX_VERL),
+          plus: zahl(k.plus, -600 * MIN, 600 * MIN, 0),
+          vplus: zahl(k.vplus, 0, 600 * MIN, 0)
+        };
+      });
+    }
+    if (Array.isArray(o.hinweise)) {
+      s.hinweise = o.hinweise.filter(function (h) { return typeof h === 'string' && h.trim(); })
+        .map(function (h) { return h.trim().slice(0, 90); }).slice(0, MAX_HINWEISE);
+    }
+    var op = o.opt && typeof o.opt === 'object' ? o.opt : {};
+    s.opt = { sek: op.sek === true, warn: op.warn !== false, ton: op.ton === true, wc: op.wc !== false };
+    s.ansicht = o.ansicht === 'uhr' ? 'uhr' : 'einrichten';
+    s.wc = zahl(o.wc, 0, 8.64e15, null);
+    s.pause = zahl(o.pause, 0, 8.64e15, null);
+    s.geaendert = zahl(o.geaendert, 0, 8.64e15, 0);
+    return s;
+  }
+  function laden() {
+    try { return pruefen(JSON.parse(localStorage.getItem(SCHLUESSEL))); } catch (e) { return standard(); }
+  }
+  function sichern() {
+    S.geaendert = jetzt();
+    try { localStorage.setItem(SCHLUESSEL, JSON.stringify(S)); } catch (e) { /* Speicher voll oder gesperrt */ }
+  }
+
+  /* Für Tests und Fehlersuche */
+  window.KlausurUhr = {
+    MIN: MIN, ende: ende, verlEnde: verlEnde, letztesEnde: letztesEnde, zustand: zustand, verlZustand: verlZustand,
+    restText: restText, pauseBeenden: pauseBeenden, anpassen: anpassen, beginnJetzt: beginnJetzt,
+    tageswechsel: tageswechsel, pruefen: pruefen, standard: standard, vorbelegen: vorbelegen, faellige: faellige,
+    meldungsText: meldungsText, zustandLesen: function () { return JSON.parse(JSON.stringify(S)); }
+  };
+
+  /* ------------------------------------------------------------------
+     Seite
+     ------------------------------------------------------------------ */
+  var S = laden();
+  var app = document.getElementById('app');
+  var ansageEl = document.getElementById('ansage');
+  var takt = null, gemeldet = new Set(), refs = null, wakeLock = null, audio = null, ansageTimer = null;
+
+  function kursName(k, i) {
+    if (k.name) return k.name;
+    return S.kurse.length > 1 ? 'Kurs ' + (i + 1) : (S.titel || 'Klausur');
+  }
+
+  /* ---------- Thema ---------- */
+  var themaKnopf = document.getElementById('n-hell');
+  function aktuellesThema() {
+    var t = document.documentElement.dataset.theme;
+    if (t) return t;
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function themaBeschriften() {
+    var txt = aktuellesThema() === 'dark' ? 'Helle Ansicht' : 'Dunkle Ansicht';
+    document.querySelectorAll('.thema-knopf, #n-hell').forEach(function (b) { b.textContent = txt; });
+  }
+  function themaWechseln() {
+    var neu = aktuellesThema() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = neu;
+    try { localStorage.setItem(THEMA, neu); } catch (e) {}
+    themaBeschriften();
+  }
+  themaKnopf.addEventListener('click', themaWechseln);
+
+  /* ---------- Ton und Einblendung ---------- */
+  function tonVorbereiten() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      if (!audio) audio = new C();
+      if (audio.state === 'suspended') audio.resume();
+    } catch (e) {}
+  }
+  function ton() {
+    tonVorbereiten();
+    if (!audio) return;
+    var t0 = audio.currentTime;
+    [[660, 0], [880, 0.28]].forEach(function (x) {
+      var o = audio.createOscillator(), g = audio.createGain(), t = t0 + x[1];
+      o.type = 'sine'; o.frequency.value = x[0];
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.12, t + 0.02);
+      g.gain.linearRampToValueAtTime(0, t + 0.26);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  }
+  function ansage(zeilen) {
+    if (ansageEl.hidden) ansageEl.textContent = '';
+    zeilen.forEach(function (z) { ansageEl.append(el('p', { text: z })); });
+    ansageEl.hidden = false;
+    clearTimeout(ansageTimer);
+    ansageTimer = setTimeout(ansageWeg, 12000);
+  }
+  function ansageWeg() { ansageEl.hidden = true; ansageEl.textContent = ''; clearTimeout(ansageTimer); }
+  ansageEl.addEventListener('click', ansageWeg);
+
+  /* ---------- Wach halten und Vollbild ---------- */
+  function wachHalten() {
+    if (!('wakeLock' in navigator) || S.ansicht !== 'uhr' || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {});
+  }
+  function wachLoslassen() { if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') wachHalten(); });
+
+  function vollbild() {
+    if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); }
+    else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(function () {}); }
+  }
+  document.addEventListener('fullscreenchange', function () {
+    if (refs && refs.vollbild) refs.vollbild.textContent = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild';
+  });
+
+  /* ---------- Bestätigen ohne confirm() ---------- */
+  function bestaetigen(titel, text, jaText, ja) {
+    var d = el('dialog', { 'aria-labelledby': 'best-titel' },
+      el('div', { class: 'dialog__innen' },
+        el('h2', { id: 'best-titel', text: titel }),
+        el('p', { text: text }),
+        el('div', { class: 'dialog__fuss' },
+          el('button', { type: 'button', class: 'knopf', text: 'Abbrechen', onclick: function () { d.close(); } }),
+          el('button', { type: 'button', class: 'knopf knopf--primaer', text: jaText, onclick: function () { d.close(); ja(); } }))));
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.append(d);
+    d.showModal();
+  }
+
+  /* ==================================================================
+     Ansicht 1: Einrichten
+     ================================================================== */
+  function einrichten() {
+    stoppeUhr();
+    document.body.classList.remove('ist-uhr');
+    S.ansicht = 'einrichten';
+    sichern();
+    app.textContent = '';
+
+    var titelFeld = el('input', { type: 'text', id: 'f-titel', maxlength: 40, value: S.titel, autocomplete: 'off',
+      oninput: function () { S.titel = titelFeld.value.slice(0, 40); sichern(); titelChips(); } });
+    var titelChipBox = el('div', { class: 'chips', role: 'group', 'aria-label': 'Vorschläge für den Titel' });
+    function titelChips() {
+      titelChipBox.textContent = '';
+      TITEL_CHIPS.forEach(function (t) {
+        titelChipBox.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.titel === t), text: t,
+          onclick: function () { S.titel = t; titelFeld.value = t; sichern(); titelChips(); } }));
+      });
+    }
+    titelChips();
+
+    var kursBox = el('div');
+    S.kurse.forEach(function (k, i) { kursBox.append(kursKarte(k, i)); });
+
+    var neuKnopf = S.kurse.length < MAX_KURSE ? el('button', { type: 'button', class: 'knopf neu-kurs', text: '+ Weiterer Kurs im Raum',
+      onclick: function () { S.kurse.push(neuerKurs(S.kurse[0].beginn)); sichern(); einrichten(); fokus('#k-name-' + (S.kurse.length - 1)); } }) : null;
+
+    /* Hinweise */
+    var hinweisFeld = el('textarea', { id: 'f-hinweise', rows: 6, 'aria-describedby': 'hinweise-hilfe',
+      oninput: function () { S.hinweise = hinweiseAus(hinweisFeld.value); sichern(); hinweisChips(); } });
+    hinweisFeld.value = S.hinweise.join('\n');
+    var hinweisChipBox = el('div', { class: 'chips', role: 'group', 'aria-label': 'Vorlagen für Hinweise' });
+    function hinweisChips() {
+      hinweisChipBox.textContent = '';
+      VORLAGEN.forEach(function (v) {
+        var an = S.hinweise.indexOf(v) >= 0;
+        hinweisChipBox.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(an), text: v,
+          disabled: !an && S.hinweise.length >= MAX_HINWEISE,
+          onclick: function () {
+            if (an) S.hinweise = S.hinweise.filter(function (h) { return h !== v; });
+            else if (S.hinweise.length < MAX_HINWEISE) S.hinweise.push(v);
+            hinweisFeld.value = S.hinweise.join('\n'); sichern(); hinweisChips();
+          } }));
+      });
+    }
+    hinweisChips();
+
+    function option(schl, text) {
+      return el('label', null, el('input', { type: 'checkbox', checked: S.opt[schl], onchange: function (e) {
+        S.opt[schl] = e.target.checked; sichern(); if (schl === 'ton' && e.target.checked) { tonVorbereiten(); ton(); }
+      } }), text);
+    }
+
+    app.append(el('div', { class: 'einrichten' },
+      el('h1', { text: 'Klausur-Uhr' }),
+      el('p', { class: 'lead', text: 'Abgabezeit, Restzeit und Hinweise groß auf dem Beamer – für bis zu sechs Kurse im selben Raum. Zeitverlängerungen erscheinen ohne Namen.' }),
+
+      el('section', { class: 'abschnitt', 'aria-labelledby': 'h-titel' },
+        el('h2', { id: 'h-titel', text: 'Titel' }),
+        el('label', { for: 'f-titel', text: 'Was wird geschrieben?' }), titelFeld, titelChipBox),
+
+      el('section', { class: 'abschnitt', 'aria-labelledby': 'h-kurse' },
+        el('h2', { id: 'h-kurse', text: S.kurse.length > 1 ? 'Kurse' : 'Kurs' }),
+        el('p', { class: 'hilfe', text: 'Beginn ist immer heute. Zeitverlängerungen gelten für einzelne Schülerinnen und Schüler und werden ohne Namen angezeigt.' }),
+        kursBox, neuKnopf),
+
+      el('section', { class: 'abschnitt', 'aria-labelledby': 'h-hinweise' },
+        el('h2', { id: 'h-hinweise', text: 'Hinweise an der Tafel' }),
+        el('p', { class: 'hilfe', id: 'hinweise-hilfe', text: 'Eine Zeile je Hinweis, höchstens sechs mit je 90 Zeichen.' }),
+        el('label', { for: 'f-hinweise', text: 'Hinweise' }), hinweisFeld, hinweisChipBox),
+
+      el('section', { class: 'abschnitt', 'aria-labelledby': 'h-opt' },
+        el('h2', { id: 'h-opt', text: 'Einstellungen' }),
+        el('div', { class: 'optionen' },
+          option('sek', 'Sekunden immer zeigen'),
+          option('warn', 'Warnungen einblenden (30, 10 und 5 Minuten vor Schluss)'),
+          option('ton', 'Ton bei Warnungen'),
+          option('wc', 'WC-Anzeige (frei / besetzt)'))),
+
+      el('div', { class: 'start' },
+        el('button', { type: 'button', class: 'knopf knopf--primaer', id: 'starten', text: 'Uhr starten',
+          onclick: function () { if (S.opt.ton) tonVorbereiten(); S.ansicht = 'uhr'; sichern(); uhrZeigen(); } }),
+        el('button', { type: 'button', class: 'knopf knopf--still', text: 'Alles zurücksetzen',
+          onclick: function () {
+            bestaetigen('Alles zurücksetzen?', 'Titel, Kurse, Zeitverlängerungen und Hinweise gehen verloren.', 'Zurücksetzen',
+              function () { S = standard(); sichern(); einrichten(); });
+          } })),
+
+      el('p', { class: 'datenschutz' },
+        el('strong', { text: 'Datenschutz: ' }),
+        'Die Klausur-Uhr läuft nur in diesem Browser. Alle Eingaben bleiben auf diesem Gerät im lokalen Speicher und werden an keinen Server geschickt. Bitte keine Namen von Schülerinnen und Schülern eintragen.')
+    ));
+    themaBeschriften();
+  }
+
+  function hinweiseAus(text) {
+    return text.split('\n').map(function (z) { return z.trim().slice(0, 90); }).filter(Boolean).slice(0, MAX_HINWEISE);
+  }
+  function fokus(sel) { var n = app.querySelector(sel); if (n) n.focus(); }
+
+  function kursKarte(k, i) {
+    var vorschau = el('p', { class: 'kurs__vorschau', 'aria-live': 'polite' });
+    function vorschauAktualisieren() {
+      var txt = 'Abgabe ' + uhrzeit(ende(k)) + ' Uhr';
+      verlWerte(k).forEach(function (v) { txt += ' · mit Zeitverlängerung (+' + v + ' min) ' + uhrzeit(verlEnde(k, v)) + ' Uhr'; });
+      if (k.plus || k.vplus) txt += ' · angepasst ' + vorzeichenMin(k.plus + k.vplus);
+      vorschau.textContent = txt;
+    }
+
+    var name = el('input', { type: 'text', id: 'k-name-' + i, maxlength: 40, value: k.name, autocomplete: 'off',
+      placeholder: S.kurse.length > 1 ? 'z. B. Q1 Erdkunde GK' : 'optional, z. B. 9b',
+      oninput: function () { k.name = name.value.slice(0, 40); sichern(); } });
+
+    var beginn = el('input', { type: 'time', id: 'k-beginn-' + i, step: 60, value: uhrzeit(k.beginn), required: true,
+      onchange: function () {
+        var m = /^(\d{1,2}):(\d{2})/.exec(beginn.value); if (!m) return;
+        var d = new Date(); d.setHours(+m[1], +m[2], 0, 0);
+        k.beginn = d.getTime(); k.plus = 0; k.vplus = 0; sichern(); vorschauAktualisieren();
+      } });
+    var jetztKnopf = el('button', { type: 'button', class: 'knopf knopf--klein', text: 'Jetzt',
+      onclick: function () { beginnJetzt(k, jetzt()); beginn.value = uhrzeit(k.beginn); sichern(); vorschauAktualisieren(); } });
+
+    var dauer = el('input', { type: 'number', id: 'k-dauer-' + i, min: 5, max: 600, step: 5, value: k.dauer, inputmode: 'numeric',
+      onchange: function () { k.dauer = clamp(Math.round(+dauer.value) || 90, 5, 600); dauer.value = k.dauer; sichern(); dauerChips(); vorschauAktualisieren(); } });
+    var dauerChipBox = el('div', { class: 'chips', role: 'group', 'aria-label': 'Übliche Dauer' });
+    function dauerChips() {
+      dauerChipBox.textContent = '';
+      DAUER_CHIPS.forEach(function (d) {
+        dauerChipBox.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(k.dauer === d), text: d + ' min',
+          onclick: function () { k.dauer = d; dauer.value = d; sichern(); dauerChips(); vorschauAktualisieren(); } }));
+      });
+    }
+    dauerChips();
+
+    var verlBox = el('div');
+    function verlZeichnen() {
+      verlBox.textContent = '';
+      var liste = el('div', { class: 'verl-liste' });
+      k.verl.forEach(function (v, j) {
+        var feld = el('input', { type: 'number', min: 1, max: 300, value: v, 'aria-label': 'Zeitverlängerung ' + (j + 1) + ' in Minuten', inputmode: 'numeric',
+          onchange: function () { k.verl[j] = clamp(Math.round(+feld.value) || 1, 1, 300); feld.value = k.verl[j]; sichern(); vorschauAktualisieren(); } });
+        liste.append(el('span', { class: 'verl-feld' }, '+', feld, el('span', { class: 'einheit', text: 'min' }),
+          el('button', { type: 'button', class: 'knopf knopf--klein knopf--still', 'aria-label': 'Zeitverlängerung ' + (j + 1) + ' entfernen', text: '✕',
+            onclick: function () { k.verl.splice(j, 1); sichern(); verlZeichnen(); vorschauAktualisieren(); } })));
+      });
+      if (k.verl.length) verlBox.append(liste);
+      if (k.verl.length < MAX_VERL) verlBox.append(el('button', { type: 'button', class: 'knopf knopf--klein', text: '+ Zeitverlängerung',
+        onclick: function () { k.verl.push(15); sichern(); verlZeichnen(); vorschauAktualisieren(); var f = verlBox.querySelectorAll('input'); if (f.length) f[f.length - 1].select(); } }));
+    }
+    verlZeichnen();
+    vorschauAktualisieren();
+
+    var entfernen = S.kurse.length > 1 ? el('button', { type: 'button', class: 'knopf knopf--klein knopf--still', text: 'Kurs entfernen',
+      onclick: function () { S.kurse.splice(i, 1); sichern(); einrichten(); } }) : null;
+
+    return el('div', { class: 'kurs', role: 'group', 'aria-labelledby': 'k-titel-' + i },
+      el('div', { class: 'kurs__kopf' }, el('h3', { id: 'k-titel-' + i, text: S.kurse.length > 1 ? 'Kurs ' + (i + 1) : 'Angaben' }), entfernen),
+      el('div', { class: 'kurs__raster' },
+        el('div', null, el('label', { for: 'k-name-' + i, text: 'Kursname' }), name),
+        el('div', null, el('label', { for: 'k-beginn-' + i, text: 'Beginn heute um' }), el('div', { class: 'zeile' }, beginn, jetztKnopf)),
+        el('div', { class: 'breit' }, el('label', { for: 'k-dauer-' + i, text: 'Dauer in Minuten' }), el('div', { class: 'zeile' }, dauer, el('span', { class: 'einheit', text: 'min' })), dauerChipBox),
+        el('div', { class: 'breit' }, el('span', { class: 'label', text: 'Zeitverlängerungen (Nachteilsausgleich)' }), verlBox)),
+      vorschau);
+  }
+
+  /* ==================================================================
+     Ansicht 2: Uhr
+     ================================================================== */
+  function uhrZeigen() {
+    stoppeUhr();
+    document.body.classList.add('ist-uhr');
+    app.textContent = '';
+    var t = jetzt();
+    gemeldet = vorbelegen(S.kurse, S.pause || t);
+
+    var n = S.kurse.length;
+    var viele = n >= 4;
+    var hatHinweise = S.hinweise.length > 0;
+
+    refs = { karten: [] };
+    refs.uhrzeit = el('div', { class: 'uhrzeit', 'aria-label': 'Aktuelle Uhrzeit' });
+    refs.wc = S.opt.wc ? el('button', { type: 'button', class: 'knopf wc', onclick: wcUmschalten, title: 'Taste W' }) : null;
+    refs.pause = el('div', { class: 'pause-banner', role: 'status', hidden: true });
+
+    var karten = el('div', { class: 'karten' + (n === 1 ? ' einzeln' : '') + (viele ? ' viele' : '') });
+    S.kurse.forEach(function (k, i) {
+      var r = { k: k };
+      r.karte = el('article', { class: 'uhr-karte', 'aria-label': kursName(k, i) });
+      if (n > 1 || k.name) r.karte.append(el('h2', { class: 'k-name', text: kursName(k, i) }));
+      r.abgabe = el('div', { class: 'k-abgabe' });
+      r.noch = el('div', { class: 'k-noch' });
+      r.zeit = el('div', { class: 'k-zeit', role: 'timer', 'aria-live': 'off' });
+      r.balkenFuell = el('span');
+      r.status = el('div', { class: 'k-status' });
+      r.verl = el('ul', { class: 'k-verl' });
+      r.verlZeilen = verlWerte(k).map(function (v) {
+        var z = { v: v, rest: el('span', { class: 'verl__rest' }) };
+        z.li = el('li', { class: 'verl' }, el('b', { text: 'Zeitverlängerung +' + v + ' min' }), z.rest);
+        r.verl.append(z.li);
+        return z;
+      });
+      r.anpass = el('div', { class: 'k-anpass' });
+      anhaengen(r.karte, [r.abgabe, r.noch, r.zeit, el('div', { class: 'k-balken', 'aria-hidden': 'true' }, r.balkenFuell), r.status,
+        r.verlZeilen.length ? r.verl : null, r.anpass]);
+      karten.append(r.karte);
+      refs.karten.push(r);
+    });
+
+    var hinweise = hatHinweise ? el('aside', { class: 'hinweise', 'aria-labelledby': 'h-hinw' },
+      el('h2', { id: 'h-hinw', text: 'Hinweise' }),
+      el('ul', null, S.hinweise.map(function (h) { return el('li', { text: h }); }))) : null;
+
+    refs.pauseKnopf = el('button', { type: 'button', class: 'knopf', onclick: pauseUmschalten, title: 'Taste P' });
+    refs.vollbild = el('button', { type: 'button', class: 'knopf', text: document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild', onclick: vollbild, title: 'Taste F' });
+
+    app.append(el('div', { class: 'uhr' },
+      el('header', { class: 'uhr-kopf' },
+        el('h1', { text: S.titel || 'Klausur' }),
+        el('div', { class: 'uhr-kopf__rechts' }, refs.wc, refs.uhrzeit)),
+      refs.pause,
+      refs.mitte = el('div', { class: 'uhr-mitte n' + Math.min(n, 4) + (hatHinweise ? ' mit-hinweisen' : '') + (viele ? ' viele' : '') }, karten, hinweise),
+      el('nav', { class: 'leiste', 'aria-label': 'Bedienung' },
+        el('button', { type: 'button', class: 'knopf', text: '← Einrichten', onclick: function () { einrichten(); } }),
+        el('button', { type: 'button', class: 'knopf', text: 'Zeit anpassen', onclick: function () { anpassenDialog(0); } }),
+        refs.pauseKnopf,
+        refs.vollbild,
+        el('span', { class: 'platz' }),
+        el('button', { type: 'button', class: 'knopf thema-knopf', onclick: themaWechseln }))));
+
+    function seitlich() {
+      if (!refs || !refs.mitte) return;
+      var cols = getComputedStyle(refs.mitte).gridTemplateColumns.split(' ').length;
+      refs.mitte.classList.toggle('seitlich', cols > 1);
+    }
+    refs.seitlich = seitlich;
+    seitlich();
+    themaBeschriften();
+    tick();
+    takt = setInterval(tick, 250);
+    wachHalten();
+  }
+
+  function stoppeUhr() {
+    if (takt) clearInterval(takt);
+    takt = null; refs = null;
+    wachLoslassen();
+  }
+
+  function tick() {
+    if (!refs) return;
+    var echt = jetzt();
+    var t = S.pause || echt;
+    refs.uhrzeit.textContent = '';
+    refs.uhrzeit.append(uhrzeit(echt) + ' ', el('small', { text: 'Uhr' }));
+
+    if (refs.wc) {
+      var besetzt = !!S.wc;
+      refs.wc.setAttribute('aria-pressed', String(besetzt));
+      refs.wc.textContent = besetzt ? 'WC besetzt seit ' + uhrzeit(S.wc) + ' (' + Math.floor((echt - S.wc) / MIN) + ' min)' : 'WC frei';
+    }
+
+    refs.pause.hidden = !S.pause;
+    if (S.pause) refs.pause.textContent = 'Unterbrochen seit ' + uhrzeit(S.pause) + ' Uhr. Die Zeit steht, danach wird sie angehängt.';
+    refs.pauseKnopf.textContent = S.pause ? 'Weiter' : 'Unterbrechen';
+    refs.pauseKnopf.className = S.pause ? 'knopf knopf--primaer' : 'knopf';
+
+    refs.karten.forEach(function (r) { karteAktualisieren(r, t); });
+
+    if (!S.pause && S.opt.warn) {
+      var neu = faellige(S.kurse, t, gemeldet);
+      if (neu.length) {
+        ansage(neu.map(function (m) { return meldungsText(m, kursName(m.kurs, m.index)); }));
+        if (S.opt.ton) ton();
+      }
+    }
+  }
+
+  function karteAktualisieren(r, t) {
+    var k = r.k, z = zustand(k, t), sek = S.opt.sek;
+    var klasse = 'uhr-karte ' + KLASSEN[z.art];
+    if (r.karte.className !== klasse) r.karte.className = klasse;
+
+    var abgabe = uhrzeit(ende(k));
+    if (r.abgabe.dataset.zeit !== abgabe) {
+      r.abgabe.dataset.zeit = abgabe;
+      r.abgabe.textContent = '';
+      r.abgabe.append('Abgabe ', el('b', { text: abgabe }), ' Uhr');
+    }
+
+    var noch = '', zeit = '', status = '', leise = false;
+    if (z.art === 'wartet') {
+      noch = 'Beginn'; zeit = uhrzeit(k.beginn);
+      status = 'in ' + restText(z.rest, false) + ' · Dauer ' + minText(Math.round((ende(k) - k.beginn) / MIN));
+      leise = true;
+    } else if (z.art === 'verl') {
+      zeit = 'Reguläre Zeit ist um.'; status = 'Die Zeitverlängerung läuft.';
+    } else if (z.art === 'um') {
+      zeit = 'Die Zeit ist um.'; status = 'Bitte abgeben.';
+    } else {
+      noch = 'noch'; zeit = restText(z.rest, sek);
+      if (z.art === 'letzte') status = 'Letzte 5 Minuten';
+      else if (z.art === 'knapp') status = 'Letzte 10 Minuten';
+      else { status = 'Beginn ' + uhrzeit(k.beginn) + ' Uhr'; leise = true; }
+    }
+    setzeText(r.noch, noch);
+    setzeText(r.zeit, zeit);
+    var gr = zeit.length > 9 && /[a-z]/i.test(zeit) && zeit.indexOf('min') < 0 ? 'satz' : zeit.length > 6 ? 'mittel' : '';
+    var zk = 'k-zeit' + (gr ? ' ' + gr : '');
+    if (r.zeit.className !== zk) r.zeit.className = zk;
+    setzeText(r.status, status);
+    r.status.className = 'k-status' + (leise ? ' leise' : '');
+    r.balkenFuell.style.setProperty('--anteil', z.anteil.toFixed(4));
+
+    r.verlZeilen.forEach(function (v) {
+      var vz = verlZustand(k, v.v, t), txt;
+      if (vz.art === 'vorher') txt = 'Gesamtdauer ' + minText(vz.gesamt);
+      else if (vz.art === 'wartend') txt = 'Abgabe ' + uhrzeit(vz.ende) + ' Uhr';
+      else if (vz.art === 'um') txt = 'beendet';
+      else txt = 'noch ' + restText(vz.rest, sek) + ' · Abgabe ' + uhrzeit(vz.ende) + ' Uhr';
+      var kl = 'verl ' + vz.art;
+      if (v.li.className !== kl) v.li.className = kl;
+      setzeText(v.rest, txt);
+    });
+
+    var a = [];
+    if (k.plus) a.push('Zeit angepasst: ' + vorzeichenMin(k.plus));
+    if (k.vplus) a.push('Zeitverlängerung nach Unterbrechung: ' + vorzeichenMin(k.vplus));
+    setzeText(r.anpass, a.join(' · '));
+  }
+  function setzeText(n, txt) { if (txt !== null && n.textContent !== txt) n.textContent = txt; }
+
+  /* ---------- Aktionen in der Uhr ---------- */
+  function pauseUmschalten() {
+    var t = jetzt();
+    if (S.pause) { pauseBeenden(S, t); gemeldet = vorbelegen(S.kurse, t); }
+    else S.pause = t;
+    sichern();
+    tick();
+  }
+  function wcUmschalten() {
+    if (!S.opt.wc) return;
+    S.wc = S.wc ? null : jetzt();
+    sichern();
+    tick();
+  }
+
+  function anpassenDialog(start) {
+    var idx = start || 0;
+    var auswahl = S.kurse.length > 1 ? el('select', { id: 'anp-kurs', onchange: function () { idx = +auswahl.value; zeigen(); } },
+      S.kurse.map(function (k, i) { return el('option', { value: i, text: kursName(k, i) }); })) : null;
+    var stand = el('p', { class: 'anpassen__stand', 'aria-live': 'polite' });
+    var fehler = el('p', { class: 'anpassen__fehler', role: 'alert' });
+    var reset = el('button', { type: 'button', class: 'knopf', text: 'Zurücksetzen', onclick: function () {
+      var k = S.kurse[idx]; k.plus = 0; k.vplus = 0; nachAenderung(); } });
+
+    function nachAenderung() { fehler.textContent = ''; sichern(); gemeldet = vorbelegen(S.kurse, S.pause || jetzt()); zeigen(); tick(); }
+    function zeigen() {
+      var k = S.kurse[idx];
+      var txt = 'Abgabe ' + uhrzeit(ende(k)) + ' Uhr';
+      if (k.plus) txt += ' (' + vorzeichenMin(k.plus) + ')';
+      verlWerte(k).forEach(function (v) { txt += ' · mit Zeitverlängerung ' + uhrzeit(verlEnde(k, v)) + ' Uhr'; });
+      stand.textContent = txt;
+      reset.hidden = !(k.plus || k.vplus);
+    }
+    function schritt(d) {
+      return el('button', { type: 'button', class: 'knopf', text: (d > 0 ? '+' : '−') + Math.abs(d) + ' min', onclick: function () {
+        if (anpassen(S.kurse[idx], d)) nachAenderung();
+        else fehler.textContent = 'So weit geht es nicht: Das Ende läge vor dem Beginn.';
+      } });
+    }
+
+    var d = el('dialog', { class: 'anpassen', 'aria-labelledby': 'anp-titel' },
+      el('div', { class: 'dialog__innen' },
+        el('h2', { id: 'anp-titel', text: 'Zeit anpassen' }),
+        auswahl ? el('div', null, el('label', { for: 'anp-kurs', text: 'Kurs' }), auswahl) : null,
+        stand,
+        el('div', { class: 'anpassen__knoepfe' }, [-5, -1, 1, 5, 10].map(schritt)),
+        el('div', { class: 'anpassen__knoepfe' },
+          el('button', { type: 'button', class: 'knopf', text: 'Beginn jetzt', onclick: function () { beginnJetzt(S.kurse[idx], jetzt()); nachAenderung(); } }),
+          reset),
+        fehler,
+        el('div', { class: 'dialog__fuss' },
+          el('button', { type: 'button', class: 'knopf knopf--primaer', text: 'Fertig', onclick: function () { d.close(); } }))));
+    d.addEventListener('close', function () { d.remove(); gemeldet = vorbelegen(S.kurse, S.pause || jetzt()); });
+    document.body.append(d);
+    zeigen();
+    d.showModal();
+  }
+
+  /* ---------- Tastatur ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (S.ansicht !== 'uhr' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
+    var key = e.key.toLowerCase();
+    if (key === 'p') { e.preventDefault(); pauseUmschalten(); }
+    else if (key === 'w' && S.opt.wc) { e.preventDefault(); wcUmschalten(); }
+    else if (key === 'f') { e.preventDefault(); vollbild(); }
+    else if (key === 'escape' && !ansageEl.hidden) ansageWeg();
+  });
+
+  window.addEventListener('resize', function () { if (refs && refs.seitlich) refs.seitlich(); });
+
+  /* Andere Tabs: Änderungen übernehmen */
+  window.addEventListener('storage', function (e) {
+    if (e.key !== SCHLUESSEL) return;
+    var aktiv = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+    S = laden();
+    if (S.ansicht === 'uhr') uhrZeigen();
+    else if (!aktiv) einrichten();
+  });
+
+  /* ---------- Start ---------- */
+  if (tageswechsel(S, jetzt())) sichern();
+  themaBeschriften();
+  if (S.ansicht === 'uhr') uhrZeigen(); else einrichten();
+})();
+</script>
+</body>
+</html>

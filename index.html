@@ -15,8 +15,10 @@
     font-size: clamp(2rem, 6.3cqi, 4.25rem);
     line-height: 1.05; letter-spacing: -.01em; text-wrap: balance;
   }
-  .titel__lead { margin: var(--space-4) 0 0; font-size: 1.125rem; max-width: 36rem; }
-  .titel__urheber { margin: var(--space-3) 0 0; font-size: .9375rem; color: var(--text-leise); max-width: 36rem; }
+  /* Lead und Urheber wachsen wie die Überschrift mit der Breite. Die Zeilenlänge hängt in em
+     an der eigenen Schriftgröße, so bleiben es auf jeder Breite gut lesbare 60–70 Zeichen. */
+  .titel__lead { margin: var(--space-4) 0 0; font-size: clamp(1.125rem, .8rem + 1.1cqi, 1.75rem); line-height: 1.45; max-width: 34em; text-wrap: pretty; }
+  .titel__urheber { margin: var(--space-3) 0 0; font-size: clamp(.9375rem, .7rem + .75cqi, 1.3rem); color: var(--text-leise); max-width: 40em; text-wrap: pretty; }
   .titel__urheber strong { color: var(--text); }
 
   /* ---------- Sprungleiste zu den Fächern ---------- */

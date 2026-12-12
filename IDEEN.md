@@ -2,14 +2,6 @@
 
 Stand: 12.12.2026. Nur gesammelt, nichts davon ist gebaut.
 
-## Startseite
-
-- Den Erläuterungstext unter dem Titel (Lead und „Erstellt von …“) wie die Überschrift fließend an die Seitenbreite anpassen. Bisher ist er fest auf 36rem begrenzt und hat eine feste Schriftgröße.
-
-## Klausur-Uhr: Kachel schließen
-
-- Schreiben mehrere Kurse und ist die Zeit eines Kurses abgelaufen oder haben alle dort abgegeben, soll sich seine Kachel in der Übersicht schließen lassen. Die übrigen Kacheln bekommen dann mehr Platz.
-
 ## Klausur-Uhr: Vorbereitungs-Ansicht
 
 Die Idee stammt aus einem anderen Chat mit Claude. Der dort entstandene Prompt muss noch an dieses Projekt angepasst werden.

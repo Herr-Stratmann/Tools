@@ -160,7 +160,7 @@ console.log('Ablauf: Einrichten → Vorbereitung → Uhr');
     assert.equal(await page.isDisabled('#hw-uhr-0'), false);
     await page.uncheck('#hw-uhr-1');
     assert.equal(await page.isDisabled('#hw-uhr-2'), false);
-    await assertText(page.locator('.datenschutz'), 'Bitte keine Namen von Schülerinnen und Schülern in Hinweise schreiben.');
+    await assertText(page.locator('.datenschutz'), 'Bitte keine Namen von Schülerinnen und Schülern eintragen, auch nicht in Hinweise.');
   });
 
   await test('Entfernen, + Hinweis, Gruppe wechseln', async () => {

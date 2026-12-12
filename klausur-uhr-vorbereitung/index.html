@@ -291,25 +291,69 @@
   :root[data-theme="dark"] .anpassen__fehler { color: #ffb3b3; }
   .dialog__fuss { display: flex; gap: var(--space-2); justify-content: flex-end; flex-wrap: wrap; margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
 
-  /* ================= Hinweis-Editor (Einrichten) ================= */
-  .hw-liste { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-3); counter-reset: hw; }
-  .hw { background: var(--surface-tint); border-left: 4px solid var(--cjd-gruen); padding: var(--space-3); display: grid; gap: var(--space-2); counter-increment: hw; }
-  .hw__text { display: flex; gap: var(--space-2); align-items: center; }
-  .hw__text::before { content: counter(hw) "."; font-weight: 700; color: var(--text-leise); min-width: 1.6em; }
-  .hw__text input { flex: 1; }
-  .hw__zaehler { flex: none; min-width: 3.6em; text-align: right; font-size: .8125rem; color: var(--text-leise); font-variant-numeric: tabular-nums; }
+  /* ================= Einrichten: aufgeräumt ================= */
+  .einrichten { padding-bottom: 0; }
+  .einrichten > .lead { color: var(--text-leise); }
+  .abschnitt { background: var(--surface); padding: var(--space-4) var(--space-5) var(--space-5); margin-top: var(--space-4); }
+  .einrichten > h1 + .lead + .abschnitt { margin-top: var(--space-5); }
+  .abschnitt > h2 { display: flex; align-items: baseline; gap: .6rem; }
+  .abschnitt > h2 .nr {
+    flex: none; display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+    background: var(--cjd-blau); color: var(--on-blau); font-size: .9rem; font-weight: 800; transform: translateY(-.1rem);
+  }
+  .abschnitt > h2 .zusatz { margin-left: auto; font-size: .875rem; font-weight: 400; color: var(--text-leise); }
+  .abschnitt > .hilfe { margin: calc(-1 * var(--space-2)) 0 var(--space-4); }
+  .kurs { background: var(--surface-tint); border-top: 0; border-left: 4px solid var(--cjd-blau); }
+  .kurs__vorschau { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+  .kurs .chips .chip { min-height: 2rem; padding: .4rem .55rem; font-size: .75rem; }
+  .optionen--raster { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-3) var(--space-5); }
+
+  /* Hinweise: eine Zeile je Hinweis, getrennt nach Gruppen */
+  .hw-gruppe + .hw-gruppe { margin-top: var(--space-4); }
+  .hw-gruppe h3 { font-size: 1rem; font-weight: 700; margin-bottom: var(--space-2); padding-left: var(--space-2); border-left: 4px solid var(--cjd-gruen); }
+  .hw-gruppe.vorher h3 { border-left-color: var(--cjd-blau); }
+  .hw-gruppe__leer { margin: 0; font-size: .875rem; color: var(--text-leise); }
+  .hw-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .hw { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: var(--space-2); align-items: start; }
+  .hw > :not(.hw__feld) { margin-top: 0; align-self: center; }
+  .hw__zaehler { top: 1.3rem !important; }
+  .hw__feld { position: relative; }
+  .hw__feld textarea { display: block; min-height: 2.6rem; padding-right: 3.6rem; resize: none; overflow: hidden; line-height: 1.4; }
+  .hw__zaehler {
+    position: absolute; right: .55rem; top: 50%; transform: translateY(-50%); pointer-events: none;
+    font-size: .75rem; color: var(--text-leise); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .15s;
+  }
+  .hw:focus-within .hw__zaehler, .hw__zaehler.voll { opacity: 1; }
   .hw__zaehler.voll { color: #a3001b; font-weight: 700; }
   :root[data-theme="dark"] .hw__zaehler.voll { color: #ffb3b3; }
-  .hw__optionen { display: flex; gap: var(--space-2) var(--space-4); align-items: center; flex-wrap: wrap; padding-left: calc(1.6em + var(--space-2)); }
-  .hw__optionen select { width: auto; min-height: 2.2rem; padding: .25rem .5rem; }
-  .hw__optionen label { display: inline-flex; gap: var(--space-2); align-items: center; margin: 0; font-weight: 400; font-size: .875rem; }
-  .hw__optionen .hw__uhr { cursor: pointer; }
-  .hw__optionen .hw__uhr input { width: 1.1rem; height: 1.1rem; accent-color: var(--cjd-blau); }
-  .hw__optionen .hw__uhr:has(input:disabled) { color: var(--text-leise); cursor: not-allowed; }
-  .hw__optionen .platz { flex: 1; }
+  .hw select { width: auto; min-height: 2.6rem; padding: .3rem .4rem; font-size: .875rem; }
+  .hw__uhr { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-weight: 400; font-size: .875rem; white-space: nowrap; cursor: pointer; }
+  .hw__uhr input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--cjd-blau); }
+  .hw__uhr:has(input:disabled) { color: var(--text-leise); cursor: not-allowed; }
+  .hw .knopf { min-width: 2.6rem; padding: 0; }
   .hw-status { margin: 0 0 var(--space-3); font-size: .875rem; color: var(--text-leise); }
   .hw-status.grenze { color: var(--heading); font-weight: 700; }
-  .hw-leer { margin: 0 0 var(--space-3); color: var(--text-leise); }
+  .hw-aktionen { margin-top: var(--space-3); }
+  .nur-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 640px) {
+    .abschnitt { padding: var(--space-3) var(--space-3) var(--space-4); margin-left: calc(-1 * var(--space-2)); margin-right: calc(-1 * var(--space-2)); }
+    .hw { grid-template-columns: minmax(0, 1fr) auto auto; padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
+    .hw__feld { grid-column: 1 / -1; }
+    .hw select { justify-self: start; }
+  }
+
+  /* Startleiste: bleibt beim Scrollen unten sichtbar */
+  .start {
+    position: sticky; bottom: 0; z-index: 5; margin: var(--space-5) calc(-1 * var(--space-4)) 0;
+    padding: var(--space-3) var(--space-4); background: var(--surface);
+    border-top: 1px solid var(--border); box-shadow: 0 -6px 16px rgba(0, 30, 50, .08);
+  }
+  @media (max-width: 520px) { .start { margin-left: calc(-1 * var(--space-3)); margin-right: calc(-1 * var(--space-3)); padding: var(--space-2) var(--space-3); } }
+  .start__info { flex: 1 1 14rem; margin: 0; font-size: .875rem; color: var(--text-leise); }
+  .start__info b { color: var(--heading); }
+  .einrichten-fuss { padding: var(--space-4) 0 var(--space-6); }
+  .einrichten-fuss .datenschutz { margin-top: 0; padding-top: 0; border-top: 0; }
+  .einrichten-fuss .knopf--still { margin-top: var(--space-3); padding-left: 0; }
 
   /* ================= Vorbereitung ================= */
   .vb { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; gap: .75rem; padding: 1rem 1.25rem .75rem; }
@@ -377,6 +421,7 @@
   var DAUER_CHIPS = [45, 60, 90, 135, 150, 180, 210, 225, 240, 255, 285, 300, 315];
   var TITEL_CHIPS = ['Klausur', 'Klassenarbeit', 'Test', 'Lernstandserhebung', 'Nachschreibtermin'];
   var GRUPPEN = { vorher: 'Vor dem Start', waehrend: 'Während der Arbeit' };
+  var GRUPPEN_KURZ = { vorher: 'vorher', waehrend: 'während' };
   /* Standardhinweise: [gruppe, in der Uhr, text] */
   var STANDARD_HINWEISE = [
     ['vorher', false, 'Fit und gesund? Dann kann es losgehen. Viel Erfolg!'],
@@ -852,15 +897,15 @@
     var neuKnopf = S.kurse.length < MAX_KURSE ? el('button', { type: 'button', class: 'knopf neu-kurs', text: '+ Weiterer Kurs im Raum',
       onclick: function () { S.kurse.push(neuerKurs(S.kurse[0].beginn)); sichern(); einrichten(); fokus('#k-name-' + (S.kurse.length - 1)); } }) : null;
 
-    /* Hinweise: Listeneditor */
-    var hwListe = el('ol', { class: 'hw-liste', 'aria-label': 'Hinweise' });
+    /* Hinweise: kompakter Listeneditor, getrennt nach Gruppen */
+    var hwBox = el('div');
     var hwStatus = el('p', { class: 'hw-status', id: 'hw-status', 'aria-live': 'polite' });
-    var hwNeu = el('button', { type: 'button', class: 'knopf', text: '+ Hinweis', onclick: function () {
+    var hwNeu = el('button', { type: 'button', class: 'knopf knopf--klein', text: '+ Hinweis', onclick: function () {
       if (S.hinweise.length >= MAX_HINWEISE) return;
       S.hinweise.push({ text: '', gruppe: 'waehrend', uhr: false }); sichern(); hinweiseZeichnen();
       fokus('#hw-text-' + (S.hinweise.length - 1));
     } });
-    var hwStandard = el('button', { type: 'button', class: 'knopf knopf--still', text: 'Standardhinweise laden', onclick: function () {
+    var hwStandard = el('button', { type: 'button', class: 'knopf knopf--klein knopf--still', text: 'Standardhinweise laden', onclick: function () {
       bestaetigen('Standardhinweise laden?', 'Die aktuelle Liste wird durch die zwölf Standardhinweise ersetzt.', 'Laden',
         function () { S.hinweise = standardHinweise(); sichern(); hinweiseZeichnen(); });
     } });
@@ -870,41 +915,68 @@
       hwStatus.textContent = S.hinweise.length + ' von ' + MAX_HINWEISE + ' Hinweisen · ' + u + ' von ' + MAX_UHR_HINWEISE + ' in der Uhr' +
         (voll ? '. Mehr passen nicht in die Uhr: Für einen weiteren zuerst ein Häkchen entfernen.' : '');
       hwStatus.className = 'hw-status' + (voll ? ' grenze' : '');
-      hwListe.querySelectorAll('.hw__uhr input').forEach(function (c) { c.disabled = !c.checked && voll; });
+      hwBox.querySelectorAll('.hw__uhr input').forEach(function (c) { c.disabled = !c.checked && voll; });
       hwNeu.disabled = S.hinweise.length >= MAX_HINWEISE;
     }
+    function hinweisZeile(h, j) {
+      var zaehler = el('span', { class: 'hw__zaehler', id: 'hw-zahl-' + j });
+      function zaehlen() { zaehler.textContent = h.text.length + '/' + HINWEIS_LAENGE; zaehler.className = 'hw__zaehler' + (h.text.length >= 80 ? ' voll' : ''); }
+      // Textfeld wächst mit, damit lange Hinweise ganz lesbar sind; Zeilenumbrüche gibt es nicht
+      var text = el('textarea', { id: 'hw-text-' + j, rows: 1, maxlength: HINWEIS_LAENGE, autocomplete: 'off',
+        'aria-label': 'Hinweis ' + (j + 1), 'aria-describedby': 'hw-zahl-' + j,
+        onkeydown: function (e) { if (e.key === 'Enter') e.preventDefault(); },
+        oninput: function () {
+          if (/[\r\n]/.test(text.value)) text.value = text.value.replace(/[\r\n]+/g, ' ');
+          h.text = text.value.slice(0, HINWEIS_LAENGE); zaehlen(); hoehe(); sichern();
+        } });
+      text.value = h.text;
+      function hoehe() { text.style.height = 'auto'; text.style.height = text.scrollHeight + 'px'; }
+      requestAnimationFrame(hoehe);
+      zaehlen();
+      var gruppe = el('select', { id: 'hw-gruppe-' + j, 'aria-label': 'Gruppe für Hinweis ' + (j + 1),
+        onchange: function () { h.gruppe = gruppe.value; sichern(); hinweiseZeichnen(); } },
+        Object.keys(GRUPPEN).map(function (g) { return el('option', { value: g, text: GRUPPEN_KURZ[g], selected: h.gruppe === g }); }));
+      var uhr = el('input', { type: 'checkbox', id: 'hw-uhr-' + j, checked: h.uhr,
+        onchange: function () {
+          if (uhr.checked && uhrAnzahl() >= MAX_UHR_HINWEISE) { uhr.checked = false; return; }
+          h.uhr = uhr.checked; sichern(); hinweiseStatus();
+        } });
+      return el('li', { class: 'hw' },
+        el('div', { class: 'hw__feld' }, text, zaehler),
+        gruppe,
+        el('label', { class: 'hw__uhr', title: 'Auch während der Klausur in der Uhr zeigen' }, uhr, 'In der Uhr'),
+        el('button', { type: 'button', class: 'knopf knopf--klein knopf--still', text: '✕', title: 'Entfernen', 'aria-label': 'Hinweis ' + (j + 1) + ' entfernen',
+          onclick: function () { S.hinweise.splice(j, 1); sichern(); hinweiseZeichnen(); } }));
+    }
     function hinweiseZeichnen() {
-      var fokusId = document.activeElement && hwListe.contains(document.activeElement) ? document.activeElement.id : null;
-      hwListe.textContent = '';
-      S.hinweise.forEach(function (h, j) {
-        var zaehler = el('span', { class: 'hw__zaehler', id: 'hw-zahl-' + j, 'aria-live': 'off' });
-        function zaehlen() { zaehler.textContent = h.text.length + '/' + HINWEIS_LAENGE; zaehler.className = 'hw__zaehler' + (h.text.length >= 80 ? ' voll' : ''); }
-        var text = el('input', { type: 'text', id: 'hw-text-' + j, maxlength: HINWEIS_LAENGE, value: h.text, autocomplete: 'off',
-          'aria-label': 'Hinweis ' + (j + 1), 'aria-describedby': 'hw-zahl-' + j,
-          oninput: function () { h.text = text.value.slice(0, HINWEIS_LAENGE); zaehlen(); sichern(); } });
-        zaehlen();
-        var gruppe = el('select', { id: 'hw-gruppe-' + j, onchange: function () { h.gruppe = gruppe.value; sichern(); } },
-          Object.keys(GRUPPEN).map(function (g) { return el('option', { value: g, text: GRUPPEN[g], selected: h.gruppe === g }); }));
-        var uhr = el('input', { type: 'checkbox', id: 'hw-uhr-' + j, checked: h.uhr,
-          onchange: function () {
-            if (uhr.checked && uhrAnzahl() >= MAX_UHR_HINWEISE) { uhr.checked = false; return; }
-            h.uhr = uhr.checked; sichern(); hinweiseStatus();
-          } });
-        hwListe.append(el('li', { class: 'hw' },
-          el('div', { class: 'hw__text' }, text, zaehler),
-          el('div', { class: 'hw__optionen' },
-            el('label', null, 'Gruppe', gruppe),
-            el('label', { class: 'hw__uhr' }, uhr, 'In der Uhr zeigen'),
-            el('span', { class: 'platz' }),
-            el('button', { type: 'button', class: 'knopf knopf--klein knopf--still', text: 'Entfernen', 'aria-label': 'Hinweis ' + (j + 1) + ' entfernen',
-              onclick: function () { S.hinweise.splice(j, 1); sichern(); hinweiseZeichnen(); } }))));
+      var fokusId = document.activeElement && hwBox.contains(document.activeElement) ? document.activeElement.id : null;
+      hwBox.textContent = '';
+      Object.keys(GRUPPEN).forEach(function (g) {
+        var zeilen = [];
+        S.hinweise.forEach(function (h, j) { if (h.gruppe === g) zeilen.push(hinweisZeile(h, j)); });
+        hwBox.append(el('div', { class: 'hw-gruppe ' + g },
+          el('h3', { text: GRUPPEN[g] }),
+          zeilen.length ? el('ol', { class: 'hw-liste' }, zeilen) : el('p', { class: 'hw-gruppe__leer', text: 'Keine Hinweise in dieser Gruppe.' })));
       });
-      hwLeer.hidden = S.hinweise.length > 0;
       hinweiseStatus();
       if (fokusId) fokus('#' + fokusId);
     }
-    var hwLeer = el('p', { class: 'hw-leer', text: 'Keine Hinweise. Die Vorbereitung bleibt dann leer, die Uhr zeigt keine Hinweis-Karte.' });
     hinweiseZeichnen();
+    window.addEventListener('resize', function hwHoehen() {
+      if (!document.body.contains(hwBox)) { window.removeEventListener('resize', hwHoehen); return; }
+      hwBox.querySelectorAll('textarea').forEach(function (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
+    });
+
+    /* Kurzinfo in der Startleiste */
+    var startInfo = el('p', { class: 'start__info', 'aria-live': 'polite' });
+    function startInfoZeigen() {
+      var b = S.kurse.map(function (k) { return k.beginn; }), e = S.kurse.map(letztesEnde);
+      startInfo.textContent = '';
+      startInfo.append(el('b', { text: (S.titel || 'Klausur') }), ' · ' + S.kurse.length + (S.kurse.length > 1 ? ' Kurse' : ' Kurs') +
+        ' · ' + uhrzeit(Math.min.apply(null, b)) + '–' + uhrzeit(Math.max.apply(null, e)) + ' Uhr');
+    }
+    startInfoZeigen();
+    var startInfoTakt = setInterval(function () { if (!document.body.contains(startInfo)) clearInterval(startInfoTakt); else startInfoZeigen(); }, 1000);
 
     function option(schl, text) {
       return el('label', null, el('input', { type: 'checkbox', checked: S.opt[schl], onchange: function (e) {
@@ -917,46 +989,49 @@
       el('p', { class: 'lead', text: 'Abgabezeit, Restzeit und Hinweise groß auf dem Beamer – für bis zu sechs Kurse im selben Raum. Zeitverlängerungen erscheinen ohne Namen.' }),
 
       el('section', { class: 'abschnitt', 'aria-labelledby': 'h-titel' },
-        el('h2', { id: 'h-titel', text: 'Titel' }),
-        el('label', { for: 'f-titel', text: 'Was wird geschrieben?' }), titelFeld, titelChipBox),
+        el('h2', { id: 'h-titel' }, el('span', { class: 'nr', 'aria-hidden': 'true', text: '1' }), 'Titel'),
+        el('label', { for: 'f-titel', class: 'nur-sr', text: 'Was wird geschrieben?' }), titelFeld, titelChipBox),
 
       el('section', { class: 'abschnitt', 'aria-labelledby': 'h-kurse' },
-        el('h2', { id: 'h-kurse', text: S.kurse.length > 1 ? 'Kurse' : 'Kurs' }),
-        el('p', { class: 'hilfe', text: 'Beginn ist immer heute. Zeitverlängerungen gelten für einzelne Schülerinnen und Schüler und werden ohne Namen angezeigt.' }),
+        el('h2', { id: 'h-kurse' }, el('span', { class: 'nr', 'aria-hidden': 'true', text: '2' }), S.kurse.length > 1 ? 'Kurse' : 'Kurs',
+          el('span', { class: 'zusatz', text: 'bis zu ' + MAX_KURSE + ' im selben Raum' })),
+        el('p', { class: 'hilfe', text: 'Beginn ist immer heute. Zeitverlängerungen erscheinen ohne Namen.' }),
         kursBox, neuKnopf),
 
       el('section', { class: 'abschnitt', 'aria-labelledby': 'h-hinweise' },
-        el('h2', { id: 'h-hinweise', text: 'Hinweise an der Tafel' }),
-        el('p', { class: 'hilfe', id: 'hinweise-hilfe', text: 'Höchstens zwölf Hinweise mit je 90 Zeichen. Die Vorbereitung zeigt alle, getrennt nach „Vor dem Start“ und „Während der Arbeit“. In der Uhr erscheinen nur die markierten (höchstens sechs), damit die Restzeit Vorrang behält.' }),
-        hwStatus, hwLeer, hwListe,
-        el('div', { class: 'zeile' }, hwNeu, hwStandard)),
+        el('h2', { id: 'h-hinweise' }, el('span', { class: 'nr', 'aria-hidden': 'true', text: '3' }), 'Hinweise an der Tafel'),
+        el('p', { class: 'hilfe', id: 'hinweise-hilfe', text: 'Die Vorbereitung zeigt alle Hinweise. In der Uhr nur die mit „In der Uhr“, damit die Restzeit Vorrang behält.' }),
+        hwStatus, hwBox,
+        el('div', { class: 'zeile hw-aktionen' }, hwNeu, hwStandard)),
 
       el('section', { class: 'abschnitt', 'aria-labelledby': 'h-opt' },
-        el('h2', { id: 'h-opt', text: 'Einstellungen' }),
-        el('div', { class: 'optionen' },
+        el('h2', { id: 'h-opt' }, el('span', { class: 'nr', 'aria-hidden': 'true', text: '4' }), 'Einstellungen'),
+        el('div', { class: 'optionen optionen--raster' },
           option('sek', 'Sekunden immer zeigen'),
           option('warn', 'Warnungen einblenden (30, 10 und 5 Minuten vor Schluss)'),
           option('ton', 'Ton bei Warnungen'),
           option('wc', 'WC-Anzeige (frei / besetzt)'),
           el('label', null, el('input', { type: 'checkbox', checked: S.opt.ruhig, onchange: function (e) { S.opt.ruhig = e.target.checked; sichern(); } }),
-            el('span', null, 'Ruhige Ansicht: Uhrzeit groß, Abgabezeiten als Info, kein Countdown',
-              el('small', { text: 'In der Uhr jederzeit umschaltbar (Knopf „Ruhige Ansicht“ oder Taste U).' }))))),
+            el('span', null, 'Ruhige Ansicht: Uhrzeit groß, kein Countdown',
+              el('small', { text: 'In der Uhr jederzeit umschaltbar (Taste U).' }))))),
 
       el('div', { class: 'start' },
         el('button', { type: 'button', class: 'knopf knopf--primaer', id: 'vorbereitung', text: 'Vorbereitung zeigen',
           onclick: function () { if (S.opt.ton) tonVorbereiten(); vorbereitungZeigen(); } }),
         el('button', { type: 'button', class: 'knopf', id: 'starten', text: 'Uhr starten',
           onclick: function () { if (S.opt.ton) tonVorbereiten(); S.ansicht = 'uhr'; sichern(); uhrZeigen(); } }),
-        el('button', { type: 'button', class: 'knopf knopf--still', text: 'Alles zurücksetzen',
+        startInfo),
+
+      el('div', { class: 'einrichten-fuss' },
+        el('p', { class: 'datenschutz' },
+          el('strong', { text: 'Datenschutz: ' }),
+          'Die Klausur-Uhr läuft nur in diesem Browser. Alle Eingaben bleiben auf diesem Gerät im lokalen Speicher und werden an keinen Server geschickt. Bitte keine Namen von Schülerinnen und Schülern eintragen, auch nicht in Hinweise.'),
+        el('p', { class: 'entstehung' }, 'Entwickelt von Herrn Stratmann, ko-konstruiert mit Claude, einem KI-Modell von Anthropic.'),
+        el('button', { type: 'button', class: 'knopf knopf--klein knopf--still', text: 'Alles zurücksetzen',
           onclick: function () {
             bestaetigen('Alles zurücksetzen?', 'Titel, Kurse, Zeitverlängerungen und Hinweise gehen verloren.', 'Zurücksetzen',
               function () { S = standard(); sichern(); einrichten(); });
-          } })),
-
-      el('p', { class: 'datenschutz' },
-        el('strong', { text: 'Datenschutz: ' }),
-        'Die Klausur-Uhr läuft nur in diesem Browser. Alle Eingaben bleiben auf diesem Gerät im lokalen Speicher und werden an keinen Server geschickt. Bitte keine Namen von Schülerinnen und Schülern eintragen. Bitte keine Namen von Schülerinnen und Schülern in Hinweise schreiben.'),
-      el('p', { class: 'entstehung' }, 'Entwickelt von Herrn Stratmann, ko-konstruiert mit Claude, einem KI-Modell von Anthropic.')
+          } }))
     ));
     themaBeschriften();
   }

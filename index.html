@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Werkzeuge für den Unterricht – Herr Stratmann, CJD Christophorusschule Versmold</title>
-<meta name="description" content="Kleine Werkzeuge für Unterricht und Beamer von Herrn Stratmann, CJD Christophorusschule Versmold. Laufen im Browser, ohne Konto und ohne Server.">
+<title>Werkzeuge für den Unterricht – Herr Stratmann</title>
+<meta name="description" content="Kleine Werkzeuge für Unterricht und Beamer von Herrn Stratmann. Laufen im Browser, ohne Konto und ohne Server.">
 <link rel="stylesheet" href="assets/cjd.css">
 <style>
   /* ---------- Titel ---------- */
-  .titel { max-width: var(--mass); margin: 0 auto; padding: var(--space-7) var(--space-4) var(--space-5); }
-  .titel__absender { margin: 0 0 var(--space-3); font-size: .9375rem; font-weight: 700; color: var(--heading); }
+  .titel { max-width: var(--mass); margin: 0 auto; padding: var(--space-7) var(--space-4) var(--space-5); container-type: inline-size; }
   .titel h1 {
     font-weight: 800;
-    font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4rem);
-    line-height: 1.02; letter-spacing: -.01em; max-width: 14ch;
+    /* wächst mit der verfügbaren Breite: breit eine Zeile, schmal ausgewogen umbrochen */
+    font-size: clamp(2rem, 6.3cqi, 4.25rem);
+    line-height: 1.05; letter-spacing: -.01em; text-wrap: balance;
   }
   .titel__lead { margin: var(--space-4) 0 0; font-size: 1.125rem; max-width: 36rem; }
   .titel__urheber { margin: var(--space-3) 0 0; font-size: .9375rem; color: var(--text-leise); max-width: 36rem; }
@@ -81,7 +81,7 @@
   .fuss { background: var(--surface-tint); }
   .fuss__innen {
     max-width: var(--mass); margin: 0 auto; padding: var(--space-6) var(--space-4);
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5);
     font-size: .875rem;
   }
   .fuss h2 { font-size: 1.125rem; margin-bottom: var(--space-2); }
@@ -103,10 +103,9 @@
 <body>
 
 <header class="titel">
-  <p class="titel__absender">CJD Christophorusschule Versmold</p>
   <h1>Werkzeuge für den Unterricht</h1>
   <p class="titel__lead">Kleine Helfer für Klassenraum und Beamer. Sie laufen direkt im Browser, brauchen kein Konto und schicken keine Daten an einen Server.</p>
-  <p class="titel__urheber">Erstellt von <strong>Herrn Stratmann</strong>, Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Versmold.</p>
+  <p class="titel__urheber">Erstellt von <strong>Herrn Stratmann</strong>, Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Gymnasium Versmold.</p>
 </header>
 
 <nav class="faecher" aria-label="Fächer">
@@ -169,7 +168,11 @@
     </div>
     <div>
       <h2>Ersteller</h2>
-      <p>Herr Stratmann, Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Versmold.</p>
+      <p>Herr Stratmann, Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Gymnasium Versmold.</p>
+    </div>
+    <div>
+      <h2>Gestaltung</h2>
+      <p>Das Design ist an den <a href="https://www.cjd-designguide.de" rel="noopener">CJD Designguide</a> angelehnt.</p>
     </div>
   </div>
 </footer>

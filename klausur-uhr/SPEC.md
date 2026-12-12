@@ -190,6 +190,6 @@ Eigene Implementierung in `klausur-uhr/index.html` (CSS und JS eingebettet). Die
 
 **Zuverlässige Klicks:** Der Sekundentakt ersetzte bisher die Textknoten in Knöpfen (WC, Unterbrechen). Safari und Firefox verwerfen einen Klick, wenn der gedrückte Knoten zwischen Drücken und Loslassen ersetzt wird. Jetzt wird nur der Text des vorhandenen Knotens geändert. Das Abblenden der unteren Leiste gilt nur noch bei Geräten mit Maus (`hover: hover`).
 
-**Kopfleiste:** ohne Logo, Absender „Werkzeuge für den Unterricht · CJD Christophorusschule Versmold“.
+**Kopfleiste:** ohne Logo, Absender „Werkzeuge für den Unterricht“ (ohne Schulnamen).
 
 **Tests:** `npm install`, dann `npm test` (Zeitlogik, Warnungen, Pause, Anpassen, WC, Neuladen, Tageswechsel, hilfsmittelfreier Teil, +10 min, Übergabe-Link, QR-Code gelesen mit jsQR; simulierte Uhr über Playwright). Mit `--bilder` entstehen Bildschirmfotos in `tests/bilder/` (1280×720, 1920×1080, 390 px).

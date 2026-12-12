@@ -1,6 +1,6 @@
 # Werkzeuge für den Unterricht
 
-Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Versmold), gestaltet nach dem CJD Corporate Design. Alles läuft clientseitig: kein Server, kein Konto, keine externen Anfragen (die Schrift liegt im Repository).
+Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Gymnasium Versmold). Das Design ist an den [CJD Designguide](https://www.cjd-designguide.de) angelehnt. Alles läuft clientseitig: kein Server, kein Konto, keine externen Anfragen (die Schrift liegt im Repository).
 
 | Kategorie | Werkzeug | Pfad |
 |---|---|---|

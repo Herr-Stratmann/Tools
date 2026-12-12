@@ -110,7 +110,7 @@ console.log('Zeitlogik');
         hinweise: ['  a  ', '', 3, 'b'.repeat(200)], opt: { sek: 1, warn: false } });
       return [s.titel.length, s.kurse.length, s.kurse[0].dauer, s.kurse[0].verl, s.kurse[0].plus, s.hinweise.map(h => h.length), s.opt];
     });
-    assert.deepEqual(r, [40, 6, 600, [1, 300, 20], 0, [1, 90], { sek: false, warn: false, ton: false, wc: false }]);
+    assert.deepEqual(r, [40, 6, 600, [1, 300, 20], 0, [1, 90], { sek: false, warn: false, ton: false, wc: false, ruhig: false }]);
     const leer = await KU(K => K.pruefen(null).opt.wc);
     assert.equal(leer, false);
     assert.equal(await KU(K => K.pruefen({ opt: { wc: true } }).opt.wc), true);
@@ -489,6 +489,65 @@ console.log('QR-Code');
   await ctx.close();
 }
 
+console.log('Ruhige Ansicht');
+{
+  const sp = { titel: 'Klausur', ansicht: 'uhr', pause: null, wc: null, hinweise: [], opt: {},
+    kurse: [{ id: 'a', name: 'Q1 Erdkunde GK', beginn: T0 - 82 * MIN, dauer: 90, verl: [20], plus: 0, vplus: 0 }] };
+  const { ctx, page } = await neueSeite({ zeit: T0, speicher: sp });
+  await page.goto(URL_UHR);
+  await page.clock.runFor(1000);
+
+  await test('Standard ist die Restzeit, Knopf schaltet auf die ruhige Ansicht', async () => {
+    assert.equal(await page.locator('.gross-uhr').isVisible(), false);
+    assert.equal(await page.locator('.k-zeit').isVisible(), true);
+    assert.ok(await page.locator('.uhr-karte').evaluate(n => n.classList.contains('knapp')));
+    await page.getByRole('button', { name: 'Ruhige Ansicht' }).click();
+    await page.clock.runFor(300);
+    await assertText(page.locator('.gross-uhr'), '10:00');
+    for (const sel of ['.k-zeit', '.k-noch', '.k-balken', '.uhr-kopf .uhrzeit']) assert.equal(await page.locator(sel).isVisible(), false, sel);
+    await assertText(page.locator('.k-abgabe'), 'Abgabe 10:08 Uhr');
+    await assertText(page.locator('.k-status'), 'Beginn 08:38 Uhr · Dauer 1 h 30 min');
+    await assertText(page.locator('.verl'), 'Abgabe 10:28 Uhr');
+    const k = await page.locator('.uhr-karte').evaluate(n => n.className);
+    assert.ok(!/knapp|letzte/.test(k), 'keine Eskalationsfarbe: ' + k);
+    await assertText(page.getByRole('button', { name: 'Restzeit zeigen' }), 'Restzeit zeigen');
+  });
+
+  await test('Ruhige Ansicht bleibt nach dem Neuladen, Taste U schaltet zurück', async () => {
+    await page.reload();
+    await page.clock.runFor(500);
+    assert.equal(await page.locator('.gross-uhr').isVisible(), true);
+    await page.keyboard.press('u');
+    await page.clock.runFor(300);
+    assert.equal(await page.locator('.gross-uhr').isVisible(), false);
+    assert.equal(await page.locator('.k-zeit').isVisible(), true);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('klausuruhr')).opt.ruhig), false);
+  });
+
+  await test('Warnungen kommen auch in der ruhigen Ansicht', async () => {
+    await page.keyboard.press('u');
+    await page.clock.runFor(3 * MIN);
+    await assertText(page.locator('#ansage'), 'noch 5 Minuten');
+  });
+
+  await test('Ende in der ruhigen Ansicht', async () => {
+    await page.clock.runFor(6 * MIN);
+    await assertText(page.locator('.k-status'), 'Reguläre Zeit ist um. Die Zeitverlängerung läuft.');
+    await page.clock.runFor(20 * MIN);
+    await assertText(page.locator('.k-status'), 'Die Zeit ist um.');
+  });
+
+  await test('Einstellung „Ruhige Ansicht“ in der Einrichtung', async () => {
+    await page.getByRole('button', { name: '← Einrichten' }).click();
+    const box = page.getByLabel(/Ruhige Ansicht/);
+    assert.equal(await box.isChecked(), true);
+    await box.uncheck();
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('klausuruhr')).opt.ruhig), false);
+    await assertText(page.locator('.entstehung'), 'ko-konstruiert mit Claude');
+  });
+  await ctx.close();
+}
+
 if (BILDER) {
   console.log('Bildschirmfotos');
   fs.mkdirSync(bildOrdner, { recursive: true });
@@ -508,6 +567,12 @@ if (BILDER) {
     ['uhr-1920x1080-ein-kurs-dunkel', { width: 1920, height: 1080 }, eins, 'dark'],
     ['uhr-1280x720-vier-kurse', { width: 1280, height: 720 }, viele],
     ['uhr-390-vier-kurse', { width: 390, height: 844 }, viele],
+    ['ruhig-1920x1080-ein-kurs', { width: 1920, height: 1080 }, { ...eins, opt: { ruhig: true } }],
+    ['ruhig-1920x1080-ein-kurs-dunkel', { width: 1920, height: 1080 }, { ...eins, opt: { ruhig: true } }, 'dark'],
+    ['ruhig-1280x720-vier-kurse', { width: 1280, height: 720 }, { ...viele, opt: { wc: true, ruhig: true } }],
+    ['ruhig-1280x720-mathe', { width: 1280, height: 720 }, { ...viele, opt: { ruhig: true }, hinweise: ['Taschenrechner erst nach der Abgabe des hilfsmittelfreien Teils'],
+      kurse: [{ id: 'm', name: 'Q2 Mathematik LK', beginn: T0 - 20 * MIN, dauer: 255, org: true, hmf: 70, verl: [30], plus: 0, vplus: 0 }] }],
+    ['ruhig-390-vier-kurse', { width: 390, height: 844 }, { ...viele, opt: { ruhig: true } }],
   ]) {
     const { ctx, page } = await neueSeite({ zeit: T0, viewport: vp, speicher: sp });
     if (thema) await page.addInitScript(t => localStorage.setItem('tools-thema', t), thema);

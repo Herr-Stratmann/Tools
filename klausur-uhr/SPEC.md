@@ -174,4 +174,22 @@ Eigene Implementierung in `klausur-uhr/index.html` (CSS und JS eingebettet). Die
 9. Hinweise stehen rechts nur bei einem Kurs (ab 1100 px) oder zwei bis drei Kursen (ab 1600 px), sonst als Zeile unter den Karten, damit am Beamer alles auf eine Seite passt. Bei einem Kurs füllt die Karte die ganze Höhe.
 10. Klassen `n1`…`n4` werden für diese Layout-Regel genutzt.
 
-**Tests:** `node tests/klausur-uhr.test.mjs` (Zeitlogik, Warnungen, Pause, Anpassen, WC, Neuladen, Tageswechsel; simulierte Uhr über Playwright). Mit `--bilder` entstehen Bildschirmfotos in `tests/bilder/` (1280×720, 1920×1080, 390 px).
+### Erweiterungen (Wünsche vom 12.12.2026)
+
+**Hilfsmittelfreier Teil (Mathematik):** Pro Kurs zuschaltbar. Eingabe als Dauer (`hmf` in Minuten, 5 bis Gesamtdauer − 5) oder als Abgabezeit. Daraus `hmfEnde = beginn + hmf + hplus`. Bis dahin zählt die Karte die Restzeit bis zur Abgabe des hilfsmittelfreien Teils („noch für den hilfsmittelfreien Teil“, darunter klein „Abgabe mit Hilfsmitteln hh:mm Uhr“). Danach wechselt sie auf die Gesamtzeit und zeigt „Hilfsmittelfreier Teil abgegeben um hh:mm Uhr“. Der Balken trägt eine Marke an der Abgabe des ersten Teils. Warnungen: 30, 10 und 5 Minuten vor der Abgabe des hilfsmittelfreien Teils (soweit nach dem Beginn) sowie bei der Abgabe selbst („Jetzt die Hilfsmittel ausgeben.“). Schwellen der Gesamtzeit, die vor dieser Abgabe lägen, entfallen.
+- Pause im ersten Teil verschiebt beide Abgaben (`hplus` und `plus`), danach nur noch das Ende. „Zeit anpassen“ ebenso. Die Abgabe des ersten Teils darf nie an oder hinter das Gesamtende rutschen.
+- Zeitverlängerungen (Nachteilsausgleich) gelten nur für das Gesamtende, nicht für den hilfsmittelfreien Teil. [offene Frage an den Nutzer]
+
+**+10 min (5 min Organisationszeit, 5 min Pause):** Häkchen pro Kurs (`org`). Die Schreibzeit endet nur 5 Minuten später: `grundEnde = beginn + dauer + 5`. Die Karte vermerkt „Schreibzeit inkl. 5 min Pause“.
+
+**Abgabezeit statt Dauer:** Neben der Dauer steht „oder Abgabe um“. Die Eingabe wird in eine Dauer umgerechnet (bei +10 min abzüglich 5 Minuten). Vorgegebene Dauern: 45, 60, 90, 135, 150, 180, 210, 225, 240, 255, 285, 300, 315 min.
+
+**Übergabe an die nächste Aufsicht:** Knopf „Übergeben“ in der Uhr. Der vollständige Stand (Kurse, Beginn, Anpassungen, Pause, Zeitverlängerungen, Hinweise, Einstellungen, WC) steckt komprimiert im Fragment des Links: `#uebergabe=1.<base64url(deflate-raw(JSON))>` (Rückfall ohne Kompression: `0.<base64url(JSON)>`). Das Fragment geht an keinen Server. Der Dialog zeigt den Link und einen QR-Code (eigener Encoder, Byte-Modus, Fehlerkorrektur M bzw. L bei langen Links). Das empfangende Gerät fragt nach („Übernehmen?“), entfernt das Fragment aus der Adresszeile und startet die Uhr. Es ist eine Momentaufnahme: Spätere Änderungen auf dem alten Gerät werden nicht übertragen. Beide Geräte brauchen die richtige Uhrzeit.
+
+**WC-Anzeige:** Standardmäßig aus (`opt.wc` nur bei gespeichertem `true` an). Der besetzte Zustand war unlesbar (weiße Schrift auf weißem Grund, weil die allgemeine Knopf-Regel stärker war). Behoben.
+
+**Zuverlässige Klicks:** Der Sekundentakt ersetzte bisher die Textknoten in Knöpfen (WC, Unterbrechen). Safari und Firefox verwerfen einen Klick, wenn der gedrückte Knoten zwischen Drücken und Loslassen ersetzt wird. Jetzt wird nur der Text des vorhandenen Knotens geändert. Das Abblenden der unteren Leiste gilt nur noch bei Geräten mit Maus (`hover: hover`).
+
+**Kopfleiste:** ohne Logo, Absender „Werkzeuge für den Unterricht · CJD Christophorusschule Versmold“.
+
+**Tests:** `npm install`, dann `npm test` (Zeitlogik, Warnungen, Pause, Anpassen, WC, Neuladen, Tageswechsel, hilfsmittelfreier Teil, +10 min, Übergabe-Link, QR-Code gelesen mit jsQR; simulierte Uhr über Playwright). Mit `--bilder` entstehen Bildschirmfotos in `tests/bilder/` (1280×720, 1920×1080, 390 px).

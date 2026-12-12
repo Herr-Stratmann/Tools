@@ -1,6 +1,6 @@
 # Werkzeuge für den Unterricht
 
-Kleine Browser-Werkzeuge für Unterricht und Beamer, gestaltet nach dem CJD Corporate Design. Alles läuft clientseitig: kein Server, kein Konto, keine externen Anfragen (Schrift und Logo liegen im Repository).
+Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Versmold), gestaltet nach dem CJD Corporate Design. Alles läuft clientseitig: kein Server, kein Konto, keine externen Anfragen (die Schrift liegt im Repository).
 
 | Kategorie | Werkzeug | Pfad |
 |---|---|---|
@@ -12,7 +12,6 @@ Kleine Browser-Werkzeuge für Unterricht und Beamer, gestaltet nach dem CJD Corp
 
 - `index.html` – Startseite mit den Kategorien
 - `assets/cjd.css` – gemeinsame Basis: Farben, Schrift, Kopfleiste, Knöpfe
-- `assets/logo-cjd-blau.svg` – CJD-Logo aus dem Designsystem
 - `assets/fonts/` – Open Sans (SIL Open Font License, siehe `OFL.txt`)
 - `klausur-uhr/` – Klausur-Uhr, `SPEC.md` beschreibt Verhalten und Abweichungen von der Vorlage
 - `tests/` – Tests mit Playwright
@@ -25,7 +24,13 @@ Kleine Browser-Werkzeuge für Unterricht und Beamer, gestaltet nach dem CJD Corp
 ## Tests
 
 ```bash
-node tests/klausur-uhr.test.mjs
+npm install
 ```
+
+```bash
+npm test
+```
+
+`npm install` holt nur jsQR, mit dem die Tests den QR-Code der Übergabe zurücklesen. Playwright muss vorhanden sein.
 
 Mit `--bilder` werden zusätzlich Bildschirmfotos in `tests/bilder/` gespeichert.

@@ -5,93 +5,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oberstufenreform NRW – Orientierung für das Kollegium</title>
 <meta name="description" content="Was ändert sich mit der neuen APO-GOSt ab 2027/28? Überblick, Zeitplan, GKL-Werkstatt und Fundstellen für Kolleginnen und Kollegen.">
+<link rel="stylesheet" href="../../assets/cjd.css">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#566175;--line:#d8dde6;--pri:#0b5c8f;--pri2:#e6f1f8;--ok:#176b3a;--okbg:#e6f4ec;--warn:#8a5a00;--warnbg:#fff4d9;--bad:#a12626;--badbg:#fbe7e7;--r:10px}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-a{color:var(--pri)}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-header.top{background:#0b2f4a;color:#fff;padding:28px 20px 22px}
-header.top .in,main,footer .in{max-width:1000px;margin:0 auto}
-header.top h1{margin:0 0 6px;font-size:1.75rem;line-height:1.2}
-header.top p{margin:0;color:#d5e6f3;max-width:70ch}
-nav.nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:10}
-nav.nav ul{max-width:1000px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;list-style:none}
-nav.nav a{display:block;padding:12px 11px;text-decoration:none;color:var(--ink);white-space:nowrap;font-size:.95rem;border-bottom:3px solid transparent}
-nav.nav a:hover{border-color:var(--pri);color:var(--pri)}
-main{padding:20px}
-section{margin:0 0 36px}
-h2{font-size:1.45rem;margin:0 0 10px;padding-top:6px}
-h3{font-size:1.1rem;margin:18px 0 6px}
-.status{border-left:5px solid var(--warn);background:var(--warnbg);padding:12px 16px;border-radius:var(--r);margin:0 0 22px}
-.status strong{color:var(--warn)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+/* Seitenspezifisches; Farben, Schrift und Knöpfe kommen aus ../../assets/cjd.css (CJD Corporate Design) */
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+.kopfleiste__nav a{font-weight:700}
+.titel{max-width:var(--mass);margin:0 auto;padding:var(--space-6) var(--space-4) var(--space-4)}
+.titel h1{font-weight:800;font-size:clamp(1.9rem,5vw,3.25rem);line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+.titel p{margin:var(--space-3) 0 0;font-size:1.125rem;max-width:44rem}
+nav.nav{position:sticky;top:0;background:var(--weiss);border-top:1px solid var(--border);border-bottom:1px solid var(--border);z-index:10}
+nav.nav ul{max-width:var(--mass);margin:0 auto;padding:0 var(--space-4);display:flex;gap:var(--space-4);overflow-x:auto;list-style:none}
+nav.nav a{display:block;padding:12px 0;white-space:nowrap;font-size:.9375rem;border-bottom:3px solid transparent}
+nav.nav a:hover{border-color:var(--cjd-blau);text-decoration:none}
+main{max-width:var(--mass);margin:0 auto;padding:var(--space-4) var(--space-4) var(--space-7)}
+section{margin:0 0 var(--space-6);padding-top:var(--space-3)}
+h2{font-size:1.75rem;font-weight:700;margin:0 0 var(--space-3)}
+h3{font-size:1.125rem;font-weight:700;margin:var(--space-4) 0 var(--space-2)}
+p{margin:0 0 var(--space-3)}
+.status{border-left:6px solid var(--cjd-blau);background:var(--blau-50);padding:var(--space-3) var(--space-4);margin:0 0 var(--space-5)}
+.status strong{color:var(--heading)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:var(--space-4)}
+.card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--cjd-blau);padding:var(--space-3) var(--space-4)}
 .card h3{margin-top:0}
 .card p:last-child,.card ul:last-child{margin-bottom:0}
-.src{font-size:.82rem;color:var(--mut);margin-top:8px}
-.src a{color:var(--mut)}
-.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:99px;background:var(--pri2);color:var(--pri);margin-right:4px;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
-.chips button{border:1px solid var(--pri);background:#fff;color:var(--pri);padding:7px 14px;border-radius:99px;cursor:pointer;font:inherit}
-.chips button[aria-pressed=true]{background:var(--pri);color:#fff}
-table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{background:#eef2f7;font-size:.9rem}
+.card ul{padding-left:1.2rem;margin:0 0 var(--space-3)}
+.src{font-size:.8125rem;color:var(--text-leise);margin:var(--space-2) 0 0}
+.src a{color:var(--text-leise);text-decoration:underline}
+.tag{display:inline-block;font-size:.75rem;padding:1px 8px;background:var(--blau-10);color:var(--heading);margin-right:4px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-2) 0 var(--space-4)}
+.chips button{border:2px solid var(--cjd-blau);background:var(--weiss);color:var(--cjd-blau);padding:6px 14px;border-radius:var(--radius-sm);cursor:pointer;font:700 .875rem/1.2 var(--font-sans);min-height:2.4rem}
+.chips button[aria-pressed=true]{background:var(--cjd-blau);color:var(--weiss)}
+table{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--border)}
+th,td{padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--blau-10);color:var(--heading);font-size:.875rem}
 .scroll{overflow-x:auto}
-.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--pri)}
-.tl li{position:relative;margin:0 0 14px 18px;padding:2px 0}
-.tl li::before{content:"";position:absolute;left:-26px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--pri);border:2px solid #fff}
-.tl li.future::before{background:#fff;border-color:var(--pri)}
-.tl .d{font-weight:700}
-.todo{list-style:none;margin:0;padding:0}
-.todo li{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:0 0 8px;padding:10px 14px}
-.todo label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.todo input{margin-top:5px;width:18px;height:18px;flex:none}
-.todo input:checked + span .t{text-decoration:line-through;color:var(--mut)}
-.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:10px 0}
-.flow .st{flex:1 1 200px;background:#fff;border:2px solid var(--pri);border-radius:var(--r);padding:10px 12px}
-.flow .st h3{margin:0 0 4px;font-size:1rem;color:var(--pri)}
-.flow .ar{align-self:center;font-size:1.6rem;color:var(--pri)}
-details{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;margin:0 0 8px}
-summary{cursor:pointer;font-weight:600}
-.wk{background:#fff;border:2px solid var(--pri);border-radius:var(--r);padding:16px}
-.wk fieldset{border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;padding:10px 14px}
-.wk legend{font-weight:700;padding:0 6px}
-.wk label{display:block;margin:6px 0 2px;font-weight:600}
-.wk select,.wk input[type=text],.wk textarea{width:100%;padding:8px;border:1px solid #9aa5b6;border-radius:6px;font:inherit;background:#fff}
-.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.chk{list-style:none;padding:0;margin:0}
-.chk li{padding:8px 12px;border-radius:8px;margin:0 0 6px;border-left:5px solid}
-.chk .ok{background:var(--okbg);border-color:var(--ok)}
-.chk .warn{background:var(--warnbg);border-color:var(--warn)}
-.chk .bad{background:var(--badbg);border-color:var(--bad)}
-.chk .info{background:var(--pri2);border-color:var(--pri)}
-.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer;margin:4px 6px 4px 0}
-.btn.sec{background:#fff;color:var(--pri);border:1px solid var(--pri)}
-.calc{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.calc label{font-weight:600;display:block}
-.calc select{padding:8px;border:1px solid #9aa5b6;border-radius:6px;font:inherit}
-.result{font-size:1.3rem;font-weight:700;color:var(--pri)}
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--cjd-blau)}
+.tl li{position:relative;margin:0 0 var(--space-3) var(--space-4);padding:2px 0}
+.tl li::before{content:"";position:absolute;left:-31px;top:7px;width:11px;height:11px;background:var(--cjd-blau);border:2px solid var(--weiss)}
+.tl li.future::before{background:var(--weiss);border-color:var(--cjd-blau)}
+.tl .d{font-weight:700;color:var(--heading)}
+.todo{list-style:none;margin:0 0 var(--space-3);padding:0}
+.todo li{background:var(--surface);border:1px solid var(--border);margin:0 0 var(--space-2);padding:var(--space-2) var(--space-3)}
+.todo label{display:flex;gap:var(--space-3);align-items:flex-start;cursor:pointer}
+.todo input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:var(--cjd-blau)}
+.todo input:checked + span .t{text-decoration:line-through;color:var(--text-leise)}
+.flow{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:stretch;margin:var(--space-3) 0}
+.flow .st{flex:1 1 13rem;background:var(--blau-50);border-left:6px solid var(--cjd-blau);padding:var(--space-3)}
+.flow .st h3{margin:0 0 4px;font-size:1rem}
+.flow .ar{align-self:center;font-size:1.6rem;color:var(--cjd-blau)}
+details{background:var(--surface);border:1px solid var(--border);padding:var(--space-2) var(--space-3);margin:0 0 var(--space-2)}
+summary{cursor:pointer;font-weight:700;color:var(--heading)}
+.wk{background:var(--blau-50);border-left:6px solid var(--cjd-blau);padding:var(--space-4)}
+.wk fieldset{border:1px solid var(--border);background:var(--surface);margin:0 0 var(--space-3);padding:var(--space-2) var(--space-3) var(--space-3)}
+.wk legend{font-weight:700;padding:0 6px;color:var(--heading)}
+.wk label{display:block;margin:var(--space-2) 0 2px;font-weight:700;font-size:.9375rem}
+.wk select,.wk input[type=text],.wk textarea,.calc select{width:100%;padding:8px;border:1px solid var(--schwarz-50);border-radius:var(--radius-sm);font:inherit;background:var(--weiss);color:var(--text)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:var(--space-3)}
+.chk{list-style:none;padding:0;margin:0 0 var(--space-3)}
+.chk li{padding:var(--space-2) var(--space-3);margin:0 0 6px;border-left:6px solid}
+.chk .ok{background:var(--gruen-10);border-color:var(--gruen-700)}
+.chk .warn{background:var(--schwarz-10);border-color:var(--schwarz-50)}
+.chk .bad{background:#fbeaea;border-color:#a12626}
+.chk .info{background:var(--blau-10);border-color:var(--cjd-blau)}
+.calc{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:end}
+.calc label{font-weight:700;display:block;font-size:.9375rem}
+.calc select{width:auto;min-width:14rem}
+.result{font-size:1.75rem;font-weight:800;color:var(--heading)}
 .hidden{display:none!important}
-footer{background:#0b2f4a;color:#d5e6f3;padding:22px 20px;font-size:.9rem}
-footer a{color:#fff}
-.ph{background:#ffe9a8;padding:0 4px;border-radius:3px}
-.pp{display:flex;height:46px;border-radius:8px;overflow:hidden;margin:8px 0;font-size:.85rem;color:#fff;text-align:center}
-.pp div{display:flex;align-items:center;justify-content:center;padding:0 6px}
+.ph{background:var(--gruen-200);padding:0 4px}
+.pp{display:flex;min-height:46px;margin:var(--space-2) 0 var(--space-3);font-size:.875rem;font-weight:700;text-align:center}
+.pp div{display:flex;align-items:center;justify-content:center;padding:6px}
+.fuss{background:var(--surface-tint)}
+.fuss__innen{max-width:var(--mass);margin:0 auto;padding:var(--space-6) var(--space-4);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5);font-size:.875rem}
+.fuss h2{font-size:1.125rem;margin-bottom:var(--space-2)}
+.fuss p{margin:0}.fuss p+p{margin-top:var(--space-2)}
 #print-sheet{display:none}
+@media (max-width:860px){.fuss__innen{grid-template-columns:1fr}.flow .ar{display:none}}
+@media (max-width:560px){.titel,main,nav.nav ul{padding-left:var(--space-3);padding-right:var(--space-3)}}
 @media print{
-  header.top,nav.nav,main>section,footer,.status{display:none!important}
+  .kopfleiste,.titel,nav.nav,main,.fuss,.status{display:none!important}
   #print-sheet{display:block!important}
-  body{background:#fff;font-size:11pt}
+  body{font-size:11pt}
 }
 </style>
 </head>
 <body>
-<header class="top"><div class="in">
-<h1>Oberstufenreform NRW – Orientierung für das Kollegium</h1>
+<header class="kopfleiste">
+  <a class="kopfleiste__marke" href="../../" aria-label="Zur Übersicht aller Werkzeuge">
+    <span class="kopfleiste__absender"><strong>Werkzeuge für den Unterricht</strong></span>
+  </a>
+  <nav class="kopfleiste__nav" aria-label="Seite"><a href="../../">← Alle Werkzeuge</a></nav>
+</header>
+<div class="titel">
+<h1>Oberstufenreform NRW: Orientierung für das Kollegium</h1>
 <p>Neue APO-GOSt und neue Kernlehrpläne ab dem Schuljahr 2027/28: was gilt, was die Fachkonferenz entscheiden muss, wie ein GKL aussehen kann. Alles mit Fundstelle, zum selbstständigen Lesen und Ausprobieren.</p>
-</div></header>
+</div>
 
 <nav class="nav" aria-label="Seitennavigation"><ul>
 <li><a href="#kurz">Das Wichtigste</a></li>
@@ -160,7 +168,7 @@ footer a{color:#fff}
 <h3>Wer muss was entscheiden?</h3>
 <p>Die MSB-To-do-Liste für Schulen nennt acht Arbeitspakete (Auftaktinformation, Projektkurse und Referenzfächer, GKL und Klausuren, Laufbahnplanung, Kursplanung, Unterricht, 5. Abiturfach, Abitur 2030). Die folgende Liste ordnet die <strong>in der Verordnung ausdrücklich genannten Zuständigkeiten</strong> zu. Ihre Häkchen werden nur in Ihrem Browser gespeichert.</p>
 <ul class="todo" id="todolist"></ul>
-<p><button class="btn sec" type="button" id="todoreset">Häkchen zurücksetzen</button></p>
+<p><button class="knopf" type="button" id="todoreset">Häkchen zurücksetzen</button></p>
 <p class="src">Quelle der Liste von acht Arbeitspaketen: <a href="https://www.schulministerium.nrw/system/files/media/document/file/to-do-liste_schulen_kurzfassung_260708.pdf">MSB: To-do-Liste für Schulen (Kurzfassung), 09.07.2026</a></p>
 </section>
 
@@ -235,9 +243,9 @@ footer a{color:#fff}
 </fieldset>
 <h3 style="margin-top:0">Prüfung gegen die Vorgaben</h3>
 <ul class="chk" id="wCheck" aria-live="polite"></ul>
-<button class="btn" type="button" id="wPrint">Steckbrief drucken / als PDF speichern</button>
-<button class="btn sec" type="button" id="wCopy">Als Text kopieren</button>
-<button class="btn sec" type="button" id="wClear">Zurücksetzen</button>
+<button class="knopf knopf--primaer" type="button" id="wPrint">Steckbrief drucken / als PDF speichern</button>
+<button class="knopf" type="button" id="wCopy">Als Text kopieren</button>
+<button class="knopf" type="button" id="wClear">Zurücksetzen</button>
 <span id="wMsg" role="status"></span>
 </div>
 
@@ -264,7 +272,7 @@ footer a{color:#fff}
 
 <section id="pp">
 <h2>5. Abiturfach und Präsentationsprüfung</h2>
-<div class="pp" role="img" aria-label="Ablauf: 10 Minuten Präsentation, dann 10 bis 20 Minuten Fachgespräch"><div style="flex:10;background:#0b5c8f">Präsentation · 10 Min.</div><div style="flex:20;background:#176b3a">Fachgespräch · mindestens 10, höchstens 20 Min.</div></div>
+<div class="pp" role="img" aria-label="Ablauf: 10 Minuten Präsentation, dann 10 bis 20 Minuten Fachgespräch"><div style="flex:10;background:var(--cjd-blau);color:var(--weiss)">Präsentation · 10 Min.</div><div style="flex:20;background:var(--cjd-gruen);color:var(--on-gruen)">Fachgespräch · mindestens 10, höchstens 20 Min.</div></div>
 <div class="grid">
 <div class="card"><h3>Ablauf</h3><ul><li>Dauer 20 bis 30 Minuten; erster Teil 10 Minuten.</li><li>Teil 1: zusammenhängender Vortrag auf Grundlage der festgelegten Leistungsnachweise (präsentative und reflexive Leistungen).</li><li>Teil 2: Fachgespräch zu größeren Zusammenhängen, keine aneinandergereihten Einzelfragen.</li><li>Vorbereitung im Prüfungsraum in der Regel bis zu 20 Minuten. Unterstützungsmaterial darf auch KI-gestützt erstellt sein; es wird Teil der Prüfungsunterlagen.</li></ul><p class="src">APO § 35 Abs. 4, 5; VV 35.5</p></div>
 <div class="card"><h3>Bewertung</h3><ul><li>Beide Prüfungsteile werden gleichwertig berücksichtigt.</li><li>Landeseinheitliches kriterielles Bewertungsraster (Anlagen 22a und 22b). Teil 1: Gestaltung, Performanz, Kontextualisierung, Reflexion. Teil 2: Performanz, Fachlichkeit, Reflexion.</li><li>Rechenweg laut Handreichung: Teil 1 = Summe der vier Bereiche geteilt durch 4, Teil 2 = Summe der drei Bereiche geteilt durch 3 (jeweils ungerundet); Gesamtnote = Mittel beider Teile, gegebenenfalls gerundet.</li><li>Die Note kann höchstens 4 Punkte betragen, wenn der zweite Teil mit 3 Punkten oder weniger bewertet wird.</li><li>Bei Gruppenprüfungen muss die individuelle Leistung überwiegend erkennbar und bewertet sein. Pro zusätzlichem Prüfling verlängert sich die Prüfung um mindestens 10, höchstens 30 Minuten.</li></ul><p class="src">APO § 35 Abs. 6; VV 35.4.2, 35.6.1; Handreichung 5. Abiturfach S. 14–15, 21–22</p></div>
@@ -318,10 +326,15 @@ footer a{color:#fff}
 </section>
 </main>
 
-<footer><div class="in">
-<p><strong>Betreuung dieser Seite:</strong> <span class="ph">[Name / Schule hier eintragen]</span> · Kontakt für Rückmeldungen: <span class="ph">[E-Mail der Schule eintragen]</span></p>
-<p>Diese Seite speichert nichts auf Servern. Eingaben und Häkchen bleiben im Browser (localStorage) und werden nicht übertragen. Es werden keine externen Skripte, Schriften oder Zähler geladen. Externe Links führen zu fremden Angeboten.</p>
-<p>Erstellt mit Unterstützung durch Claude (Anthropic) und fachlich zu prüfen durch die Betreuung. Lizenz der eigenen Texte: <span class="ph">[noch festzulegen, z. B. CC BY-SA 4.0]</span>. Die zitierten amtlichen Texte sind Werke des Landes NRW; maßgeblich sind jeweils die Originale.</p>
+<footer class="fuss"><div class="fuss__innen">
+<div><h2>Betreuung dieser Seite</h2>
+<p><span class="ph">[Name / Schule hier eintragen]</span></p>
+<p>Rückmeldungen und Fehlerhinweise: <span class="ph">[E-Mail der Schule eintragen]</span></p></div>
+<div><h2>Datenschutz</h2>
+<p>Die Seite speichert nichts auf Servern. Eingaben und Häkchen bleiben im Browser (localStorage) und werden nicht übertragen. Es werden keine externen Skripte, Schriften oder Zähler geladen. Externe Links führen zu fremden Angeboten. Bitte keine Namen von Schülerinnen und Schülern eintragen.</p></div>
+<div><h2>Gestaltung und Entstehung</h2>
+<p>Das Design ist an den <a href="https://www.cjd-designguide.de" rel="noopener">CJD Designguide</a> angelehnt. Die Seite wurde mit Claude, einem KI-Modell von Anthropic, ko-konstruiert und ist fachlich zu prüfen.</p>
+<p>Lizenz der eigenen Texte: <span class="ph">[noch festzulegen]</span>. Die zitierten amtlichen Texte sind Werke des Landes NRW; maßgeblich sind jeweils die Originale.</p></div>
 </div></footer>
 
 <div id="print-sheet"></div>

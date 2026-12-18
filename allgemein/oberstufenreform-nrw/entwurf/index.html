@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Entwurf: Oberstufenreform NRW als Strukturkarte</title>
+<link rel="stylesheet" href="../../../assets/cjd.css">
+<style>
+body{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header.k{padding:22px 0 12px}
+header.k h1{margin:0 0 4px;font-size:30px}
+.entw{background:#fff4d6;padding:8px 0;font-size:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 0}
+.bar button,.tile button.kopf{font:inherit}
+.chip{min-height:44px;padding:8px 16px;border:2px solid var(--cjd-blau);background:#fff;color:var(--cjd-blau);border-radius:3px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--cjd-blau);color:#fff}
+/* Karte */
+.karte{display:grid;grid-template-columns:130px repeat(6,1fr);gap:8px 6px;margin:8px 0 6px;align-items:center}
+.kopfz{font-weight:700;color:var(--cjd-blau);text-align:center;border-bottom:3px solid var(--cjd-blau);padding-bottom:4px}
+.kopfz small{display:block;font-weight:400;color:var(--text-leise);font-size:12px}
+.spur{font-weight:600;font-size:14px;color:var(--text)}
+.balken{min-height:48px;border:2px solid var(--cjd-blau);background:var(--blau-10);border-radius:3px;font:inherit;font-size:14px;text-align:left;padding:6px 10px;cursor:pointer;color:var(--text)}
+.balken b{color:var(--cjd-blau);display:block}
+.balken[aria-expanded=true]{background:var(--cjd-blau);color:#fff}.balken[aria-expanded=true] b{color:#fff}
+.balken.schule{border-color:var(--gruen-700);background:var(--gruen-10)}
+.balken.schule[aria-expanded=true]{background:var(--gruen-700);color:#fff}
+.balken.aus{opacity:.25}
+.detail{border-left:6px solid var(--cjd-blau);background:var(--blau-50);padding:16px 22px;margin:14px 0;min-height:110px}
+.detail h2{margin:0 0 6px;font-size:21px}.detail p{margin:6px 0}
+.src{font-size:13px;color:var(--text-leise)}
+.tag{font-size:12px;background:var(--blau-10);padding:1px 7px;border-radius:3px;margin-right:6px}
+/* Werkzeuge */
+h2.w{margin:28px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{border:1px solid var(--schwarz-20);border-top:4px solid var(--cjd-blau);padding:12px 14px;background:#fff;text-align:left;font:inherit;cursor:pointer;min-height:96px}
+.tile b{display:block;color:var(--cjd-blau);font-size:17px}.tile span{font-size:14px;color:var(--text-leise)}
+.tile[aria-expanded=true]{background:var(--blau-50)}
+.tile.neu{border-top-color:var(--gruen-700)}
+.tpanel{border:1px solid var(--schwarz-20);padding:18px 22px;margin:12px 0;background:#fff}
+.tpanel[hidden]{display:none}
+.g2{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g2 label{display:block;font-weight:600;font-size:14px;margin-bottom:3px}.g2 select{width:100%;min-height:44px}
+ul.chk{list-style:none;padding:0;margin:14px 0}ul.chk li{padding:6px 0 6px 32px;position:relative;border-bottom:1px solid var(--schwarz-10)}
+ul.chk li:before{position:absolute;left:4px;font-weight:700}
+ul.chk .ok:before{content:"✓";color:var(--gruen-700)}ul.chk .wa:before{content:"!";color:#b3261e}ul.chk .hi:before{content:"i";color:var(--cjd-blau)}
+@media(max-width:900px){.tiles,.g2{grid-template-columns:repeat(2,1fr)}.karte{grid-template-columns:90px repeat(6,minmax(80px,1fr));overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="entw"><div class="wrap"><strong>Entwurf zur Ansicht:</strong> Strukturkarte statt langer Seite. Inhalte stammen aus der bestehenden Infoseite, sind hier gekürzt und noch nicht erneut fachlich geprüft. Die Live-Seite bleibt unverändert.</div></div>
+<div class="wrap">
+<header class="k"><h1>Oberstufenreform NRW: die Karte</h1>
+<p>Der Weg einer Schülerin durch die Oberstufe, mit allem, was dazu gilt. Tippen Sie auf ein Feld. Grün sind Entscheidungen der Schule.</p></header>
+<div class="bar" role="group" aria-label="Rolle">Ansicht für: 
+<button class="chip" aria-pressed="true">Alle</button><button class="chip" aria-pressed="false">Fachlehrkraft</button><button class="chip" aria-pressed="false">Fachkonferenz</button><button class="chip" aria-pressed="false">Schulleitung</button></div>
+
+<div class="karte" id="karte"></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+
+<h2 class="w">Werkzeuge</h2>
+<div class="tiles" id="tiles">
+<button class="tile neu" aria-expanded="false" data-p="wk"><b>Beschluss-Werkstatt</b><span>GKL-Format entwerfen, gegen APO/VV prüfen, als Beschlussvorlage ausgeben</span></button>
+<button class="tile" aria-expanded="false" data-p="kf"><b>Klausur-Finder</b><span>Dauer je Halbjahr und Kursart</span></button>
+<button class="tile" aria-expanded="false" data-p="td"><b>Zeitplan und To-dos</b><span>Fristen, abhakbar</span></button>
+<button class="tile" aria-expanded="false" data-p="qu"><b>Quellen</b><span>Verordnung, VV, Lehrpläne, Handreichungen</span></button>
+</div>
+
+<div class="tpanel" id="p-wk" hidden>
+<h3 style="margin-top:0">Beschluss-Werkstatt (vereinfachter Entwurf)</h3>
+<div class="g2">
+<div><label for="a">Phase</label><select id="a"><option value="ef">Einführungsphase</option><option value="q">Q1.1 bis Q2.1</option><option value="q22">Q2.2</option></select></div>
+<div><label for="b">Kursart</label><select id="b"><option value="gk">Grundkurs</option><option value="lk">Leistungskurs</option></select></div>
+<div><label for="c">Form</label><select id="c"><option value="ind">Individualleistung</option><option value="grp">Gruppenleistung</option></select></div>
+<div><label for="d">Leistungsnachweise im Halbjahr</label><select id="d"><option value="2">zwei (Klausur und GKL)</option><option value="1">einer</option></select></div>
+</div>
+<ul class="chk" id="chk"></ul>
+<button class="knopf knopf--primaer" id="pr">Beschlussvorlage anzeigen</button>
+<pre id="out" style="white-space:pre-wrap;background:var(--blau-50);padding:12px;display:none"></pre>
+</div>
+<div class="tpanel" id="p-kf" hidden><h3 style="margin-top:0">Klausur-Finder</h3><p>Einführungsphase: <strong>90 Minuten</strong> (VV 14.2.1). Verlängerung in bestimmten Fächern um höchstens 45 Minuten möglich (VV 14.3.2). <span class="src">Im Entwurf nur ein Beispiel; die Live-Seite hat die vollständige Auswahl.</span></p></div>
+<div class="tpanel" id="p-td" hidden><h3 style="margin-top:0">Zeitplan und To-dos</h3><p>Kernlehrpläne treten am 01.08.2027 aufsteigend in Kraft (Runderlass 07.08.2026). <span class="src">Die abhakbare Liste der Live-Seite würde hier erscheinen.</span></p></div>
+<div class="tpanel" id="p-qu" hidden><h3 style="margin-top:0">Quellen</h3><p>APO-GOSt 2027, VV (BASS 13-32 Nr. 3.1/3.2), KLP Geographie, MSB-Handreichungen vom 08.07.2026. <span class="src">Vollständige Linkliste wie auf der Live-Seite.</span></p></div>
+<p class="src" style="margin:30px 0 40px">Keine amtliche Information. Verbindlich ist der Originaltext der Verordnung.</p>
+</div>
+<script>
+// Spalten: 0 EF, 1 Q1.1, 2 Q1.2, 3 Q2.1, 4 Q2.2, 5 Abitur
+const COLS=[["EF","Einführungsphase"],["Q1.1","1. Halbjahr"],["Q1.2","2. Halbjahr"],["Q2.1","3. Halbjahr"],["Q2.2","4. Halbjahr"],["Abitur","Prüfung"]];
+const ROWS=[
+ ["Klausuren",[
+  {s:0,e:0,t:"Klausur 90 Min.",rollen:["Fachlehrkraft","Fachkonferenz"],h:"Klausuren in der Einführungsphase",x:"90 Minuten. Verlängerung für Schülerexperimente, praktische Arbeiten oder Gestaltungsaufgaben in bestimmten Fächern um höchstens 45 Minuten möglich, die Fachkonferenz entscheidet.",q:"VV 14.2.1, 14.3.2"},
+  {s:1,e:4,t:"Klausuren in der Qualifikationsphase",rollen:["Fachlehrkraft","Fachkonferenz"],h:"Klausuren in der Qualifikationsphase",x:"Die Dauer hängt von Halbjahr und Kursart ab (siehe Klausur-Finder). Ist in einem Fach nur ein Leistungsnachweis je Halbjahr vorgesehen, muss er eine Klausur sein.",q:"VV 14.2; APO § 14 Abs. 2 Satz 5"}]],
+ ["GKL",[
+  {s:0,e:0,t:"1 GKL je Aufgabenfeld",rollen:["Fachlehrkraft","Fachkonferenz","Schulleitung"],h:"GKL in der Einführungsphase",x:"Je Aufgabenfeld ein GKL, jeweils in einem Grundkursfach, das als Fach mit schriftlichen Arbeiten belegt ist. Die Schülerin wählt das Fach.",q:"APO § 14 Abs. 2 Satz 4; VV 14.3.3"},
+  {s:1,e:3,t:"insgesamt 1 GKL je Aufgabenfeld",rollen:["Fachlehrkraft","Fachkonferenz","Schulleitung"],h:"GKL von Q1.1 bis Q2.1",x:"In diesen drei Halbjahren insgesamt ein GKL je Aufgabenfeld, nur in Grundkursen. Die Schulleitung entscheidet nach Beratung in den Fachkonferenzen und der Lehrerkonferenz über die Grundsätze der zeitlichen Verortung.",q:"APO § 14 Abs. 3 Satz 4; VV 14.2.2, 14.3.3"}]],
+ ["Projektkurs",[
+  {s:3,e:4,t:"Projektkurs: zwei Produkte",rollen:["Fachlehrkraft","Schulleitung"],h:"Projektkurs",x:"Zwei Produkte (z. B. Teilprojekte, Erklärvideo, Podcast, Website, Bericht). Sie müssen als Grundlage einer Prüfung im 5. Abiturfach taugen. Schulleitung: Kurse einrichten und Lehrkräfte einsetzen.",q:"APO § 14 Abs. 3; VV 14.3.4"}]],
+ ["5. Abiturfach",[
+  {s:4,e:4,t:"Festlegungen",rollen:["Fachlehrkraft","Schulleitung"],h:"Festlegungen",x:"Die Schülerin legt Aufgabe, Leistungsnachweise und Präsentationsform fest (Formular Anlage 21). Frist: letzter Tag der Leistungsbewertung in Q2.2.",q:"VV 35.2.2"},
+  {s:5,e:5,t:"Präsentation + Fachgespräch",rollen:["Fachlehrkraft","Schulleitung"],h:"Präsentationsprüfung",x:"Präsentation (10 Min.), dann Fachgespräch (mindestens 10, höchstens 20 Min.). Schulleitung: Termine, Räume, Prüfende und Vorbereitungsräume planen.",q:"APO § 35 Abs. 4"}]],
+ ["Schule entscheidet",[
+  {s:0,e:5,t:"Fachkonferenz: SiLP, Zahl der Leistungsnachweise, GKL-Formate",schule:1,rollen:["Fachkonferenz","Schulleitung"],h:"Das entscheidet die Schule",x:"Fachkonferenz: Zahl der Leistungsnachweise je Halbjahr, GKL-Formate, schulinterner Lehrplan (Kernlehrpläne ab 01.08.2027 aufsteigend). Schulleitung: Grundsätze der zeitlichen Verortung, Laufbahnberatung. Hier setzt die Beschluss-Werkstatt an.",q:"VV 14.2.2; Runderlass 07.08.2026"}]]];
+let rolle="Alle";const K=document.getElementById("karte"),D=document.getElementById("detail");
+function karte(){K.innerHTML="";K.append(document.createElement("div"));
+ COLS.forEach(c=>{const d=document.createElement("div");d.className="kopfz";d.innerHTML=c[0]+"<small>"+c[1]+"</small>";K.append(d)});
+ ROWS.forEach((r,ri)=>{const l=document.createElement("div");l.className="spur";l.textContent=r[0];l.style.gridColumn="1";l.style.gridRow=String(ri+2);K.append(l);let col=0;
+  r[1].forEach(b=>{
+   const e=document.createElement("button");e.className="balken"+(b.schule?" schule":"")+((rolle!="Alle"&&!b.rollen.includes(rolle))?" aus":"");
+   e.style.gridColumn=`${b.s+2} / ${b.e+3}`;e.style.gridRow=String(ri+2);e.setAttribute("aria-expanded","false");e.innerHTML="<b>"+b.t+"</b>";
+   e.onclick=()=>{K.querySelectorAll(".balken").forEach(x=>x.setAttribute("aria-expanded","false"));e.setAttribute("aria-expanded","true");
+    D.innerHTML=`<h2>${b.h}</h2><p>${b.rollen.map(x=>'<span class="tag">'+x+'</span>').join("")}</p><p>${b.x}</p><p class="src">${b.q}</p>`};
+   K.append(e);col=b.e+1});});}
+document.querySelectorAll(".bar .chip").forEach(b=>b.onclick=()=>{document.querySelectorAll(".bar .chip").forEach(x=>x.setAttribute("aria-pressed",x==b));rolle=b.textContent;karte()});
+D.innerHTML="<h2>Wo anfangen?</h2><p>Tippen Sie auf ein Feld der Karte, zum Beispiel auf „insgesamt 1 GKL je Aufgabenfeld“. Oben wählen Sie Ihre Rolle, dann treten die für Sie relevanten Felder hervor.</p>";
+karte();
+// Werkzeuge
+document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{const open=t.getAttribute("aria-expanded")=="true";
+ document.querySelectorAll(".tile").forEach(x=>{x.setAttribute("aria-expanded","false");document.getElementById("p-"+x.dataset.p).hidden=true});
+ if(!open){t.setAttribute("aria-expanded","true");document.getElementById("p-"+t.dataset.p).hidden=false;check()}});
+function check(){const a=v("a"),b=v("b"),c=v("c"),d=v("d"),L=[];
+ if(b=="lk")L.push(["wa","Ein GKL ist nur in Grundkursen vorgesehen (VV 14.3.3)."]);else L.push(["ok","Grundkurs: GKL zulässig (VV 14.3.3)."]);
+ L.push(["hi",a=="ef"?"Einführungsphase: je Aufgabenfeld ein GKL (APO § 14 Abs. 2).":a=="q"?"Q1.1 bis Q2.1: insgesamt ein GKL je Aufgabenfeld, nicht je Halbjahr (APO § 14 Abs. 3).":"Q2.2 liegt nicht im GKL-Fenster Q1.1 bis Q2.1; Prüfen Sie die Zuordnung."]);
+ if(a=="q22")L[1][0]="wa";
+ if(d=="1")L.push(["wa","Bei nur einem Leistungsnachweis im Halbjahr muss dieser eine Klausur sein; das GKL käme als zweiter Nachweis hinzu (VV 14.2.2)."]);else L.push(["ok","Klausur und GKL als zwei Nachweise: zulässig."]);
+ if(c=="grp")L.push(["hi","Bei Gruppenarbeit müssen Gruppen- und Individualleistung berücksichtigt werden (APO § 14 Abs. 6)."]);
+ document.getElementById("chk").innerHTML=L.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join("")}
+function v(i){return document.getElementById(i).value}
+["a","b","c","d"].forEach(i=>document.getElementById(i).onchange=check);
+document.getElementById("pr").onclick=()=>{const o=document.getElementById("out"),t=i=>document.getElementById(i).selectedOptions[0].text;
+ o.style.display="block";o.textContent=`BESCHLUSSVORLAGE (Arbeitsentwurf)\nFachkonferenz: ______  Fach: Geographie\nPhase: ${t("a")}\nKursart: ${t("b")}\nForm: ${t("c")}\nLeistungsnachweise im Halbjahr: ${t("d")}\n\nPrüfhinweise:\n`+[...document.querySelectorAll("#chk li")].map(l=>"- "+l.textContent).join("\n")+"\n\nBeschluss der Fachkonferenz vom ______ : [ ] angenommen  [ ] geändert"};
+</script>
+</body></html>

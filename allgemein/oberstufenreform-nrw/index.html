@@ -82,12 +82,56 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 #print-sheet{display:none}
 @media (max-width:860px){.fuss__innen{grid-template-columns:1fr}.flow .ar{display:none}}
 @media (max-width:560px){.titel,main,nav.nav ul{padding-left:var(--space-3);padding-right:var(--space-3)}}
+/* Karte und Ansichten */
+.js main>section:not(.on){display:none}
+#karte{display:none}.js #karte.on{display:block}
+nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4px}
+.kbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.kbar button{min-height:44px;padding:8px 16px;border:2px solid var(--cjd-blau);background:#fff;color:var(--cjd-blau);border-radius:3px;font:inherit;font-weight:600;cursor:pointer}
+.kbar button[aria-pressed=true]{background:var(--cjd-blau);color:#fff}
+.karte{display:grid;grid-template-columns:130px repeat(6,1fr);gap:8px 6px;margin:8px 0;align-items:center}
+.karte .kz{font-weight:700;color:var(--cjd-blau);text-align:center;border-bottom:3px solid var(--cjd-blau);padding-bottom:4px}
+.karte .kz small{display:block;font-weight:400;color:var(--text-leise);font-size:12px}
+.karte .sp{font-weight:600;font-size:14px}
+.karte .bk{min-height:48px;border:2px solid var(--cjd-blau);background:var(--blau-10);border-radius:3px;font:inherit;font-size:14px;text-align:left;padding:6px 10px;cursor:pointer;color:var(--text)}
+.karte .bk b{color:var(--cjd-blau)}
+.karte .bk[aria-expanded=true]{background:var(--cjd-blau);color:#fff}.karte .bk[aria-expanded=true] b{color:#fff}
+.karte .bk.sch{border-color:var(--gruen-700);background:var(--gruen-10)}
+.karte .bk.sch[aria-expanded=true]{background:var(--gruen-700);color:#fff}.karte .bk.sch[aria-expanded=true] b{color:#fff}
+.karte .bk.aus{opacity:.3}.karte{grid-template-rows:auto repeat(5,72px)}.karte .bk{align-self:stretch;min-height:0;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;padding-left:7px;padding-right:7px}.karte .sp{align-self:center}.karte .bk,.pills button{scroll-margin-top:120px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.pills button{min-height:44px;padding:6px 14px;border:1px solid var(--cjd-blau);background:#fff;color:var(--cjd-blau);border-radius:20px;font:inherit;cursor:pointer}
+.pills button[aria-expanded=true]{background:var(--cjd-blau);color:#fff}
+.kwrap{display:block}
+.kdetail{border-left:6px solid var(--cjd-blau);background:var(--blau-50);padding:14px 18px}
+.kdetail .kx{float:right;min-height:44px;padding:6px 14px;border:2px solid var(--cjd-blau);background:#fff;color:var(--cjd-blau);border-radius:3px;font:inherit;font-weight:600;cursor:pointer}
+@media(min-width:1100px){.kwrap{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:22px;align-items:start}.kdetail{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto}.karte{grid-template-columns:96px repeat(6,minmax(0,1fr))}.karte .kz small{font-size:10px}.karte .bk{font-size:13px;padding:6px 8px}}
+@media(max-width:1099px){.kdetail{display:none;position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;z-index:50;border-left:0;border-top:6px solid var(--cjd-blau)}.kdetail.open{display:block}body.sheet main{padding-bottom:62vh}}
+.kdetail h3{margin:0 0 6px;font-size:21px}
+.kdetail .tags span{font-size:12px;background:var(--blau-10);padding:1px 7px;border-radius:3px;margin-right:6px}
+.kdetail .items{display:grid;grid-template-columns:1fr;gap:12px;margin:10px 0}
+.kdetail .items .card{margin:0}
+.kdetail .acts{display:flex;gap:10px;flex-wrap:wrap}
+.ktiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 20px}
+.ktiles a{display:block;border:1px solid var(--schwarz-20);border-top:4px solid var(--cjd-blau);padding:12px 14px;background:#fff;text-decoration:none;color:var(--text);min-height:88px}
+.ktiles a b{display:block;color:var(--cjd-blau);font-size:17px}.ktiles a span{font-size:14px;color:var(--text-leise)}
+.ktiles a.neu{border-top-color:var(--gruen-700)}
+@media(max-width:900px){.ktiles{grid-template-columns:repeat(2,1fr)}.karte{overflow-x:auto;grid-template-columns:90px repeat(6,minmax(84px,1fr))}}
+.wk-live{margin-top:var(--space-3)}.wk-btn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 var(--space-3)}.wk-btn .knopf{margin:0;white-space:normal;text-align:left;max-width:100%}
+.wk .opts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.wk .opt{min-height:44px;padding:6px 14px;border:2px solid var(--cjd-blau);background:var(--weiss);color:var(--cjd-blau);border-radius:3px;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.wk .opt small{display:block;font-weight:400;font-size:.8125rem;color:var(--text-leise)}
+.wk .opt[aria-pressed=true]{background:var(--cjd-blau);color:var(--weiss)}.wk .opt[aria-pressed=true] small{color:var(--weiss)}
+.wk .opt:disabled{border-color:var(--schwarz-30);color:var(--schwarz-50);background:var(--schwarz-10);cursor:not-allowed}
+.wk .opt:disabled small{color:#a12626}
+@media(min-width:1100px){.wk{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start}.wk-live{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;margin-top:0;background:var(--surface);border:1px solid var(--border);padding:var(--space-3)}}
 @media print{
   .kopfleiste,.titel,nav.nav,main,.fuss,.status{display:none!important}
   #print-sheet{display:block!important}
   body{font-size:11pt}
 }
 </style>
+<script>document.documentElement.className+=" js"</script>
 </head>
 <body>
 <header class="kopfleiste">
@@ -102,6 +146,7 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 </div>
 
 <nav class="nav" aria-label="Seitennavigation"><ul>
+<li><a href="#karte">Karte</a></li>
 <li><a href="#kurz">Das Wichtigste</a></li>
 <li><a href="#zeit">Zeitplan &amp; To-dos</a></li>
 <li><a href="#faden">Roter Faden</a></li>
@@ -111,14 +156,38 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 <li><a href="#pp">5. Abiturfach</a></li>
 <li><a href="#silp">SiLP-Check</a></li>
 <li><a href="#quellen">Quellen</a></li>
+<li><a href="#alles">Alles untereinander</a></li>
 </ul></nav>
 
 <main>
 <div class="status" role="note"><strong>Bitte zuerst lesen:</strong> Diese Seite ist <strong>keine amtliche Information</strong> und keine Rechtsgrundlage. Sie ist eine Lesehilfe auf Grundlage der veröffentlichten Texte (APO-GOSt 2027 und VV vom Juli 2026, Kernlehrpläne vom 07.08.2026, Handreichungen des MSB vom 08.07.2026). Verbindlich ist ausschließlich der Originaltext, verlinkt unter <a href="#quellen">Quellen</a>. Ergebnisse der Werkstatt sind Arbeitsentwürfe für die Fachkonferenz. Inhaltlicher Stand: <span id="stand">17.12.2026</span>. Hinweise auf Fehler bitte an die Betreuung dieser Seite (siehe Fußzeile).</div>
 
+<section id="karte">
+<h2>Die Karte: der Weg durch die Oberstufe</h2>
+<p>Die Reform entlang des Schülerwegs. Tippen Sie auf ein Feld: Die Regeln stehen dort, wo sie gelten, mit Fundstelle. Grün sind Entscheidungen der Schule. Alle Texte stammen aus den Abschnitten dieser Seite und sind dort ausführlicher nachzulesen.</p>
+<div class="kwrap"><div class="kmain">
+<div class="kbar" role="group" aria-label="Rolle"><span>Ansicht für:</span>
+<button type="button" data-kr="Alle" aria-pressed="true">Alle</button><button type="button" data-kr="Fachlehrkraft" aria-pressed="false">Fachlehrkraft</button><button type="button" data-kr="Fachkonferenz" aria-pressed="false">Fachkonferenz</button><button type="button" data-kr="Schulleitung" aria-pressed="false">Schulleitung / Koordination</button></div>
+<div class="karte" id="kkarte"></div>
+<div class="pills" id="kpills" role="group" aria-label="Gilt für alle"></div>
+</div>
+<aside class="kdetail" id="kdetail" aria-live="polite" aria-label="Details zum gewählten Feld"></aside></div>
+<h3>Werkzeuge und Nachschlagen</h3>
+<div class="ktiles">
+<a class="neu" href="#werkstatt"><b>GKL-Werkstatt</b><span>GKL-Format entwerfen, gegen APO/VV prüfen, Steckbrief und Beschlussvorlage ausgeben</span></a>
+<a href="#klausur"><b>Klausur-Finder und GKL-Regeln</b><span>Dauer je Halbjahr und Kursart, Tabelle der GKL-Regeln</span></a>
+<a href="#zeit"><b>Zeitplan und To-dos</b><span>Fristen, wer muss was entscheiden, abhakbar</span></a>
+<a href="#silp"><b>SiLP-Check</b><span>Checkliste für die Fachkonferenz</span></a>
+<a href="#kurz"><b>Das Wichtigste</b><span>Fünf Minuten Überblick</span></a>
+<a href="#faden"><b>Roter Faden</b><span>Von der Klausur zum 5. Abiturfach</span></a>
+<a href="#quellen"><b>Quellen</b><span>Verordnung, VV, Lehrpläne, Handreichungen</span></a>
+<a href="#alles"><b>Alles untereinander</b><span>Die gesamte Seite als ein langer Text</span></a>
+</div>
+</section>
+
 <section id="kurz">
 <h2>Das Wichtigste in fünf Minuten</h2>
-<p>Die neue APO-GOSt gilt erstmals für Schülerinnen und Schüler, die im <strong>Schuljahr 2027/2028</strong> in die Einführungsphase eintreten (Abitur 2030). Alle anderen beenden ihren Bildungsgang nach der bisherigen Verordnung. <span class="src">APO-GOSt § 45 und § 46</span></p>
+<p id="k-geltung">Die neue APO-GOSt gilt erstmals für Schülerinnen und Schüler, die im <strong>Schuljahr 2027/2028</strong> in die Einführungsphase eintreten (Abitur 2030). Alle anderen beenden ihren Bildungsgang nach der bisherigen Verordnung. <span class="src">APO-GOSt § 45 und § 46</span></p>
 <div class="chips" role="group" aria-label="Nach Rolle filtern">
 <button type="button" data-role="alle" aria-pressed="true">Alle</button>
 <button type="button" data-role="fach" aria-pressed="false">Fachlehrkraft</button>
@@ -126,25 +195,25 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 <button type="button" data-role="sl" aria-pressed="false">Schulleitung / Koordination</button>
 </div>
 <div class="grid" id="kurzgrid">
-<div class="card" data-roles="fach fk sl"><h3>Fünf Abiturfächer</h3>
+<div class="card" id="k-abi5" data-roles="fach fk sl"><h3>Fünf Abiturfächer</h3>
 <p>Das <strong>5. Abiturfach</strong> ist Referenzfach des Projektkurses oder ein weiteres Grundkursfach, geprüft in einer <strong>Präsentationsprüfung</strong> oder alternativ als Besondere Lernleistung. Die Fächer 3 bis 5 werden zu Beginn des zweiten Jahres der Qualifikationsphase festgelegt.</p>
 <p class="src">APO-GOSt § 12 Abs. 1, 3; § 28 Abs. 1; § 35, § 36</p></div>
-<div class="card" data-roles="fach fk sl"><h3>Projektkurs für alle</h3>
+<div class="card" id="k-pjk" data-roles="fach fk sl"><h3>Projektkurs für alle</h3>
 <p>Ab dem 3. Halbjahr der Qualifikationsphase (Q2.1) belegt jede Schülerin und jeder Schüler einen <strong>Projektkurs</strong> (3 Wochenstunden) in Anbindung an ein Referenzfach. In Q2.1 und Q2.2 ist je ein <strong>Produkt</strong> zu erstellen. Eine Facharbeit sieht die neue Verordnung nicht mehr vor.</p>
 <p class="src">APO-GOSt § 6 Abs. 1 Nr. 3; § 11 Abs. 9; § 14 Abs. 3; MSB-FAQ</p></div>
-<div class="card" data-roles="fach fk sl"><h3>GKL: gleichwertige komplexe Leistungsnachweise</h3>
+<div class="card" id="k-gkl" data-roles="fach fk sl"><h3>GKL: gleichwertige komplexe Leistungsnachweise</h3>
 <p>Neben Klausuren zählen GKL zum Bereich „Schriftliche Arbeiten“. Sie gibt es <strong>nur in Grundkursen</strong>. Je Aufgabenfeld ist ein GKL in der Einführungsphase und eins in den Halbjahren Q1.1 bis Q2.1 zu erbringen. Individual- und Gruppenleistungen sind möglich.</p>
 <p class="src">APO-GOSt § 14 Abs. 1, 2, 3, 6; VV 14.3.3</p></div>
-<div class="card" data-roles="fach fk"><h3>Klausurdauern</h3>
+<div class="card" id="k-klausur" data-roles="fach fk"><h3>Klausurdauern</h3>
 <p>EF: 90 Min. Q1.1 und Q1.2: GK 90, LK 135 Min. Q2.1: GK 135, LK 180 Min. Klausuren im 4. Halbjahr (Q2.2) werden unter Abiturbedingungen geschrieben. Berechnen Sie es unten im <a href="#klausur">Klausur-Finder</a>.</p>
 <p class="src">VV 14.2.1, 14.3.1, 14.3.2</p></div>
-<div class="card" data-roles="fk sl"><h3>Kernlehrpläne und SiLP</h3>
+<div class="card" id="k-silp" data-roles="fk sl"><h3>Kernlehrpläne und SiLP</h3>
 <p>Die novellierten Kernlehrpläne treten am <strong>01.08.2027</strong> aufsteigend in Kraft, beginnend mit der Einführungsphase. Die Fachkonferenzen überprüfen ihre schulinternen Lehrpläne und entwickeln sie weiter. Neue GKL-Formate müssen dort aufgenommen werden.</p>
 <p class="src">Runderlass 07.08.2026; KLP Geographie Kap. 3, S. 40 f.</p></div>
-<div class="card" data-roles="fach fk sl"><h3>KI gehört dazu</h3>
+<div class="card" id="k-ki" data-roles="fach fk sl"><h3>KI gehört dazu</h3>
 <p>Laut Kernlehrplan Geographie ist die Nutzung von und Auseinandersetzung mit generativen KI-Systemen in angemessenem Umfang in allen Jahrgangsstufen verpflichtend; die Leistungsbewertung muss kompetente Bedienung und kritische Reflexion berücksichtigen. In der Präsentationsprüfung darf Unterstützungsmaterial auch KI-gestützt erstellt sein, bloßes Ablesen ist nicht vorgesehen.</p>
 <p class="src">KLP Geographie Kap. 3; VV 35.5</p></div>
-<div class="card" data-roles="sl"><h3>Kurszahlen</h3>
+<div class="card" id="k-kurse" data-roles="sl"><h3>Kurszahlen</h3>
 <p>Die Qualifikationsphase umfasst <strong>insgesamt 40 Kurse</strong>: acht Leistungskurse, 32 weitere Kurse, darunter die zwei Halbjahreskurse im Projektkurs. Die Einführungsphase hat neun Pflicht-Grundkurse plus ein Wahlbereichsfach je Halbjahr.</p>
 <p class="src">APO-GOSt § 11 Abs. 2; § 8 Abs. 2, 5</p></div>
 </div>
@@ -179,11 +248,11 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 <div class="ar" aria-hidden="true">→</div>
 <div class="st"><h3>2 · Projektkurs (Q2.1/Q2.2)</h3><p>Zwei Produkte: Teilprojekte, Erklärvideo, Podcast, Website, Bericht und mehr. Sie müssen als Grundlage einer Prüfung im 5. Abiturfach taugen.</p><p class="src">APO § 14 Abs. 3; VV 14.3.4</p></div>
 <div class="ar" aria-hidden="true">→</div>
-<div class="st"><h3>3 · Festlegungen</h3><p>Prüfling legt Aufgabe, Leistungsnachweise und Präsentationsform fest (Formular Anlage 21). Frist: letzter Tag der Leistungsbewertung in Q2.2.</p><p class="src">VV 35.2.2; Handreichung 5. Abiturfach S. 10–11</p></div>
+<div class="st" id="fd-fest"><h3>3 · Festlegungen</h3><p>Prüfling legt Aufgabe, Leistungsnachweise und Präsentationsform fest (Formular Anlage 21). Frist: letzter Tag der Leistungsbewertung in Q2.2.</p><p class="src">VV 35.2.2; Handreichung 5. Abiturfach S. 10–11</p></div>
 <div class="ar" aria-hidden="true">→</div>
 <div class="st"><h3>4 · Präsentationsprüfung</h3><p>20–30 Minuten: Präsentation (10 Min.), dann Fachgespräch (mindestens 10, höchstens 20 Min.).</p><p class="src">APO § 35 Abs. 4</p></div>
 </div>
-<p>Im Grundkursweg können die Grundlagen der Prüfung GKL, Klausuren (oder Teile) oder Leistungsnachweise aus der Sonstigen Mitarbeit sein. Im Projektkursweg sind es die beiden Produkte des Projektkurses. <span class="src">KLP Geographie Kap. 4, S. 47; Handreichung 5. Abiturfach S. 8</span></p>
+<p id="fd-grundlagen">Im Grundkursweg können die Grundlagen der Prüfung GKL, Klausuren (oder Teile) oder Leistungsnachweise aus der Sonstigen Mitarbeit sein. Im Projektkursweg sind es die beiden Produkte des Projektkurses. <span class="src">KLP Geographie Kap. 4, S. 47; Handreichung 5. Abiturfach S. 8</span></p>
 </section>
 
 <section id="klausur">
@@ -199,16 +268,16 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 <h3>Wie viele GKL, wo, wer entscheidet?</h3>
 <div class="scroll"><table>
 <tr><th>Frage</th><th>Regel</th><th>Fundstelle</th></tr>
-<tr><td>Wie viele?</td><td>In der Einführungsphase je Aufgabenfeld ein GKL. In den Halbjahren Q1.1 bis Q2.1 <em>insgesamt</em> je Aufgabenfeld ein GKL. Jeweils in einem Grundkursfach, das als Fach mit schriftlichen Arbeiten belegt ist.</td><td>APO § 14 Abs. 2 Satz 4; Abs. 3 Satz 4</td></tr>
-<tr><td>In welchen Kursen?</td><td>Nur in Grundkursen. Hat jemand in einem Aufgabenfeld neben den Leistungskursen kein weiteres schriftliches Grundkursfach, entfällt dort das GKL.</td><td>VV 14.3.3</td></tr>
-<tr><td>Wer wählt das Fach?</td><td>Die einzelne Schülerin oder der einzelne Schüler wählt je Aufgabenfeld das Grundkursfach, in dem das GKL erbracht wird.</td><td>VV 14.2.2, 14.3.3</td></tr>
-<tr><td>Wer legt die Zeitpunkte fest?</td><td>Die Schulleitung entscheidet nach Beratung in den Fachkonferenzen <em>und</em> der Lehrerkonferenz über die Grundsätze der zeitlichen Verortung. Wie die Schule die Konzepte der Fachkonferenzen sammelt und prüft, legt sie selbst fest; die Beratung in beiden Gremien muss vor der Entscheidung der Schulleitung stattgefunden haben.</td><td>VV 14.2.2, 14.3.3</td></tr>
-<tr><td>Wie lange bindet die Fachwahl?</td><td>VV 14.2.2 schließt mit dem Satz: „Die Verpflichtung zur Erbringung von Leistungsnachweisen in Fächern nach Wahl gilt mindestens für ein Halbjahr.“ Der Satz steht im Zusammenhang mit der Fachwahl je Aufgabenfeld; wie die Schule ihn für die Wahl des GKL-Fachs umsetzt, ist schulintern zu klären.</td><td>VV 14.2.2</td></tr>
-<tr><td>Anzahl der Leistungsnachweise je Halbjahr?</td><td>Die Fachkonferenz entscheidet im Rahmen der Vorgaben. Ist in einem Fach laut Beschluss nur ein Leistungsnachweis je Halbjahr vorgesehen, muss er eine Klausur sein. Das GKL tritt dann als zweiter Nachweis hinzu.</td><td>VV 14.2.2; APO § 14 Abs. 2 Satz 5</td></tr>
-<tr><td>Wer nimmt ab?</td><td>Die einzelne Kurslehrkraft. Über Ausnahmen entscheidet die Schulleitung.</td><td>VV 14.1</td></tr>
-<tr><td>Gruppenleistung?</td><td>Möglich. Bei Gruppenarbeiten müssen Gruppen- und Individualleistung berücksichtigt werden.</td><td>APO § 14 Abs. 6</td></tr>
-<tr><td>Religionslehre?</td><td>Die GKL-Pflicht im gesellschaftswissenschaftlichen Aufgabenfeld kann auch in Religionslehre erfüllt werden, wenn das Fach mit schriftlichen Arbeiten belegt ist.</td><td>APO § 14 Abs. 2, 3</td></tr>
-<tr><td>Sport?</td><td>Im Grundkurs Sport kann in jedem Halbjahr ein GKL an die Stelle einer Klausur treten.</td><td>VV 14.4.3</td></tr>
+<tr id="r-wie"><td>Wie viele?</td><td>In der Einführungsphase je Aufgabenfeld ein GKL. In den Halbjahren Q1.1 bis Q2.1 <em>insgesamt</em> je Aufgabenfeld ein GKL. Jeweils in einem Grundkursfach, das als Fach mit schriftlichen Arbeiten belegt ist.</td><td>APO § 14 Abs. 2 Satz 4; Abs. 3 Satz 4</td></tr>
+<tr id="r-kurse"><td>In welchen Kursen?</td><td>Nur in Grundkursen. Hat jemand in einem Aufgabenfeld neben den Leistungskursen kein weiteres schriftliches Grundkursfach, entfällt dort das GKL.</td><td>VV 14.3.3</td></tr>
+<tr id="r-wahl"><td>Wer wählt das Fach?</td><td>Die einzelne Schülerin oder der einzelne Schüler wählt je Aufgabenfeld das Grundkursfach, in dem das GKL erbracht wird.</td><td>VV 14.2.2, 14.3.3</td></tr>
+<tr id="r-zeit"><td>Wer legt die Zeitpunkte fest?</td><td>Die Schulleitung entscheidet nach Beratung in den Fachkonferenzen <em>und</em> der Lehrerkonferenz über die Grundsätze der zeitlichen Verortung. Wie die Schule die Konzepte der Fachkonferenzen sammelt und prüft, legt sie selbst fest; die Beratung in beiden Gremien muss vor der Entscheidung der Schulleitung stattgefunden haben.</td><td>VV 14.2.2, 14.3.3</td></tr>
+<tr id="r-bindung"><td>Wie lange bindet die Fachwahl?</td><td>VV 14.2.2 schließt mit dem Satz: „Die Verpflichtung zur Erbringung von Leistungsnachweisen in Fächern nach Wahl gilt mindestens für ein Halbjahr.“ Der Satz steht im Zusammenhang mit der Fachwahl je Aufgabenfeld; wie die Schule ihn für die Wahl des GKL-Fachs umsetzt, ist schulintern zu klären.</td><td>VV 14.2.2</td></tr>
+<tr id="r-anz"><td>Anzahl der Leistungsnachweise je Halbjahr?</td><td>Die Fachkonferenz entscheidet im Rahmen der Vorgaben. Ist in einem Fach laut Beschluss nur ein Leistungsnachweis je Halbjahr vorgesehen, muss er eine Klausur sein. Das GKL tritt dann als zweiter Nachweis hinzu.</td><td>VV 14.2.2; APO § 14 Abs. 2 Satz 5</td></tr>
+<tr id="r-ab"><td>Wer nimmt ab?</td><td>Die einzelne Kurslehrkraft. Über Ausnahmen entscheidet die Schulleitung.</td><td>VV 14.1</td></tr>
+<tr id="r-grp"><td>Gruppenleistung?</td><td>Möglich. Bei Gruppenarbeiten müssen Gruppen- und Individualleistung berücksichtigt werden.</td><td>APO § 14 Abs. 6</td></tr>
+<tr id="r-rel"><td>Religionslehre?</td><td>Die GKL-Pflicht im gesellschaftswissenschaftlichen Aufgabenfeld kann auch in Religionslehre erfüllt werden, wenn das Fach mit schriftlichen Arbeiten belegt ist.</td><td>APO § 14 Abs. 2, 3</td></tr>
+<tr id="r-sport"><td>Sport?</td><td>Im Grundkurs Sport kann in jedem Halbjahr ein GKL an die Stelle einer Klausur treten.</td><td>VV 14.4.3</td></tr>
 </table></div>
 <p class="src">Hinweis: Die MSB-Seite „Weiterentwicklung der gymnasialen Oberstufe“ nennt „maximal 3“ GKL je Schülerin oder Schüler. Der Verordnungstext selbst regelt die Zahl über die beiden Vorgaben oben (EF je Aufgabenfeld; Q1.1 bis Q2.1 je Aufgabenfeld). Im Zweifel gilt der Verordnungstext.</p>
 </section>
@@ -217,6 +286,7 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 <h2>GKL-Werkstatt (Beispiel Geographie)</h2>
 <p>Hier entwerfen Sie ein GKL-Format für Ihre Fachgruppe. Die Prüfhinweise stützen sich auf APO-GOSt, VV, Kernlehrplan Geographie und die Implementationspräsentation. Das Ergebnis ist ein <strong>Arbeitsentwurf</strong>, kein Beschluss. Die Auswahlen gelten zunächst für Geographie; für andere Fächer maßgeblich ist das jeweilige Kapitel 3 des Kernlehrplans.</p>
 <div class="wk">
+<div class="wk-form">
 <fieldset><legend>1 · Phase und Kurs</legend>
 <div class="row2">
 <div><label for="wPhase">Phase</label><select id="wPhase"><option value="ef">Einführungsphase</option><option value="q1">Q1.1 oder Q1.2 (erstes Jahr)</option><option value="q3">Q2.1</option><option value="q4">Q2.2</option></select></div>
@@ -242,12 +312,18 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 <fieldset><legend>5 · Bewertung</legend>
 <label for="wKrit">Bewertungskriterien (Stichworte)</label><textarea id="wKrit" rows="3" placeholder="Fachliche Qualität, Anforderungsbereiche I–III, Präsentation/Vorstellung, Quellendokumentation, KI-Nutzung dokumentiert und reflektiert"></textarea>
 </fieldset>
+</div>
+<aside class="wk-live" aria-label="Prüfung und Ausgabe">
 <h3 style="margin-top:0">Prüfung gegen die Vorgaben</h3>
-<ul class="chk" id="wCheck" aria-live="polite"></ul>
-<button class="knopf knopf--primaer" type="button" id="wPrint">Steckbrief drucken / als PDF speichern</button>
+<p class="src" id="wSum"></p>
+<div class="wk-btn">
+<button class="knopf knopf--primaer" type="button" id="wPrint">Steckbrief mit Beschlussvorlage drucken / als PDF speichern</button>
 <button class="knopf" type="button" id="wCopy">Als Text kopieren</button>
 <button class="knopf" type="button" id="wClear">Zurücksetzen</button>
 <span id="wMsg" role="status"></span>
+</div>
+<ul class="chk" id="wCheck" aria-live="polite"></ul>
+</aside>
 </div>
 
 <h3>Beispiele des Ministeriums (Geographie)</h3>
@@ -264,9 +340,9 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 <section id="pjk">
 <h2>Projektkurs</h2>
 <div class="grid">
-<div class="card"><h3>Rahmen</h3><ul><li>Ab Q2.1, 3 Wochenstunden, zwei Halbjahre.</li><li>Anbindung an ein <strong>Referenzfach</strong>. Es muss in der EF als Grundkurs und in Q1.1/Q1.2 als Kurs mit schriftlichen Arbeiten belegt sein.</li><li>Referenzfach ist in der Regel ein Grundkurs, kann aber auch ein Leistungskursfach sein.</li><li>Pflicht: Der Kurs wird bis zur Abiturprüfung fortgeführt, auch bei wenigen Teilnehmenden.</li></ul><p class="src">APO § 11 Abs. 9; § 6 Abs. 1 Nr. 3, Abs. 7</p></div>
-<div class="card"><h3>Produkte und Bewertung</h3><ul><li>Je Halbjahr (Q2.1, Q2.2) ein Produkt. Individual- oder Gruppenleistung.</li><li>Bewertet werden fachlich-inhaltliche Qualität und die Vorstellung des Produkts.</li><li>Produkte sind nicht curricular definiert und müssen als Grundlage der Prüfung im 5. Abiturfach taugen.</li><li>Laut Handreichung wird die Kursabschlussnote „gleichwertig“ aus den Bereichen „Schriftliche Arbeiten“ (Produkte) und „Sonstige Mitarbeit“ gebildet; der Einsatz generativer KI ist kenntlich zu machen (S. 17), im Begleitbogen zu dokumentieren (S. 16).</li></ul><p class="src">APO § 14 Abs. 3, 6; VV 14.3.4; Handreichung Projektkurse S. 16–17</p></div>
-<div class="card"><h3>Was die Schule festlegt</h3><ul><li>Angebot, Rahmenthemen und Referenzfächer.</li><li>Konzeption durch Fachkonferenzen, dokumentiert im Planungsraster des MSB.</li><li>Einrichtung der Kurse durch die Schulleitung.</li></ul><p class="src">Handreichung Projektkurse S. 14; <a href="https://www.schulministerium.nrw/system/files/media/document/file/planungsraster_projektkurs_260708.docx">Planungsraster (DOCX)</a></p></div>
+<div class="card" id="pjk-rahmen"><h3>Rahmen</h3><ul><li>Ab Q2.1, 3 Wochenstunden, zwei Halbjahre.</li><li>Anbindung an ein <strong>Referenzfach</strong>. Es muss in der EF als Grundkurs und in Q1.1/Q1.2 als Kurs mit schriftlichen Arbeiten belegt sein.</li><li>Referenzfach ist in der Regel ein Grundkurs, kann aber auch ein Leistungskursfach sein.</li><li>Pflicht: Der Kurs wird bis zur Abiturprüfung fortgeführt, auch bei wenigen Teilnehmenden.</li></ul><p class="src">APO § 11 Abs. 9; § 6 Abs. 1 Nr. 3, Abs. 7</p></div>
+<div class="card" id="pjk-prod"><h3>Produkte und Bewertung</h3><ul><li>Je Halbjahr (Q2.1, Q2.2) ein Produkt. Individual- oder Gruppenleistung.</li><li>Bewertet werden fachlich-inhaltliche Qualität und die Vorstellung des Produkts.</li><li>Produkte sind nicht curricular definiert und müssen als Grundlage der Prüfung im 5. Abiturfach taugen.</li><li>Laut Handreichung wird die Kursabschlussnote „gleichwertig“ aus den Bereichen „Schriftliche Arbeiten“ (Produkte) und „Sonstige Mitarbeit“ gebildet; der Einsatz generativer KI ist kenntlich zu machen (S. 17), im Begleitbogen zu dokumentieren (S. 16).</li></ul><p class="src">APO § 14 Abs. 3, 6; VV 14.3.4; Handreichung Projektkurse S. 16–17</p></div>
+<div class="card" id="pjk-schule"><h3>Was die Schule festlegt</h3><ul><li>Angebot, Rahmenthemen und Referenzfächer.</li><li>Konzeption durch Fachkonferenzen, dokumentiert im Planungsraster des MSB.</li><li>Einrichtung der Kurse durch die Schulleitung.</li></ul><p class="src">Handreichung Projektkurse S. 14; <a href="https://www.schulministerium.nrw/system/files/media/document/file/planungsraster_projektkurs_260708.docx">Planungsraster (DOCX)</a></p></div>
 </div>
 <p>Die Handreichung enthält zwölf Umsetzungsbeispiele, zum Beispiel „Migration“ (Geschichte und Geographie), „BNE und SDGs in der Kommune“ (Geographie und Biologie) und „Raumpotentialanalyse mit KI“ (Informatik und Geographie).</p>
 </section>
@@ -275,11 +351,11 @@ summary{cursor:pointer;font-weight:700;color:var(--heading)}
 <h2>5. Abiturfach und Präsentationsprüfung</h2>
 <div class="pp" role="img" aria-label="Ablauf: 10 Minuten Präsentation, dann 10 bis 20 Minuten Fachgespräch"><div style="flex:10;background:var(--cjd-blau);color:var(--weiss)">Präsentation · 10 Min.</div><div style="flex:20;background:var(--cjd-gruen);color:var(--on-gruen)">Fachgespräch · mindestens 10, höchstens 20 Min.</div></div>
 <div class="grid">
-<div class="card"><h3>Ablauf</h3><ul><li>Dauer 20 bis 30 Minuten; erster Teil 10 Minuten.</li><li>Teil 1: zusammenhängender Vortrag auf Grundlage der festgelegten Leistungsnachweise (präsentative und reflexive Leistungen).</li><li>Teil 2: Fachgespräch zu größeren Zusammenhängen, keine aneinandergereihten Einzelfragen.</li><li>Vorbereitung im Prüfungsraum in der Regel bis zu 20 Minuten. Unterstützungsmaterial darf auch KI-gestützt erstellt sein; es wird Teil der Prüfungsunterlagen.</li></ul><p class="src">APO § 35 Abs. 4, 5; VV 35.5</p></div>
-<div class="card"><h3>Bewertung</h3><ul><li>Beide Prüfungsteile werden gleichwertig berücksichtigt.</li><li>Landeseinheitliches kriterielles Bewertungsraster (Anlagen 22a und 22b). Teil 1: Gestaltung, Performanz, Kontextualisierung, Reflexion. Teil 2: Performanz, Fachlichkeit, Reflexion.</li><li>Rechenweg laut Handreichung: Teil 1 = Summe der vier Bereiche geteilt durch 4, Teil 2 = Summe der drei Bereiche geteilt durch 3 (jeweils ungerundet); Gesamtnote = Mittel beider Teile, gegebenenfalls gerundet.</li><li>Die Note kann höchstens 4 Punkte betragen, wenn der zweite Teil mit 3 Punkten oder weniger bewertet wird.</li><li>Bei Gruppenprüfungen muss die individuelle Leistung überwiegend erkennbar und bewertet sein. Pro zusätzlichem Prüfling verlängert sich die Prüfung um mindestens 10, höchstens 30 Minuten.</li></ul><p class="src">APO § 35 Abs. 6; VV 35.4.2, 35.6.1; Handreichung 5. Abiturfach S. 14–15, 21–22</p></div>
-<div class="card"><h3>Fristen (Handreichung 5. Abiturfach)</h3><ul><li>Wahl des 5. Fachs und der Kursanbindung: zu Beginn von Q2.1.</li><li>Gruppenprüfung: Anzeige bei der Oberstufenkoordination spätestens eine Woche vor dem letzten Tag der Leistungsbewertung in Q2.2.</li><li>Formular „Festlegungen“: spätestens am letzten Tag der Leistungsbewertung in Q2.2; bei Versäumnis kann die Prüfung nicht abgelegt werden.</li></ul><p class="src">Handreichung 5. Abiturfach S. 9–11, 34</p></div>
+<div class="card" id="pp-ablauf"><h3>Ablauf</h3><ul><li>Dauer 20 bis 30 Minuten; erster Teil 10 Minuten.</li><li>Teil 1: zusammenhängender Vortrag auf Grundlage der festgelegten Leistungsnachweise (präsentative und reflexive Leistungen).</li><li>Teil 2: Fachgespräch zu größeren Zusammenhängen, keine aneinandergereihten Einzelfragen.</li><li>Vorbereitung im Prüfungsraum in der Regel bis zu 20 Minuten. Unterstützungsmaterial darf auch KI-gestützt erstellt sein; es wird Teil der Prüfungsunterlagen.</li></ul><p class="src">APO § 35 Abs. 4, 5; VV 35.5</p></div>
+<div class="card" id="pp-bew"><h3>Bewertung</h3><ul><li>Beide Prüfungsteile werden gleichwertig berücksichtigt.</li><li>Landeseinheitliches kriterielles Bewertungsraster (Anlagen 22a und 22b). Teil 1: Gestaltung, Performanz, Kontextualisierung, Reflexion. Teil 2: Performanz, Fachlichkeit, Reflexion.</li><li>Rechenweg laut Handreichung: Teil 1 = Summe der vier Bereiche geteilt durch 4, Teil 2 = Summe der drei Bereiche geteilt durch 3 (jeweils ungerundet); Gesamtnote = Mittel beider Teile, gegebenenfalls gerundet.</li><li>Die Note kann höchstens 4 Punkte betragen, wenn der zweite Teil mit 3 Punkten oder weniger bewertet wird.</li><li>Bei Gruppenprüfungen muss die individuelle Leistung überwiegend erkennbar und bewertet sein. Pro zusätzlichem Prüfling verlängert sich die Prüfung um mindestens 10, höchstens 30 Minuten.</li></ul><p class="src">APO § 35 Abs. 6; VV 35.4.2, 35.6.1; Handreichung 5. Abiturfach S. 14–15, 21–22</p></div>
+<div class="card" id="pp-fristen"><h3>Fristen (Handreichung 5. Abiturfach)</h3><ul><li>Wahl des 5. Fachs und der Kursanbindung: zu Beginn von Q2.1.</li><li>Gruppenprüfung: Anzeige bei der Oberstufenkoordination spätestens eine Woche vor dem letzten Tag der Leistungsbewertung in Q2.2.</li><li>Formular „Festlegungen“: spätestens am letzten Tag der Leistungsbewertung in Q2.2; bei Versäumnis kann die Prüfung nicht abgelegt werden.</li></ul><p class="src">Handreichung 5. Abiturfach S. 9–11, 34</p></div>
 </div>
-<p>Alternative zur Präsentationsprüfung ist die <strong>Besondere Lernleistung</strong> mit Kolloquium (20–30 Minuten). Über die Zulassung entscheidet die Schulleitung gemeinsam mit der Fachlehrkraft, die die Bewertung übernehmen soll. <span class="src">APO § 17, § 36; Handreichung 5. Abiturfach S. 17</span></p>
+<p id="pp-bll">Alternative zur Präsentationsprüfung ist die <strong>Besondere Lernleistung</strong> mit Kolloquium (20–30 Minuten). Über die Zulassung entscheidet die Schulleitung gemeinsam mit der Fachlehrkraft, die die Bewertung übernehmen soll. <span class="src">APO § 17, § 36; Handreichung 5. Abiturfach S. 17</span></p>
 </section>
 
 <section id="silp">
@@ -449,7 +525,7 @@ function wCheck(){
 function wText(){
   var v=wGet(),L=function(id){var s=$("#"+id);return s.tagName==="SELECT"?s.options[s.selectedIndex].text:s.value};
   var lines=[
-   "GKL-Steckbrief (Arbeitsentwurf, keine amtliche Vorlage)",
+   "GKL-Steckbrief und Beschlussvorlage (Arbeitsentwurf, keine amtliche Vorlage)",
    "Phase/Kurs: "+L("wPhase")+" / "+L("wKurs"),
    "Unterrichtsvorhaben: "+(v.wUVfrei||(v.wUV?L("wUV"):"–")),
    "Format: "+(v.wFormat?L("wFormat"):"–"),
@@ -460,12 +536,19 @@ function wText(){
    "Prüfungsgrundlage 5. Abiturfach: "+L("wPP"),
    "Bewertungskriterien: "+(v.wKrit||"–"),
    "",
+   "Beschluss der Fachkonferenz (zum Ausfüllen)",
+   "Fach/Fachkonferenz: ____________________   Datum: ____________",
+   "[ ] Aufnahme des Formats in den schulinternen Lehrplan (KLP Geographie Kap. 3, S. 40 f.)",
+   "[ ] Zeitliche Verortung: Die Schulleitung entscheidet nach Beratung in den Fachkonferenzen und der Lehrerkonferenz über die Grundsätze (VV 14.2.2)",
+   (v.wFormat&&v.wFormat.indexOf("weiteres|")===0)?"[ ] Weiteres Format: vorherige Vorstellung und Beratung in der Lehrerkonferenz, Zustimmung der Schulleitung, Anzeige bei der Fachaufsicht der oberen Schulaufsichtsbehörde (KLP Geographie Kap. 3, S. 40 f.)":null,
+   "Beschlossen: [ ] angenommen   [ ] geändert   [ ] abgelehnt",
+   "",
    "Rechtliche Grundlagen: APO-GOSt (2027) § 14, VV 14; KLP Geographie Kap. 3. Erstellt mit der Orientierungsseite Oberstufenreform NRW; Stand der Seite "+$("#stand").textContent+"."
   ];
-  return lines.join("\n");
+  return lines.filter(function(x){return x!==null}).join("\n");
 }
 function wRender(){
-  $("#print-sheet").innerHTML="<h1>GKL-Steckbrief (Arbeitsentwurf)</h1><pre style='white-space:pre-wrap;font:inherit'>"+esc(wText().split("\n").slice(1).join("\n"))+"</pre>";
+  $("#print-sheet").innerHTML="<h1>GKL-Steckbrief und Beschlussvorlage (Arbeitsentwurf)</h1><pre style='white-space:pre-wrap;font:inherit'>"+esc(wText().split("\n").slice(1).join("\n"))+"</pre>";
 }
 WIDS.forEach(function(i){var e=$("#"+i);e.addEventListener("input",function(){wCheck();wRender()});e.addEventListener("change",function(){wCheck();wRender()})});
 var saved=store.get("orn_wk");if(saved)WIDS.forEach(function(i){if(saved[i]!==undefined)$("#"+i).value=saved[i]});
@@ -481,6 +564,131 @@ $("#wClear").addEventListener("click",function(){
   WIDS.forEach(function(i){var e=$("#"+i);if(e.tagName==="SELECT")e.selectedIndex=0;else e.value=""});
   store.set("orn_wk",null);wCheck();wRender();$("#wMsg").textContent=" Zurückgesetzt.";
 });
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+/* Ansichten: je Abschnitt ein Bildschirm; "Alles" zeigt die ganze Seite */
+var secs=$$("main>section");
+function route(){
+  var id=(location.hash||"").slice(1);
+  var known=secs.some(function(x){return x.id===id});
+  if(id==="alles"){secs.forEach(function(x){x.classList.toggle("on",x.id!=="karte")})}
+  else{if(!known)id="karte";secs.forEach(function(x){x.classList.toggle("on",x.id===id)})}
+  $$("nav.nav a").forEach(function(a){if(a.getAttribute("href")==="#"+id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+/* Karte: Inhalte werden aus den Abschnitten dieser Seite übernommen (eine Quelle, kein zweiter Text) */
+var COLS=[["EF","Einführungsphase"],["Q1.1","1. Halbjahr"],["Q1.2","2. Halbjahr"],["Q2.1","3. Halbjahr"],["Q2.2","4. Halbjahr"],["Abitur","Prüfung"]];
+var FS=["Fachlehrkraft","Fachkonferenz","Schulleitung"],FA=FS.slice();
+var ROWS=[
+ ["Klausuren",[{s:0,e:4,t:"Klausuren: Dauer nach Halbjahr und Kursart",r:["Fachlehrkraft","Fachkonferenz"],i:["k-klausur"],m:["klausur","Klausur-Finder öffnen"]}]],
+ ["GKL",[
+  {s:0,e:0,t:"1 GKL je Aufgabenfeld",r:FA,i:["k-gkl","r-wie","r-kurse"],m:["klausur","Alle GKL-Regeln"]},
+  {s:1,e:3,t:"insgesamt 1 GKL je Aufgabenfeld",r:FA,i:["r-wie","r-wahl","r-bindung","r-grp","r-ab","r-rel","r-sport"],m:["klausur","Alle GKL-Regeln"]}]],
+ ["Projektkurs",[{s:3,e:4,t:"Projektkurs: zwei Produkte",r:["Fachlehrkraft","Fachkonferenz","Schulleitung"],i:["k-pjk","pjk-rahmen","pjk-prod"],m:["pjk","Abschnitt Projektkurs"]}]],
+ ["5. Abiturfach",[
+  {s:3,e:3,t:"Fachwahl 3 bis 5",r:FA,i:["k-abi5"],m:["pp","Abschnitt 5. Abiturfach"]},
+  {s:4,e:4,t:"Festlegungen",r:["Fachlehrkraft","Schulleitung"],i:["fd-fest","fd-grundlagen","pp-fristen"],m:["pp","Abschnitt 5. Abiturfach"]},
+  {s:5,e:5,t:"Präsentation",r:["Fachlehrkraft","Schulleitung"],i:["pp-ablauf","pp-bew","pp-bll"],m:["pp","Abschnitt 5. Abiturfach"]}]],
+ ["Schule entscheidet",[{s:0,e:5,t:"Fachkonferenz und Schulleitung: SiLP, Zahl der Leistungsnachweise, zeitliche Verortung, Projektkurs-Angebot",sch:1,r:["Fachkonferenz","Schulleitung"],i:["k-silp","r-zeit","r-anz","pjk-schule"],m:["werkstatt","GKL-Werkstatt öffnen"],m2:["silp","SiLP-Check öffnen"]}]]];
+var PILLS=[["Geltung und Übergang",["k-geltung"],["kurz","Das Wichtigste"],FA],["KI-Nutzung",["k-ki"],["kurz","Das Wichtigste"],FA],["Kurszahlen",["k-kurse"],["kurz","Das Wichtigste"],["Schulleitung"]]];
+var rolle="Alle",K=$("#kkarte"),D=$("#kdetail"),P=$("#kpills");
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function item(id){
+  var e=document.getElementById(id);if(!e)return null;
+  var d=document.createElement("div");d.className="card";
+  if(e.tagName==="TR"){var c=e.cells;d.innerHTML="<h3>"+c[0].innerHTML+"</h3><p>"+c[1].innerHTML+"</p><p class=\"src\">"+c[2].innerHTML+"</p>"}
+  else if(e.tagName==="P"){d.innerHTML=e.innerHTML}
+  else{var k=e.cloneNode(true);k.removeAttribute("id");k.removeAttribute("data-roles");return k}
+  return d;
+}
+function hint(){D.innerHTML="<h3>Wo anfangen?</h3><p>Tippen Sie auf ein Feld der Karte, zum Beispiel auf „GKL“ in der Einführungsphase. Hier erscheinen dann die Regeln mit Fundstelle. Mit der Rollenauswahl treten die für Sie wichtigen Felder hervor.</p>"}
+function closeD(){$$(".bk,.pills button").forEach(function(x){x.setAttribute("aria-expanded","false")});D.classList.remove("open");document.body.classList.remove("sheet");hint()}
+function show(title,tags,ids,m,m2,btn){
+  $$(".bk,.pills button").forEach(function(x){x.setAttribute("aria-expanded",x===btn?"true":"false")});
+  D.innerHTML="";D.classList.add("open");document.body.classList.add("sheet");
+  var cx=document.createElement("button");cx.type="button";cx.className="kx";cx.textContent="Schließen ✕";cx.addEventListener("click",closeD);D.appendChild(cx);
+  var h=document.createElement("h3");h.textContent=title;D.appendChild(h);
+  var g=document.createElement("p");g.className="tags";g.innerHTML=tags.map(function(t){return "<span>"+esc(t)+"</span>"}).join("");D.appendChild(g);
+  var it=document.createElement("div");it.className="items";ids.forEach(function(i){var x=item(i);if(x)it.appendChild(x)});D.appendChild(it);
+  var a=document.createElement("div");a.className="acts";
+  [m,m2].forEach(function(x,n){if(x){var l=document.createElement("a");l.href="#"+x[0];l.className=n?"knopf":"knopf knopf--primaer";l.textContent=x[1]+" →";a.appendChild(l)}});
+  D.appendChild(a);D.scrollTop=0;
+  if(btn&&window.matchMedia("(max-width:1099px)").matches)btn.scrollIntoView({block:"start"});
+}
+function build(){
+  K.innerHTML="";K.appendChild(document.createElement("div"));
+  COLS.forEach(function(c){var d=document.createElement("div");d.className="kz";d.innerHTML=c[0]+"<small>"+c[1]+"</small>";K.appendChild(d)});
+  ROWS.forEach(function(r,ri){
+    var l=document.createElement("div");l.className="sp";l.textContent=r[0];l.style.gridColumn="1";l.style.gridRow=String(ri+2);K.appendChild(l);
+    r[1].forEach(function(b){
+      var e=document.createElement("button");e.type="button";e.setAttribute("aria-expanded","false");
+      e.className="bk"+(b.sch?" sch":"")+((rolle!=="Alle"&&b.r.indexOf(rolle)<0)?" aus":"");
+      e.style.gridColumn=(b.s+2)+" / "+(b.e+3);e.style.gridRow=String(ri+2);e.innerHTML="<b>"+esc(b.t)+"</b>";
+      e.addEventListener("click",function(){show(b.t,b.r,b.i,b.m,b.m2,e)});
+      K.appendChild(e);
+    });
+  });
+  P.innerHTML="";
+  PILLS.forEach(function(p){var e=document.createElement("button");e.type="button";e.setAttribute("aria-expanded","false");e.textContent=p[0];
+    e.addEventListener("click",function(){show(p[0],p[3],p[1],p[2],null,e)});P.appendChild(e)});
+}
+$$("[data-kr]").forEach(function(b){b.addEventListener("click",function(){
+  $$("[data-kr]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});rolle=b.getAttribute("data-kr");build()})});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeD()});
+window.addEventListener("hashchange",closeD);
+hint();build();route();
+})();
+</script>
+<script>
+/* Werkstatt: Auswahl-Chips; ausdrücklich ausgeschlossene Optionen sind gesperrt, mit Begründung und Fundstelle */
+(function(){
+var $=function(s){return document.querySelector(s)};
+var LOCK={
+ wPhase:{q4:["kein GKL in Q2.2","APO § 14 Abs. 2, 3; VV 14.3.1"]},
+ wKurs:{lk:["GKL nur in Grundkursen","VV 14.3.3"]}
+};
+var CHIPS=["wPhase","wKurs","wForm","wAnz","wAufw","wPP"];
+var groups={};
+function build(id){
+  var sel=document.getElementById(id);if(!sel)return;
+  var g=document.createElement("div");g.className="opts";g.setAttribute("role","group");
+  var lab=document.querySelector('label[for="'+id+'"]');if(lab){lab.id=id+"L";g.setAttribute("aria-labelledby",lab.id)}
+  Array.prototype.forEach.call(sel.options,function(o){
+    var b=document.createElement("button");b.type="button";b.className="opt";b.setAttribute("data-v",o.value);
+    b.innerHTML=o.text.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    b.addEventListener("click",function(){if(b.disabled)return;sel.value=o.value;sel.dispatchEvent(new Event("change",{bubbles:true}))});
+    g.appendChild(b);
+  });
+  sel.hidden=true;sel.parentNode.insertBefore(g,sel.nextSibling);groups[id]=g;
+  sel.addEventListener("change",sync);
+}
+function sync(){
+  CHIPS.forEach(function(id){
+    var sel=document.getElementById(id),g=groups[id];if(!g)return;
+    var lock=LOCK[id]||{};
+    Array.prototype.forEach.call(g.children,function(b){
+      var v=b.getAttribute("data-v"),r=lock[v];
+      b.disabled=!!r;
+      var sm=b.querySelector("small");if(sm)b.removeChild(sm);
+      if(r){var m=document.createElement("small");m.textContent=r[0]+" ("+r[1]+")";b.appendChild(m)}
+      Array.prototype.forEach.call(sel.options,function(o){if(o.value===v)o.disabled=!!r});
+      b.setAttribute("aria-pressed",sel.value===v?"true":"false");
+    });
+    if(lock[sel.value]){
+      var ok=Array.prototype.filter.call(sel.options,function(o){return !o.disabled})[0];
+      if(ok){sel.value=ok.value;sel.dispatchEvent(new Event("change",{bubbles:true}));return}
+    }
+  });
+  var t=function(id){var e=document.getElementById(id);return e?e.options[e.selectedIndex].text:""};
+  var sum=$("#wSum");if(sum)sum.textContent="Aktuell: "+t("wPhase")+", "+t("wKurs")+", "+t("wForm");
+}
+CHIPS.forEach(build);sync();
+var c=$("#wClear");if(c)c.addEventListener("click",function(){setTimeout(sync,0)});
 })();
 </script>
 </body>

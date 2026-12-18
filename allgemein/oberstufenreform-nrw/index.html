@@ -117,6 +117,14 @@ nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4
 .ktiles a b{display:block;color:var(--cjd-blau);font-size:17px}.ktiles a span{font-size:14px;color:var(--text-leise)}
 .ktiles a.neu{border-top-color:var(--gruen-700)}
 @media(max-width:900px){.ktiles{grid-template-columns:repeat(2,1fr)}.karte{overflow-x:auto;grid-template-columns:90px repeat(6,minmax(84px,1fr))}}
+.wk-live{margin-top:var(--space-3)}.wk-btn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 var(--space-3)}.wk-btn .knopf{margin:0;white-space:normal;text-align:left;max-width:100%}
+.wk .opts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.wk .opt{min-height:44px;padding:6px 14px;border:2px solid var(--cjd-blau);background:var(--weiss);color:var(--cjd-blau);border-radius:3px;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.wk .opt small{display:block;font-weight:400;font-size:.8125rem;color:var(--text-leise)}
+.wk .opt[aria-pressed=true]{background:var(--cjd-blau);color:var(--weiss)}.wk .opt[aria-pressed=true] small{color:var(--weiss)}
+.wk .opt:disabled{border-color:var(--schwarz-30);color:var(--schwarz-50);background:var(--schwarz-10);cursor:not-allowed}
+.wk .opt:disabled small{color:#a12626}
+@media(min-width:1100px){.wk{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start}.wk-live{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;margin-top:0;background:var(--surface);border:1px solid var(--border);padding:var(--space-3)}}
 @media print{
   .kopfleiste,.titel,nav.nav,main,.fuss,.status{display:none!important}
   #print-sheet{display:block!important}
@@ -278,6 +286,7 @@ nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4
 <h2>GKL-Werkstatt (Beispiel Geographie)</h2>
 <p>Hier entwerfen Sie ein GKL-Format für Ihre Fachgruppe. Die Prüfhinweise stützen sich auf APO-GOSt, VV, Kernlehrplan Geographie und die Implementationspräsentation. Das Ergebnis ist ein <strong>Arbeitsentwurf</strong>, kein Beschluss. Die Auswahlen gelten zunächst für Geographie; für andere Fächer maßgeblich ist das jeweilige Kapitel 3 des Kernlehrplans.</p>
 <div class="wk">
+<div class="wk-form">
 <fieldset><legend>1 · Phase und Kurs</legend>
 <div class="row2">
 <div><label for="wPhase">Phase</label><select id="wPhase"><option value="ef">Einführungsphase</option><option value="q1">Q1.1 oder Q1.2 (erstes Jahr)</option><option value="q3">Q2.1</option><option value="q4">Q2.2</option></select></div>
@@ -303,12 +312,18 @@ nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4
 <fieldset><legend>5 · Bewertung</legend>
 <label for="wKrit">Bewertungskriterien (Stichworte)</label><textarea id="wKrit" rows="3" placeholder="Fachliche Qualität, Anforderungsbereiche I–III, Präsentation/Vorstellung, Quellendokumentation, KI-Nutzung dokumentiert und reflektiert"></textarea>
 </fieldset>
+</div>
+<aside class="wk-live" aria-label="Prüfung und Ausgabe">
 <h3 style="margin-top:0">Prüfung gegen die Vorgaben</h3>
-<ul class="chk" id="wCheck" aria-live="polite"></ul>
+<p class="src" id="wSum"></p>
+<div class="wk-btn">
 <button class="knopf knopf--primaer" type="button" id="wPrint">Steckbrief mit Beschlussvorlage drucken / als PDF speichern</button>
 <button class="knopf" type="button" id="wCopy">Als Text kopieren</button>
 <button class="knopf" type="button" id="wClear">Zurücksetzen</button>
 <span id="wMsg" role="status"></span>
+</div>
+<ul class="chk" id="wCheck" aria-live="polite"></ul>
+</aside>
 </div>
 
 <h3>Beispiele des Ministeriums (Geographie)</h3>
@@ -627,6 +642,53 @@ $$("[data-kr]").forEach(function(b){b.addEventListener("click",function(){
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeD()});
 window.addEventListener("hashchange",closeD);
 hint();build();route();
+})();
+</script>
+<script>
+/* Werkstatt: Auswahl-Chips; ausdrücklich ausgeschlossene Optionen sind gesperrt, mit Begründung und Fundstelle */
+(function(){
+var $=function(s){return document.querySelector(s)};
+var LOCK={
+ wPhase:{q4:["kein GKL in Q2.2","APO § 14 Abs. 2, 3; VV 14.3.1"]},
+ wKurs:{lk:["GKL nur in Grundkursen","VV 14.3.3"]}
+};
+var CHIPS=["wPhase","wKurs","wForm","wAnz","wAufw","wPP"];
+var groups={};
+function build(id){
+  var sel=document.getElementById(id);if(!sel)return;
+  var g=document.createElement("div");g.className="opts";g.setAttribute("role","group");
+  var lab=document.querySelector('label[for="'+id+'"]');if(lab){lab.id=id+"L";g.setAttribute("aria-labelledby",lab.id)}
+  Array.prototype.forEach.call(sel.options,function(o){
+    var b=document.createElement("button");b.type="button";b.className="opt";b.setAttribute("data-v",o.value);
+    b.innerHTML=o.text.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    b.addEventListener("click",function(){if(b.disabled)return;sel.value=o.value;sel.dispatchEvent(new Event("change",{bubbles:true}))});
+    g.appendChild(b);
+  });
+  sel.hidden=true;sel.parentNode.insertBefore(g,sel.nextSibling);groups[id]=g;
+  sel.addEventListener("change",sync);
+}
+function sync(){
+  CHIPS.forEach(function(id){
+    var sel=document.getElementById(id),g=groups[id];if(!g)return;
+    var lock=LOCK[id]||{};
+    Array.prototype.forEach.call(g.children,function(b){
+      var v=b.getAttribute("data-v"),r=lock[v];
+      b.disabled=!!r;
+      var sm=b.querySelector("small");if(sm)b.removeChild(sm);
+      if(r){var m=document.createElement("small");m.textContent=r[0]+" ("+r[1]+")";b.appendChild(m)}
+      Array.prototype.forEach.call(sel.options,function(o){if(o.value===v)o.disabled=!!r});
+      b.setAttribute("aria-pressed",sel.value===v?"true":"false");
+    });
+    if(lock[sel.value]){
+      var ok=Array.prototype.filter.call(sel.options,function(o){return !o.disabled})[0];
+      if(ok){sel.value=ok.value;sel.dispatchEvent(new Event("change",{bubbles:true}));return}
+    }
+  });
+  var t=function(id){var e=document.getElementById(id);return e?e.options[e.selectedIndex].text:""};
+  var sum=$("#wSum");if(sum)sum.textContent="Aktuell: "+t("wPhase")+", "+t("wKurs")+", "+t("wForm");
+}
+CHIPS.forEach(build);sync();
+var c=$("#wClear");if(c)c.addEventListener("click",function(){setTimeout(sync,0)});
 })();
 </script>
 </body>

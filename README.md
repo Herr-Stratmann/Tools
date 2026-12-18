@@ -5,6 +5,7 @@ Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkra
 | Kategorie | Werkzeug | Pfad |
 |---|---|---|
 | Allgemein | Klausur-Uhr (Beta) | `klausur-uhr/` |
+| Allgemein | Oberstufenreform NRW: Orientierung für das Kollegium (Entwurf) | `allgemein/oberstufenreform-nrw/` |
 | Erdkunde | – | |
 | Spanisch | – | |
 

@@ -98,21 +98,25 @@ nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4
 .karte .bk[aria-expanded=true]{background:var(--cjd-blau);color:#fff}.karte .bk[aria-expanded=true] b{color:#fff}
 .karte .bk.sch{border-color:var(--gruen-700);background:var(--gruen-10)}
 .karte .bk.sch[aria-expanded=true]{background:var(--gruen-700);color:#fff}.karte .bk.sch[aria-expanded=true] b{color:#fff}
-.karte .bk.aus{opacity:.3}
+.karte .bk.aus{opacity:.3}.karte .bk,.pills button{scroll-margin-top:120px}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
 .pills button{min-height:44px;padding:6px 14px;border:1px solid var(--cjd-blau);background:#fff;color:var(--cjd-blau);border-radius:20px;font:inherit;cursor:pointer}
 .pills button[aria-expanded=true]{background:var(--cjd-blau);color:#fff}
-.kdetail{border-left:6px solid var(--cjd-blau);background:var(--blau-50);padding:14px 20px;margin:12px 0;min-height:90px}
+.kwrap{display:block}
+.kdetail{border-left:6px solid var(--cjd-blau);background:var(--blau-50);padding:14px 18px}
+.kdetail .kx{float:right;min-height:44px;padding:6px 14px;border:2px solid var(--cjd-blau);background:#fff;color:var(--cjd-blau);border-radius:3px;font:inherit;font-weight:600;cursor:pointer}
+@media(min-width:1100px){.kwrap{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:22px;align-items:start}.kdetail{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto}.karte{grid-template-columns:96px repeat(6,minmax(0,1fr))}.karte .kz small{font-size:10px}.karte .bk{font-size:13px;padding:6px 8px}}
+@media(max-width:1099px){.kdetail{display:none;position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;z-index:50;border-left:0;border-top:6px solid var(--cjd-blau)}.kdetail.open{display:block}body.sheet main{padding-bottom:62vh}}
 .kdetail h3{margin:0 0 6px;font-size:21px}
 .kdetail .tags span{font-size:12px;background:var(--blau-10);padding:1px 7px;border-radius:3px;margin-right:6px}
-.kdetail .items{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:10px 0}
+.kdetail .items{display:grid;grid-template-columns:1fr;gap:12px;margin:10px 0}
 .kdetail .items .card{margin:0}
 .kdetail .acts{display:flex;gap:10px;flex-wrap:wrap}
 .ktiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 20px}
 .ktiles a{display:block;border:1px solid var(--schwarz-20);border-top:4px solid var(--cjd-blau);padding:12px 14px;background:#fff;text-decoration:none;color:var(--text);min-height:88px}
 .ktiles a b{display:block;color:var(--cjd-blau);font-size:17px}.ktiles a span{font-size:14px;color:var(--text-leise)}
 .ktiles a.neu{border-top-color:var(--gruen-700)}
-@media(max-width:900px){.kdetail .items{grid-template-columns:1fr}.ktiles{grid-template-columns:repeat(2,1fr)}.karte{overflow-x:auto;grid-template-columns:90px repeat(6,minmax(84px,1fr))}}
+@media(max-width:900px){.ktiles{grid-template-columns:repeat(2,1fr)}.karte{overflow-x:auto;grid-template-columns:90px repeat(6,minmax(84px,1fr))}}
 @media print{
   .kopfleiste,.titel,nav.nav,main,.fuss,.status{display:none!important}
   #print-sheet{display:block!important}
@@ -153,11 +157,13 @@ nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4
 <section id="karte">
 <h2>Die Karte: der Weg durch die Oberstufe</h2>
 <p>Die Reform entlang des Schülerwegs. Tippen Sie auf ein Feld: Die Regeln stehen dort, wo sie gelten, mit Fundstelle. Grün sind Entscheidungen der Schule. Alle Texte stammen aus den Abschnitten dieser Seite und sind dort ausführlicher nachzulesen.</p>
+<div class="kwrap"><div class="kmain">
 <div class="kbar" role="group" aria-label="Rolle"><span>Ansicht für:</span>
 <button type="button" data-kr="Alle" aria-pressed="true">Alle</button><button type="button" data-kr="Fachlehrkraft" aria-pressed="false">Fachlehrkraft</button><button type="button" data-kr="Fachkonferenz" aria-pressed="false">Fachkonferenz</button><button type="button" data-kr="Schulleitung" aria-pressed="false">Schulleitung / Koordination</button></div>
 <div class="karte" id="kkarte"></div>
 <div class="pills" id="kpills" role="group" aria-label="Gilt für alle"></div>
-<div class="kdetail" id="kdetail" aria-live="polite"><h3>Wo anfangen?</h3><p>Tippen Sie auf ein Feld der Karte, zum Beispiel auf „GKL“ in der Einführungsphase. Mit der Rollenauswahl treten die für Sie wichtigen Felder hervor.</p></div>
+</div>
+<aside class="kdetail" id="kdetail" aria-live="polite" aria-label="Details zum gewählten Feld"></aside></div>
 <h3>Werkzeuge und Nachschlagen</h3>
 <div class="ktiles">
 <a class="neu" href="#werkstatt"><b>GKL-Werkstatt</b><span>GKL-Format entwerfen, gegen APO/VV prüfen, Steckbrief und Beschlussvorlage ausgeben</span></a>
@@ -572,7 +578,7 @@ var ROWS=[
  ["5. Abiturfach",[
   {s:3,e:3,t:"Fachwahl 3 bis 5",r:FA,i:["k-abi5"],m:["pp","Abschnitt 5. Abiturfach"]},
   {s:4,e:4,t:"Festlegungen",r:["Fachlehrkraft","Schulleitung"],i:["fd-fest","fd-grundlagen","pp-fristen"],m:["pp","Abschnitt 5. Abiturfach"]},
-  {s:5,e:5,t:"Präsentations-prüfung",r:["Fachlehrkraft","Schulleitung"],i:["pp-ablauf","pp-bew","pp-bll"],m:["pp","Abschnitt 5. Abiturfach"]}]],
+  {s:5,e:5,t:"Präsentation",r:["Fachlehrkraft","Schulleitung"],i:["pp-ablauf","pp-bew","pp-bll"],m:["pp","Abschnitt 5. Abiturfach"]}]],
  ["Schule entscheidet",[{s:0,e:5,t:"Fachkonferenz und Schulleitung: SiLP, Zahl der Leistungsnachweise, zeitliche Verortung, Projektkurs-Angebot",sch:1,r:["Fachkonferenz","Schulleitung"],i:["k-silp","r-zeit","r-anz","pjk-schule"],m:["werkstatt","GKL-Werkstatt öffnen"],m2:["silp","SiLP-Check öffnen"]}]]];
 var PILLS=[["Geltung und Übergang",["k-geltung"],["kurz","Das Wichtigste"],FA],["KI-Nutzung",["k-ki"],["kurz","Das Wichtigste"],FA],["Kurszahlen",["k-kurse"],["kurz","Das Wichtigste"],["Schulleitung"]]];
 var rolle="Alle",K=$("#kkarte"),D=$("#kdetail"),P=$("#kpills");
@@ -585,15 +591,19 @@ function item(id){
   else{var k=e.cloneNode(true);k.removeAttribute("id");k.removeAttribute("data-roles");return k}
   return d;
 }
+function hint(){D.innerHTML="<h3>Wo anfangen?</h3><p>Tippen Sie auf ein Feld der Karte, zum Beispiel auf „GKL“ in der Einführungsphase. Hier erscheinen dann die Regeln mit Fundstelle. Mit der Rollenauswahl treten die für Sie wichtigen Felder hervor.</p>"}
+function closeD(){$$(".bk,.pills button").forEach(function(x){x.setAttribute("aria-expanded","false")});D.classList.remove("open");document.body.classList.remove("sheet");hint()}
 function show(title,tags,ids,m,m2,btn){
   $$(".bk,.pills button").forEach(function(x){x.setAttribute("aria-expanded",x===btn?"true":"false")});
-  D.innerHTML="";
+  D.innerHTML="";D.classList.add("open");document.body.classList.add("sheet");
+  var cx=document.createElement("button");cx.type="button";cx.className="kx";cx.textContent="Schließen ✕";cx.addEventListener("click",closeD);D.appendChild(cx);
   var h=document.createElement("h3");h.textContent=title;D.appendChild(h);
   var g=document.createElement("p");g.className="tags";g.innerHTML=tags.map(function(t){return "<span>"+esc(t)+"</span>"}).join("");D.appendChild(g);
   var it=document.createElement("div");it.className="items";ids.forEach(function(i){var x=item(i);if(x)it.appendChild(x)});D.appendChild(it);
   var a=document.createElement("div");a.className="acts";
   [m,m2].forEach(function(x,n){if(x){var l=document.createElement("a");l.href="#"+x[0];l.className=n?"knopf":"knopf knopf--primaer";l.textContent=x[1]+" →";a.appendChild(l)}});
-  D.appendChild(a);
+  D.appendChild(a);D.scrollTop=0;
+  if(btn&&window.matchMedia("(max-width:1099px)").matches)btn.scrollIntoView({block:"start"});
 }
 function build(){
   K.innerHTML="";K.appendChild(document.createElement("div"));
@@ -614,7 +624,9 @@ function build(){
 }
 $$("[data-kr]").forEach(function(b){b.addEventListener("click",function(){
   $$("[data-kr]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});rolle=b.getAttribute("data-kr");build()})});
-build();route();
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeD()});
+window.addEventListener("hashchange",closeD);
+hint();build();route();
 })();
 </script>
 </body>

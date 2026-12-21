@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Die Werkbank – GKL und Projektkurs im Alltag</title>
-<meta name="description" content="GKL und Produkte im Projektkurs planen, begleiten und während der Vorstellung bewerten. Für Lehrkräfte der gymnasialen Oberstufe in NRW.">
+<title>Die Werkbank – GKL entwickeln, begleiten, bewerten</title>
+<meta name="description" content="Ausgearbeitete Ideen für GKL in 20 Fächern, vom ersten Einfall bis zum Vorschlag für die Fachkonferenz. Für Lehrkräfte der gymnasialen Oberstufe in NRW.">
 <link rel="stylesheet" href="../../assets/cjd.css">
 <style>
-/* Farben und Schrift aus ../../assets/cjd.css. Das eine große Element ist die Zeitwaage. */
+/* Farben und Schrift aus ../../assets/cjd.css. Das eine große Element ist die ausgearbeitete Idee. */
 :root{--z-vorb:#0d4e6e;--z-ber:#2c8cbe;--z-sicht:#96c21c;--z-ab:#b9d6e4;--z-bew:#f7a600}
 body{font-size:.9375rem;line-height:1.5}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -98,6 +98,19 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--cjd-blau);flex:no
 .fragen{list-style:none;padding:0;margin:0}
 .fragen button{width:100%;text-align:left;border:0;background:none;padding:9px 0;min-height:44px;cursor:pointer}
 .fragen button[aria-pressed=true]{color:var(--text-leise);text-decoration:line-through}
+.faecher{display:flex;flex-wrap:wrap;gap:6px;margin:var(--space-4) 0}
+.ideen{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:var(--space-5);align-items:start}
+.ideen .liste h3{margin:18px 0 4px;font-size:.9375rem}.ideen .liste h3:first-child{margin-top:0}
+.idee{background:var(--blau-10);padding:26px 30px}
+.idee h2{font-size:clamp(1.625rem,3vw,2.375rem)}
+.idee .leit{font-size:1.1875rem;line-height:1.4;margin:8px 0 14px;color:var(--heading);max-width:44ch}
+.idee h3{margin:20px 0 6px}
+.idee ul,.idee ol{margin:0;padding-left:20px}.idee li{margin-bottom:5px}
+.idee p{max-width:72ch}
+.idee .paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px}
+.auftrag{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 14px;margin:0}
+.auftrag dt{font-weight:700;color:var(--heading)}.auftrag dd{margin:0}
+.weg{padding-left:22px;margin:0}.weg li{margin-bottom:8px}
 .blattwahl{display:flex;gap:6px;flex-wrap:wrap;margin:var(--space-4) 0}
 .blatt{border:1px solid var(--border);padding:36px 42px;max-width:820px}
 .blatt h2{font-size:1.5rem;margin-bottom:4px}
@@ -106,6 +119,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--cjd-blau);flex:no
 .blatt table{width:100%;border-collapse:collapse;margin:8px 0}
 .blatt td,.blatt th{border:1px solid var(--schwarz-30);padding:6px 8px;text-align:left;vertical-align:top;font-size:.875rem}
 .blatt th{color:var(--heading)}
+.steck th{width:150px}.blatt .steck ol,.blatt .steck ul{margin:0;padding-left:18px}
 .blatt ol,.blatt ul{margin:0 0 8px;padding-left:22px}
 .seite+.seite{border-top:2px dashed var(--schwarz-30);margin-top:32px;padding-top:32px}
 .leer{height:2rem}
@@ -121,7 +135,8 @@ footer.rahmen{border-top:1px solid var(--border);padding-top:16px;padding-bottom
 @media (max-width:900px){
   .zwei{grid-template-columns:1fr}
   .bewert{grid-template-columns:1fr;gap:14px}
-  .liste{display:flex;overflow:auto;gap:4px}.liste button{width:auto;white-space:nowrap;border-left:0;border-bottom:4px solid transparent}
+  .bewert .liste{display:flex;overflow:auto;gap:4px}.bewert .liste button{width:auto;white-space:nowrap;border-left:0;border-bottom:4px solid transparent}
+  .ideen{grid-template-columns:210px minmax(0,1fr);gap:18px}.idee{padding:20px 22px}
   .bahn{grid-template-columns:118px minmax(0,1fr) 84px;gap:10px}.legende{margin-left:0}
   .leiste button{padding:4px 14px}
 }
@@ -132,6 +147,7 @@ footer.rahmen{border-top:1px solid var(--border);padding-top:16px;padding-bottom
   .blatt{border:0;padding:0;max-width:none}
   .seite+.seite{break-before:page;border:0;margin:0;padding:0}
   tr,li{break-inside:avoid}
+  .steck~p,.blatt .steck td,.blatt .steck th{font-size:.8125rem;line-height:1.4}.blatt .steck td,.blatt .steck th{padding:4px 7px}
 }
 </style>
 </head>
@@ -147,7 +163,7 @@ footer.rahmen{border-top:1px solid var(--border);padding-top:16px;padding-bottom
   </div>
 </header>
 <nav class="leiste"><div class="rahmen" role="tablist">
-  <button role="tab" data-tab="planen">Planen</button><button role="tab" data-tab="begleiten">Begleiten</button><button role="tab" data-tab="bewerten">Bewerten</button><button role="tab" data-tab="blaetter">Blätter</button>
+  <button role="tab" data-tab="ideen">Ideen</button><button role="tab" data-tab="planen">Planen</button><button role="tab" data-tab="begleiten">Begleiten</button><button role="tab" data-tab="bewerten">Bewerten</button><button role="tab" data-tab="blaetter">Blätter</button>
 </div></nav>
 <main class="rahmen" id="inhalt"></main>
 <footer class="rahmen">Florian Stratmann, CJD Christophorusschule Gymnasium Versmold. Entstanden mit Claude, einem KI-Modell von Anthropic. Alle Eingaben bleiben in diesem Browser.</footer>
@@ -164,7 +180,15 @@ footer.rahmen{border-top:1px solid var(--border);padding-top:16px;padding-bottom
 </dialog>
 <dialog id="quellen" aria-labelledby="qh">
   <button class="knopf zu" data-zu>Schließen</button><h2 id="qh">Quellen und Annahmen</h2>
-  <h3>Was vorgegeben ist</h3>
+  <h3>Woher die Ideen kommen</h3>
+  <ul>
+    <li><b>Formate je Fach:</b> aus den Kernlehrplänen ab dem Schuljahr 2027/28, Kapitel 3. Die Seite steht bei jedem Fach. Für Französisch konnten wir den Abschnitt nicht lesen. Das Format dort stammt aus den Beispielen des Landes. Alle Seitenzahlen sind über eine Textfassung ermittelt, bitte vor einem Beschluss am PDF nachsehen.</li>
+    <li><b>Beispiele des Landes:</b> Titel und Dateien vom Lehrplannavigator, kurz in eigenen Worten zusammengefasst. Wo keine Zusammenfassung steht, haben wir nur den Titel übernommen.</li>
+    <li><b>Ausgearbeitete Vorschläge:</b> eigene Entwürfe dieser Seite, vom Land weder geprüft noch empfohlen. Ob ein Vorschlag zum Unterrichtsvorhaben, zum Kernlehrplan und zu Ihrem Kurs passt, entscheidet die Fachschaft. Angaben zu Orten, Karten und Daten bitte vor dem Einsatz prüfen.</li>
+    <li><b>Wer entscheidet:</b> Anzahl der Nachweise und Lage der GKL nach VV 14.2.2. Weitere Formate nach dem Kernlehrplan, zum Beispiel Geographie S. 40 f. Schulinterner Lehrplan nach § 70 SchulG und Implementationspräsentation Geographie, Folie 17.</li>
+    <li><b>Moderne Fremdsprachen:</b> Hinweise zu GKL des Landes, 28.10.2026.</li>
+  </ul>
+  <h3>Was sonst vorgegeben ist</h3>
   <ul>
     <li><b>Aufwand:</b> GKL haben einen Umfang, der in der Erarbeitung und in der Korrektur den Aufwand von Klausuren nicht übersteigt. Sie werden in der Regel von der Kurslehrkraft allein bewertet und sollen auch im Unterricht durchführbar sein. Implementationspräsentation zum Kernlehrplan Geographie, 06.11.2026, Folie 9. Das ist eine Erläuterung zum Kernlehrplan, kein Verordnungstext.</li>
     <li><b>Rahmen:</b> <a href="https://bass.schule.nrw/20319.htm" target="_blank" rel="noopener">APO-GOSt</a> § 14 und VV zu § 14, für den Projektkurs auch VV 7.2.</li>
@@ -175,7 +199,7 @@ footer.rahmen{border-top:1px solid var(--border);padding-top:16px;padding-bottom
   <ul>
     <li><b>Alle Minuten.</b> Es gibt dafür keine amtlichen Werte. Bitte setzen Sie Ihre eigenen ein. Fest gerechnet sind 2 Minuten Wechsel je Vorstellung, 4 Minuten mehr je weiterer Person in einer Gruppe und 2 Minuten Nacharbeit je Person, wenn Sie während des Gesprächs bewerten. In einer Unterrichtsstunde bleiben 40 von 45 Minuten für Vorstellungen.</li>
     <li><b>Der Vergleich.</b> Wir stellen die gesamte Arbeit außerhalb des Unterrichts der Korrektur von ebenso vielen Klausuren gegenüber. Die Folie nennt nur Erarbeitung und Korrektur. Unser Maßstab ist also strenger, weil auch Vorbereitung und Beratung mitzählen. Das Erstellen der Klausur zählen wir nicht, denn sie wird für den übrigen Kurs meist trotzdem gebraucht.</li>
-    <li><b>Aufträge, Umfangsgrenzen, Kriterien, Sätze der Rückmeldung und Fragen</b> sind Vorschläge dieser Seite. Verbindlich sind der Kernlehrplan und die Beschlüsse Ihrer Fachkonferenz. Das Thema Ahrtal und das Format Karte stammen aus dem Prüfungsbeispiel des Landes für Geographie, 03.11.2026.</li>
+    <li><b>Aufträge, Umfangsgrenzen, Kriterien, Sätze der Rückmeldung und Fragen</b> sind Vorschläge dieser Seite. Verbindlich sind der Kernlehrplan und die Beschlüsse Ihrer Fachkonferenz. </li>
     <li><b>Die Rechenhilfe zur Note</b> bildet das gewichtete Mittel (14, 11, 8, 5, 2 und 0 Punkte je Stufe). Sie ist keine Vorgabe. Die Note setzen Sie.</li>
     <li>Die Seitenzahlen der Handreichung sind über eine Textfassung ermittelt und nicht am PDF nachgeschlagen.</li>
   </ul>
@@ -183,25 +207,30 @@ footer.rahmen{border-top:1px solid var(--border);padding-top:16px;padding-bottom
   <p>Bewertungen sind personenbezogene Daten. Verwenden Sie Kürzel statt Namen und klären Sie mit der Schulleitung, ob Sie Leistungsdaten auf diesem Gerät speichern dürfen. Die Seite überträgt nichts.</p>
 </dialog>
 <script src="modell.js"></script>
+<script src="ideen.js"></script>
 <script>
 "use strict";
 const W = Werk, $ = s => document.querySelector(s), KEY = "gkl_werkbank_v1";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const std = m => { const h = Math.floor(m / 60), r = Math.round(m % 60); return h ? h + " Std." + (r ? " " + r : "") : r + " Min."; };
 const mz = (n, e, m) => n + " " + (n === 1 ? e : m);
-let Z = laden() || { v: [W.neu("gkl")], i: 0, tab: "planen" };
-let einheit = 0, blatt = "auftrag", uhr = null, gefragt = new Set(), beiloeschen = false;
+let Z = laden() || { v: [W.ausIdee("geo", 0)], i: 0, tab: "ideen" };
+let fach = "geo", idee = ["i", 0], einheit = 0, blatt = "steckbrief", uhr = null, gefragt = new Set(), beiloeschen = false;
 const V = () => Z.v[Z.i];
 
 function gueltig(z) {
   if (!z || !Array.isArray(z.v) || !z.v.length) return false;
-  return z.v.every(v => { try { return W.FORMATE[v.format] && v.krit.every(c => W.KRIT[c.k]) && v.n > 0 && v.g > 0 && v.auftrag.length === 3 && W.zeit(v).every(x => isFinite(x.m)) && typeof v.eigen === "string" && v.ber && v.noten && (!v.namen || v.namen.every(Array.isArray)); } catch (e) { return false; } });
+  /* Ältere Sicherungen kennen Leitfrage, Material, Ablauf und Erwartungen noch nicht. */
+  return z.v.every(v => { try { ["leit", "mat", "abl", "erw", "uv", "hinweis"].forEach(k => { if (typeof v[k] !== "string") v[k] = ""; }); return W.FORMATE[v.format] && (v.art !== "gkl" || W.FORMATE[v.format].f === v.fach) && v.krit.every(c => W.KRIT[c.k]) && v.n > 0 && v.g > 0 && v.auftrag.length === 3 && W.zeit(v).every(x => isFinite(x.m)) && typeof v.eigen === "string" && v.ber && v.noten && (!v.namen || v.namen.every(Array.isArray)); } catch (e) { return false; } });
 }
 function laden() { try { const z = JSON.parse(localStorage.getItem(KEY)); if (gueltig(z)) { z.i = Math.min(z.i | 0, z.v.length - 1); return z; } } catch (e) { /* ohne Speicher läuft die Seite weiter */ } return null; }
 let gemerkt = true;
 function merke() { try { localStorage.setItem(KEY, JSON.stringify(Z)); } catch (e) { if (gemerkt) melde("Dieser Browser speichert nichts. Bitte über „Sichern“ kopieren."); gemerkt = false; } }
 let mt; function melde(t) { $("#meldung").textContent = t; clearTimeout(mt); mt = setTimeout(() => $("#meldung").textContent = "", 4500); }
-const titel = v => (v.art === "gkl" ? "GKL " : "Produkt ") + W.HJ[v.hj] + ": " + (v.thema || "ohne Thema");
+const fachName = v => v.art === "pjk" ? "Projektkurs" : (W.FAECHER[v.fach] || { n: "Anderes Fach" }).n;
+const zeilen = t => t.split("\n").map(x => x.trim()).filter(Boolean);
+const liste = (t, art = "ul") => `<${art}>${(Array.isArray(t) ? t : zeilen(t)).map(x => `<li>${esc(x)}</li>`).join("")}</${art}>`;
+const titel = v => fachName(v) + " " + W.HJ[v.hj] + ": " + (v.thema || "ohne Thema");
 const formatName = v => v.eigen.trim() || W.FORMATE[v.format].n;
 const begonnen = v => Object.keys(v.ber).length > 0 || Object.keys(v.noten).length > 0;
 const einheitName = (v, u) => v.g > 1 || W.teile(v)[u].length > 1 ? "Gruppe " + (u + 1) : W.teile(v)[u][0];
@@ -214,9 +243,81 @@ function steller(k, name, min, max, schritt, einh, sperr) {
 }
 const auswahl = (k, name, o) => `<div><label for="f-${k}">${name}</label><select id="f-${k}" data-w="${k}">${o.map(([w, n]) => `<option value="${w}"${String(V()[k]) === String(w) ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>`;
 
+/* ---------- Ideen ---------- */
+function ideen() {
+  const F = W.FAECHER[fach], [art, i] = idee, li = (a, n, t, u) => `<button data-idee="${a + n}" aria-current="${art === a && i === n}">${esc(t)}<small>${esc(u)}</small></button>`;
+  return `<h2>Wie könnte ein GKL in ${esc(F.n)} aussehen?</h2><p class="vor">Wählen Sie Ihr Fach und eine Idee. Was passt, übernehmen Sie, passen es an und legen es Ihrer Fachkonferenz vor.</p>
+  <div class="faecher" role="group" aria-label="Fach">${Object.entries(W.FAECHER).map(([k, f]) => `<button class="mini" data-fach="${k}" aria-pressed="${k === fach}">${esc(f.n)}</button>`).join("")}</div>
+  <div class="ideen"><div class="liste"><h3>Ausgearbeitete Vorschläge</h3>${F.ideen.map((x, n) => li("i", n, x.t, W.HJ[x.h] + ", " + F.formate[x.f][0])).join("")}
+    <h3>Beispiele des Landes</h3>${F.land.map((x, n) => li("l", n, x[0], x[1] === "ohne Angabe" ? x[2] : x[1])).join("") || `<p class="quelle">Noch keine gefunden.</p>`}
+    <p style="margin-top:16px"><button class="knopf" data-leer style="border:1px solid var(--cjd-blau)">Ohne Vorlage beginnen</button></p></div>
+  <article class="idee" id="idee">${art === "i" ? eigene(F, F.ideen[i]) : amtlich(F, F.land[i])}
+    <details><summary>Alle Formate, die ${esc(F.n)} vorsieht</summary><div>${liste(F.formate.map(([v, n]) => n + " (" + v + ")"))}<p class="quelle" style="margin-top:8px">${F.s ? `Kernlehrplan ${esc(F.n)}, ${F.s}.` : "Nach den Beispielen des Landes. Bitte im Kernlehrplan prüfen."} <a href="${F.url}" target="_blank" rel="noopener">Zum Kernlehrplan</a></p></div></details></article></div>`;
+}
+const AFB = ["Darstellen", "Erläutern", "Beurteilen"];
+function eigene(F, x) {
+  return `<h2>${esc(x.t)}</h2><p class="leit">${esc(x.l)}</p>
+    <p><b>${esc(F.formate[x.f][1])}</b>, ${esc(F.formate[x.f][0])}, ${W.HJ[x.h]}${x.uv ? "<br>" + esc(x.uv) : ""}</p>
+    <p><button class="knopf knopf--primaer" data-nimm>Damit weiterarbeiten</button></p>
+    <h3>Der Auftrag</h3><dl class="auftrag">${x.a.map((a, n) => `<dt>${AFB[n]}</dt><dd>${esc(a)}</dd>`).join("")}</dl>
+    <h3>Was am Ende vorliegt</h3><p>${esc(x.p)}</p>
+    <div class="paar"><div><h3>Ablauf</h3>${liste(x.b)}</div>${x.m ? `<div><h3>Material</h3>${liste(x.m)}</div>` : ""}</div>
+    ${x.e ? `<h3>Woran man eine gute Lösung erkennt</h3>${liste(x.e)}` : ""}
+    <h3>Zu beachten</h3><p>${esc(x.w)}</p>
+    ${F.regel ? `<p>${esc(F.regel[0])} <span class="quelle">${esc(F.regel[1])}.</span></p>` : ""}
+    <p class="quelle">Vorschlag dieser Seite, vom Land nicht geprüft. Orte und Daten bitte vor dem Einsatz prüfen.</p>`;
+}
+function amtlich(F, x) {
+  return `<h2>${esc(x[0])}</h2><p style="margin-top:10px"><b>${esc(x[2])}</b>${x[1] === "ohne Angabe" ? "" : ", " + esc(x[1])}</p>
+    <p>${x[3] ? esc(x[3]) : x[4] ? "Dieses Beispiel liegt als Datei zum Herunterladen vor. Wir haben nur den Titel übernommen und den Inhalt nicht ausgewertet." : "Diese Beispiele stehen auf der Seite des Fachs."}</p>
+    <p><a class="knopf knopf--primaer" href="${x[4] ? W.BASIS + x[4] : F.url}" target="_blank" rel="noopener">${x[4] ? "Beispiel öffnen" : "Zur Seite des Fachs"}</a></p>
+    <p class="quelle">Beispiel des Landes aus dem Lehrplannavigator${x[3] ? ", hier in eigenen Worten zusammengefasst" : ""}.</p>`;
+}
+/* Wer entscheidet was. Fundstellen wie auf der Infoseite zur Oberstufenreform. */
+const WEG = v => [
+  ["Fachkonferenz: Anzahl der Nachweise im Halbjahr beschließen. Ist es nur einer, muss er eine Klausur sein.", "VV 14.2.2"],
+  v.eigen.trim() ? ["Eigenes Format: vorher in der Lehrerkonferenz vorstellen und beraten, in der Fachkonferenz beschließen, Zustimmung der Schulleitung einholen, der Fachaufsicht anzeigen.", v.fach === "geo" ? "KLP Geographie S. 40 f." : "zum Beispiel KLP Geographie S. 40 f., bitte im eigenen Kernlehrplan prüfen"] : ["Fachkonferenz: Format aus der Liste des Kernlehrplans festlegen.", W.FAECHER[v.fach] && W.FAECHER[v.fach].s ? `KLP ${W.FAECHER[v.fach].n} ${W.FAECHER[v.fach].s}` : "Kernlehrplan des Fachs"],
+  ["Schulleitung: Grundsätze entscheiden, in welchen Halbjahren GKL liegen. Vorher beraten Fachkonferenzen und Lehrerkonferenz.", "VV 14.2.2"],
+  ["Fachkonferenz: GKL in den schulinternen Lehrplan aufnehmen.", "§ 70 SchulG; Implementationspräsentation Geographie, Folie 17"]];
+
 /* ---------- Planen ---------- */
+const SY = { ok: '<path d="M4 10.5l4 4 8-9" fill="none" stroke="#4b8a1c" stroke-width="2.6"/>', hinweis: '<circle cx="10" cy="10" r="8" fill="none" stroke="#006b99" stroke-width="2"/><path d="M10 9v5M10 5.6v1.8" stroke="#006b99" stroke-width="2.2"/>', fehler: '<path d="M10 2l9 16H1z" fill="none" stroke="#a03a00" stroke-width="2"/><path d="M10 8v5M10 14.6v1.6" stroke="#a03a00" stroke-width="2.2"/>' }, WO = { ok: "Erfüllt", hinweis: "Hinweis", fehler: "Fehlt" };
+const feld = (k, n, z, hilfe) => `<label for="f-${k}" style="margin-top:12px">${n}</label><textarea id="f-${k}" rows="${z}" data-t="${k}"${hilfe ? ` placeholder="${hilfe}"` : ""}>${esc(V()[k])}</textarea>`;
 function planen() {
-  const v = V(), gkl = v.art === "gkl", z = W.zeit(v), aus = W.summe(z, "schreibtisch"), inn = W.summe(z, "stunde"), d = W.deckel(v), sperr = begonnen(v);
+  const v = V(), gkl = v.art === "gkl", sperr = begonnen(v), hoch = (t, n) => Math.max(n, zeilen(t).length + 1);
+  const fo = Object.entries(W.FORMATE).filter(([, f]) => f.f === (gkl ? v.fach : "pjk")).map(([k, f]) => [k, f.n + (gkl ? " (" + f.v + ")" : "")]);
+  const krit = Object.entries(W.KRIT).filter(([k]) => v.krit.some(c => c.k === k) || ((k !== "raum" || v.fach === "geo") && (k !== "sprache" || (gkl && (W.FAECHER[v.fach] || {}).fs))));
+  return `<h2 id="kopfthema">${esc(v.thema) || "Noch ohne Thema"}</h2><p class="vor">${gkl ? "Passen Sie den Entwurf an Ihren Kurs an. Unter „Blätter“ wird daraus der Vorschlag für die Fachkonferenz und das Auftragsblatt." : "Passen Sie den Entwurf an Ihren Kurs an. Unter „Blätter“ wird daraus das Auftragsblatt."}</p>
+  <div class="zwei">
+    <section><h3>Der Entwurf</h3>
+      <label for="f-thema">Thema</label><input type="text" id="f-thema" data-t="thema" value="${esc(v.thema)}">
+      ${feld("leit", "Leitfrage", 2)}
+      ${["Darstellen (Anforderungsbereich I)", "Erläutern (Anforderungsbereich II)", "Beurteilen (Anforderungsbereich III)"].map((n, i) => `<label for="a${i}" style="margin-top:12px">${n}</label><textarea id="a${i}" rows="3" data-auftrag="${i}">${esc(v.auftrag[i])}</textarea>`).join("")}
+      ${feld("grenze", "Produkt und Umfang", 2)}
+      ${feld("mat", "Material, je Zeile eines", hoch(v.mat, 3))}
+      ${feld("abl", "Ablauf, je Zeile ein Schritt", hoch(v.abl, 3))}
+      ${feld("erw", "Woran man eine gute Lösung erkennt, je Zeile ein Punkt", hoch(v.erw, 3), "Leer gelassen stehen hier später die Sätze zu Ihren Kriterien.")}
+      ${v.hinweis.trim() ? feld("hinweis", "Zu beachten", 3) : ""}</section>
+    <section><h3>Der Rahmen</h3><div class="felder">
+      ${gkl ? auswahl("fach", "Fach", [...Object.entries(W.FAECHER).map(([k, f]) => [k, f.n]), ["anders", "Anderes Fach"]]) : ""}
+      ${auswahl("hj", "Halbjahr", W.HJ.map((n, i) => [i, n]).filter(([i]) => gkl ? i < 5 : i > 3))}
+      <div class="breit">${auswahl("format", gkl ? "Format" : "Produkt", fo)}</div>
+      ${gkl ? `<div class="breit"><label for="f-uv">Unterrichtsvorhaben</label><input type="text" id="f-uv" data-t="uv" value="${esc(v.uv)}"></div>` : ""}
+      <div class="breit"><label for="f-eigen">${gkl ? "Eigenes Format, falls keines aus der Liste passt" : "Anderes Produkt, falls keines aus der Liste passt"}</label><input type="text" id="f-eigen" data-t="eigen" value="${esc(v.eigen)}"></div>
+      ${steller("n", gkl ? "Personen mit GKL" : "Personen im Kurs", 1, 32, 1, "", sperr)}${steller("g", "Personen je Gruppe", 1, 5, 1, "", sperr)}
+      ${gkl ? auswahl("nachweise", "Nachweise in diesem Halbjahr", [[2, "zwei"], [1, "nur einer"]].filter(([w]) => w === 2 || v.hj < 2)) : steller("wochen", "Unterrichtswochen", 8, 24, 1, "")}
+      <div><label for="f-abnahme">Erster Vorstellungstermin</label><input type="date" id="f-abnahme" data-w="abnahme" value="${esc(v.abnahme)}"></div>
+      ${sperr ? `<p class="breit quelle" style="margin:0">Personenzahl und Gruppen sind fest, weil schon Beratungen oder Bewertungen eingetragen sind.</p>` : ""}
+    </div>
+    <details data-det="krit"><summary>${mz(v.krit.length, "Kriterium", "Kriterien")} für die Bewertung festlegen</summary><div><table class="krit"><tr><th>Kriterium</th><th>Gewicht</th>${v.g > 1 ? "<th>Gilt für</th>" : ""}</tr>${krit.map(([k, c]) => { const x = v.krit.find(y => y.k === k); return `<tr><td><label><input type="checkbox" data-krit="${k}"${x ? " checked" : ""}>${c.n}</label></td><td>${x ? `<button class="mini" data-gewicht="${k}" aria-label="Gewicht ändern, jetzt ${x.w}-fach">${x.w}-fach</button>` : ""}</td>${v.g > 1 ? `<td>${x ? `<button class="mini" data-einzeln="${k}">${x.e ? "Einzelne" : "Gruppe"}</button>` : ""}</td>` : ""}</tr>`; }).join("")}</table></div></details>
+    <h3 style="margin-top:24px">Was die Vorgaben dazu sagen</h3><ul class="pr">${W.pruefe(v).map(r => `<li><svg viewBox="0 0 20 20" role="img" aria-label="${WO[r.art]}">${SY[r.art]}</svg><div>${r.t} <span class="quelle">${r.q}</span></div></li>`).join("")}</ul>
+    ${gkl ? `<h3 style="margin-top:24px">Vom Entwurf zum Beschluss</h3><ol class="weg">${WEG(v).map(([t, q]) => `<li>${t} <span class="quelle">${q}</span></li>`).join("")}</ol>` : ""}
+    <p style="margin-top:20px"><button class="knopf knopf--primaer" data-tab="blaetter">Blätter ansehen</button></p></section>
+  </div>
+  <details data-det="zeit" style="margin-top:32px"><summary>Aufwand einschätzen</summary><div>${aufwand(v, gkl, sperr)}</div></details>`;
+}
+function aufwand(v, gkl, sperr) {
+  const z = W.zeit(v), aus = W.summe(z, "schreibtisch"), inn = W.summe(z, "stunde"), d = W.deckel(v);
   const faellt = gkl && v.nachweise === 2, max = Math.max(aus, gkl ? d : 0, inn, 1) * 1.04, br = m => (m / max * 100).toFixed(2) + "%";
   const bahn = ort => z.filter(x => x.ort === ort).map(x => `<i class="zk-${x.k}" style="width:${br(x.m)}" title="${x.n}: ${std(x.m)}"></i>`).join("");
   const stunden = W.stunden(v).length, diff = aus - d;
@@ -224,43 +325,22 @@ function planen() {
     ? (diff > 0 ? `So geplant kostet das GKL ${std(diff)} mehr als die Korrektur der Klausuren.` : `So bleibt das GKL ${diff ? std(-diff) + " " : ""}unter der Korrektur der Klausuren.`)
     : `So geplant kostet das Produkt ${std(aus)} außerhalb des Unterrichts.`;
   const vor = gkl
-    ? `Ein GKL soll in der Korrektur nicht mehr Aufwand machen als eine Klausur. <span class="quelle">Implementationspräsentation Geographie, Folie 9.</span> Ob das gelingt, entscheidet sich beim Planen.`
-    : `Für den Projektkurs sind grundsätzlich keine zusätzlichen Ressourcen vorgesehen. <span class="quelle">Handreichung Projektkurse S. 13.</span> Umso wichtiger ist, was in den drei Wochenstunden Platz findet.`;
+    ? `Ein GKL soll in der Korrektur nicht mehr Aufwand machen als eine Klausur. <span class="quelle">Implementationspräsentation Geographie, Folie 9.</span> Alle Minuten sind Annahmen.`
+    : `Für den Projektkurs sind grundsätzlich keine zusätzlichen Ressourcen vorgesehen. <span class="quelle">Handreichung Projektkurse S. 13.</span> Alle Minuten sind Annahmen.`;
   const kn = W.KNIFFE.filter(k => !k.geht || k.geht(v)).map(k => ({ k, an: k.an(v), w: W.wirkung(v, k) })).sort((a, b) => b.w - a.w);
-  const fo = Object.entries(W.FORMATE).filter(([, f]) => f.f === (gkl ? v.fach : "pjk")).map(([k, f]) => [k, f.n + (gkl ? " (" + f.v + ")" : "")]);
-  const SY = { ok: '<path d="M4 10.5l4 4 8-9" fill="none" stroke="#4b8a1c" stroke-width="2.6"/>', hinweis: '<circle cx="10" cy="10" r="8" fill="none" stroke="#006b99" stroke-width="2"/><path d="M10 9v5M10 5.6v1.8" stroke="#006b99" stroke-width="2.2"/>', fehler: '<path d="M10 2l9 16H1z" fill="none" stroke="#a03a00" stroke-width="2"/><path d="M10 8v5M10 14.6v1.6" stroke="#a03a00" stroke-width="2.2"/>' }, WO = { ok: "Erfüllt", hinweis: "Hinweis", fehler: "Fehlt" };
-  return `<h2>${kopf}</h2><p class="vor">${vor}</p>
+  return `<h3 id="aufwandkopf">${kopf}</h3><p class="vor">${vor}</p>
   <div class="waage">
-    ${gkl ? `<div class="bahn"><b>${faellt ? "Klausuren, die dafür wegfallen" : "Zum Vergleich: Klausuren"}<small>${v.n} mal ${v.korr} Min.</small></b><div class="schiene"><div class="balken"><i class="zk-kl" style="width:${br(d)}"></i></div></div><strong>${std(d)}</strong></div>` : ""}
-    <div class="bahn"><b>Ihre Arbeit außerhalb des Unterrichts</b><div class="schiene"><div class="balken">${bahn("schreibtisch")}</div>${gkl ? `<span class="deckel" style="left:${br(d)}"></span>` : ""}</div><strong class="${gkl && diff > 0 ? "drueber" : ""}">${std(aus)}</strong></div>
+    ${gkl ? `<div class="bahn"><b>${faellt ? "Klausuren, die dafür wegfallen" : "Zum Vergleich: Klausuren"}<small>${v.n} mal ${v.korr} Min.</small></b><div class="schiene klein"><div class="balken"><i class="zk-kl" style="width:${br(d)}"></i></div></div><strong>${std(d)}</strong></div>` : ""}
+    <div class="bahn"><b>Ihre Arbeit außerhalb des Unterrichts</b><div class="schiene klein"><div class="balken">${bahn("schreibtisch")}</div>${gkl ? `<span class="deckel" style="left:${br(d)}"></span>` : ""}</div><strong class="${gkl && diff > 0 ? "drueber" : ""}">${std(aus)}</strong></div>
     <div class="bahn"><b>Im Unterricht<small>${v.abOrt === "stunde" ? mz(stunden, "Unterrichtsstunde", "Unterrichtsstunden") + " für Vorstellungen" : "keine Vorstellungen"}</small></b><div class="schiene klein"><div class="balken">${bahn("stunde")}</div></div><strong>${std(inn)}</strong></div>
     <div class="legende">${z.filter(x => x.m).map(x => `<span><i class="zk-${x.k}"></i>${x.n} ${std(x.m)}</span>`).join("")}</div>
   </div>
-  ${gkl && !faellt ? `<p class="vor"><b>Achtung:</b> In Ihrem Fach ist nur ein Nachweis beschlossen. Die Klausur bleibt, das GKL ist zusätzliche Arbeit.</p>` : ""}
-  <div class="zwei">
-    <section><h3>Was am meisten spart</h3>${kn.map(({ k, an, w }) => `<button class="kniff" data-kniff="${k.k}" aria-pressed="${an}"${k.teilung && sperr ? " disabled" : ""}><b>${k.n}</b><em>${an ? "spart " : "würde "}${std(Math.max(0, w))}${an ? "" : " sparen"}</em><span>${k.w}</span></button>`).join("")}
-      <h3 style="margin-top:28px">Was die Vorgaben dazu sagen</h3><ul class="pr">${W.pruefe(v).map(r => `<li><svg viewBox="0 0 20 20" role="img" aria-label="${WO[r.art]}">${SY[r.art]}</svg><div>${r.t} <span class="quelle">${r.q}</span></div></li>`).join("")}</ul></section>
-    <section><h3>Ihr Vorhaben</h3><div class="felder">
-      <div class="breit"><label for="f-thema">Thema</label><input type="text" id="f-thema" data-t="thema" value="${esc(v.thema)}"></div>
-      ${gkl ? auswahl("fach", "Fach", [["geo", "Geographie"], ["anders", "Anderes Fach"]]) : ""}
-      ${auswahl("hj", "Halbjahr", W.HJ.map((n, i) => [i, n]).filter(([i]) => gkl ? i < 5 : i > 3))}
-      <div class="breit">${auswahl("format", gkl ? "Format" : "Produkt", fo)}</div>
-      ${steller("n", gkl ? "Personen mit GKL" : "Personen im Kurs", 1, 32, 1, "", sperr)}${steller("g", "Personen je Gruppe", 1, 5, 1, "", sperr)}
-      ${gkl ? auswahl("nachweise", "Nachweise in diesem Halbjahr", [[2, "zwei"], [1, "nur einer"]].filter(([w]) => w === 2 || v.hj < 2)) : steller("wochen", "Unterrichtswochen", 8, 24, 1, "")}
-      <div><label for="f-abnahme">Erster Vorstellungstermin</label><input type="date" id="f-abnahme" data-w="abnahme" value="${esc(v.abnahme)}"></div>
-      ${sperr ? `<p class="breit quelle" style="margin:0">Personenzahl und Gruppen sind fest, weil schon Beratungen oder Bewertungen eingetragen sind.</p>` : ""}
-    </div>
-    <details data-det="zeit"><summary>Eigene Minuten einsetzen</summary><div class="felder">
+  <div class="zwei"><section><h3>Was am meisten spart</h3>${kn.map(({ k, an, w }) => `<button class="kniff" data-kniff="${k.k}" aria-pressed="${an}"${k.teilung && sperr ? " disabled" : ""}><b>${k.n}</b><em>${an ? "spart " : "würde "}${std(Math.max(0, w))}${an ? "" : " sparen"}</em><span>${k.w}</span></button>`).join("")}</section>
+  <section><h3>Eigene Minuten einsetzen</h3><div class="felder">
       ${gkl ? steller("korr", "Korrektur je Klausur", 5, 90, 5, "Min.") : ""}${steller("vorb", "Aufgabe vorbereiten", 0, 600, 15, "Min.")}
       ${steller("dauer", "Vorstellung und Gespräch", 3, 40, 1, "Min.")}${steller("sicht", "Ein Produkt ansehen", 0, 60, 1, "Min.")}
       ${steller("bewMin", "Bewertung am Schreibtisch", 2, 45, 1, "Min.")}${steller("berMin", "Eine Beratung", 2, 30, 1, "Min.")}
-      ${gkl ? steller("runden", "Beratungen je Gruppe oder Person", 0, 4, 1, "") + steller("wochen", "Wochen für die Bearbeitung", 1, 8, 1, "") : ""}</div></details>
-    <details data-det="auftrag"><summary>Auftrag und Umfangsgrenze anpassen</summary><div>
-      ${["Darstellen (Anforderungsbereich I)", "Erläutern (Anforderungsbereich II)", "Beurteilen (Anforderungsbereich III)"].map((n, i) => `<label for="a${i}" style="margin-top:10px">${n}</label><textarea id="a${i}" rows="2" data-auftrag="${i}">${esc(v.auftrag[i])}</textarea>`).join("")}
-      <label for="f-grenze" style="margin-top:10px">Umfangsgrenze</label><textarea id="f-grenze" rows="2" data-t="grenze">${esc(v.grenze)}</textarea>
-      <label for="f-eigen" style="margin-top:10px">${gkl ? "Eigenes Format, falls keines aus der Liste passt" : "Anderes Produkt, falls keines aus der Liste passt"}</label><input type="text" id="f-eigen" data-t="eigen" value="${esc(v.eigen)}"></div></details>
-    <details data-det="krit"><summary>${mz(v.krit.length, "Kriterium", "Kriterien")} festlegen</summary><div><table class="krit"><tr><th>Kriterium</th><th>Gewicht</th>${v.g > 1 ? "<th>Gilt für</th>" : ""}</tr>${Object.entries(W.KRIT).filter(([k]) => k !== "raum" || v.fach === "geo").map(([k, c]) => { const x = v.krit.find(y => y.k === k); return `<tr><td><label><input type="checkbox" data-krit="${k}"${x ? " checked" : ""}>${c.n}</label></td><td>${x ? `<button class="mini" data-gewicht="${k}" aria-label="Gewicht ändern, jetzt ${x.w}-fach">${x.w}-fach</button>` : ""}</td>${v.g > 1 ? `<td>${x ? `<button class="mini" data-einzeln="${k}">${x.e ? "Einzelne" : "Gruppe"}</button>` : ""}</td>` : ""}</tr>`; }).join("")}</table></div></details></section>
-  </div>`;
+      ${gkl ? steller("runden", "Beratungen je Gruppe oder Person", 0, 4, 1, "") + steller("wochen", "Wochen für die Bearbeitung", 1, 8, 1, "") : ""}</div></section></div>`;
 }
 
 /* ---------- Begleiten ---------- */
@@ -313,7 +393,7 @@ function ergebnis(v, u, i) {
 }
 
 /* ---------- Blätter ---------- */
-const BLATT = { auftrag: "Auftragsblatt", eigen: "Erklärung zu Eigenanteil und KI", bogen: "Leerer Bewertungsbogen", rueck: "Rückmeldungen", protokoll: "Beratungen" };
+const BLATT = { steckbrief: "Vorschlag für die Fachkonferenz", uebersicht: "Alle GKL im Überblick", auftrag: "Auftragsblatt", eigen: "Erklärung zu Eigenanteil und KI", bogen: "Leerer Bewertungsbogen", rueck: "Rückmeldungen", protokoll: "Beratungen" };
 function rueckmeldung(v, u, i) {
   const n = note(v, u), p = (n.p || {})[i] || {};
   const zeilen = v.krit.map(c => { const s = c.e ? p[c.k] : (n.g || {})[c.k]; return `<tr><td>${W.KRIT[c.k].n}${W.teile(v)[u].length > 1 ? c.e ? "<br>(einzeln)" : "<br>(Gruppe)" : ""}</td><td>${s == null ? "offen" : W.STUFEN[s][0]}</td><td>${s == null ? "" : W.satz(c.k, s)}</td></tr>`; }).join("");
@@ -321,8 +401,22 @@ function rueckmeldung(v, u, i) {
 }
 function blattInhalt(v) {
   const t = W.teile(v), gkl = v.art === "gkl", kopf = `<p>${esc(formatName(v))}<br>${esc(v.thema)}, ${W.HJ[v.hj]}</p>`;
+  if (blatt === "steckbrief") {
+    const f = W.FORMATE[v.format], F = W.FAECHER[v.fach], z = (n, x) => x ? `<tr><th>${n}</th><td>${x}</td></tr>` : "";
+    return `<div class="seite"><h2>Vorschlag für die Fachkonferenz ${F ? esc(F.n) : ""}</h2><p>Gleichwertiger komplexer Leistungsnachweis, Entwurf. Kein Beschluss.</p><table class="steck">
+    ${z("Thema", esc(v.thema) || "offen")}${z("Leitfrage", esc(v.leit))}${z("Halbjahr", W.HJ[v.hj])}${z("Unterrichtsvorhaben", esc(v.uv) || "Bitte im schulinternen Lehrplan zuordnen.")}
+    ${z("Vermittlungsform", v.eigen.trim() ? "bitte festlegen" : f.v)}${z("Format", esc(formatName(v)))}${z("Sozialform", v.g > 1 ? `Gruppen zu ${v.g}, mit ausgewiesener Einzelleistung` : "Einzelleistung")}
+    ${z("Aufgabe", `<ol>${v.auftrag.map(a => `<li>${esc(a)}</li>`).join("")}</ol>`)}${z("Produkt und Umfang", esc(v.grenze))}${z("Vorstellung und Gespräch", `etwa ${W.dauerFuer(v, v.g)} Minuten je ${v.g > 1 ? "Gruppe" : "Person"}`)}
+    ${z("Material", v.mat.trim() && liste(v.mat))}${z("Ablauf", v.abl.trim() && liste(v.abl))}${z("Erwartungen", v.erw.trim() ? liste(v.erw) : liste(v.krit.map(c => W.KRIT[c.k].t[0])))}
+    ${z("Kriterien", v.krit.map(c => W.KRIT[c.k].n + (c.w > 1 ? " (" + c.w + "-fach)" : "")).join(", "))}${z("Zu beachten", esc(v.hinweis))}</table>
+    <h3>Zu klären</h3><p>${WEG(v).map(([t, q]) => `☐ ${t} (${q})`).join("<br>")}</p></div>`;
+  }
+  if (blatt === "uebersicht") {
+    const g = Z.v.filter(x => x.art === "gkl").sort((a, b) => a.hj - b.hj || fachName(a).localeCompare(fachName(b)));
+    return `<div class="seite"><h2>Vorgeschlagene GKL im Überblick</h2><p>${mz(g.length, "Vorschlag", "Vorschläge")}, geordnet nach Halbjahr. Entwurf, kein Beschluss.</p><table><tr><th>Halbjahr</th><th>Fach</th><th>Thema und Leitfrage</th><th>Format</th><th>Form</th></tr>${g.map(x => `<tr><td>${W.HJ[x.hj]}</td><td>${esc(fachName(x))}</td><td><b>${esc(x.thema) || "offen"}</b>${x.leit.trim() ? "<br>" + esc(x.leit) : ""}</td><td>${esc(formatName(x))}</td><td>${x.g > 1 ? "Gruppe" : "Einzeln"}</td></tr>`).join("")}</table></div>`;
+  }
   if (blatt === "auftrag") { const s = W.stunden(v); return `<div class="seite"><h2>${gkl ? "Gleichwertiger komplexer Leistungsnachweis" : "Produkt im Projektkurs"}</h2>${kopf}
-    <h3>Aufgabe</h3><ol>${v.auftrag.map(a => `<li>${esc(a)}</li>`).join("")}</ol><h3>Umfang</h3><p>${esc(v.grenze)} Was darüber hinausgeht, wird nicht bewertet.</p>
+    ${v.leit.trim() ? `<h3>Leitfrage</h3><p>${esc(v.leit)}</p>` : ""}<h3>Aufgabe</h3><ol>${v.auftrag.map(a => `<li>${esc(a)}</li>`).join("")}</ol><h3>Umfang</h3><p>${esc(v.grenze)} Was darüber hinausgeht, wird nicht bewertet.</p>${v.mat.trim() ? `<h3>Material</h3>${liste(v.mat)}` : ""}
     <h3>Ablauf</h3><table>${gkl ? `<tr><td>Ausgabe der Aufgabe</td><td>${datum(v.abnahme, -7 * v.wochen)}</td></tr>${v.runden ? `<tr><td>Beratung</td><td>${v.abnahme ? "ab " : ""}${datum(v.abnahme, -Math.round(3.5 * v.wochen))}</td></tr>` : ""}` : ""}<tr><td>Vorstellung</td><td>${v.abnahme ? "ab " : ""}${datum(v.abnahme)}, je ${v.g > 1 ? "Gruppe" : "Person"} etwa ${W.dauerFuer(v, v.g)} Minuten mit Gespräch</td></tr></table>
     ${v.abOrt === "stunde" ? `<table><tr><th>Stunde</th><th>Reihenfolge</th></tr>${s.map((x, i) => `<tr><td>${i + 1}</td><td>${x.map(u => esc(einheitName(v, u))).join(", ")}</td></tr>`).join("")}</table>` : ""}
     <h3>Danach wird bewertet</h3><ul>${v.krit.map(c => `<li>${W.KRIT[c.k].n}${c.w > 1 ? ", zählt " + c.w + "-fach" : ""}${v.g > 1 ? c.e ? " (jede Person einzeln)" : " (ganze Gruppe)" : ""}</li>`).join("")}</ul>
@@ -339,8 +433,8 @@ function blattInhalt(v) {
   return r ? `<div class="seite"><h2>Beratungen</h2>${kopf}<table><tr><th>Wer</th><th>Wann</th><th>Stand und nächster Schritt</th></tr>${r}</table></div>` : `<p>Noch keine Beratung eingetragen.</p>`;
 }
 function blaetter() {
-  const v = V();
-  return `<div class="nodruck"><h2>Fertige Blätter aus Ihrer Planung</h2><p class="vor">Kopieren und in Word einfügen, wenn Sie etwas ändern möchten.</p><div class="blattwahl">${Object.entries(BLATT).map(([k, n]) => `<button class="mini" data-blatt="${k}" aria-pressed="${blatt === k}">${n}</button>`).join("")}</div>
+  const v = V(), gkl = v.art === "gkl"; if (!gkl && ["steckbrief", "uebersicht"].includes(blatt)) blatt = "auftrag";
+  return `<div class="nodruck"><h2>Fertige Blätter aus Ihrer Planung</h2><p class="vor">Kopieren und in Word einfügen, wenn Sie etwas ändern möchten.</p><div class="blattwahl">${Object.entries(BLATT).filter(([k]) => gkl || !["steckbrief", "uebersicht"].includes(k)).map(([k, n]) => `<button class="mini" data-blatt="${k}" aria-pressed="${blatt === k}">${n}</button>`).join("")}</div>
   <p class="reihe"><button class="knopf knopf--primaer" data-kopie>Blatt kopieren</button><button class="knopf" data-druck>Drucken oder als PDF sichern</button></p></div><article class="blatt" id="blatt">${blattInhalt(v)}</article>`;
 }
 
@@ -348,8 +442,8 @@ function blaetter() {
 function male(oben) {
   const auf = [...document.querySelectorAll("details[data-det]")].filter(d => d.open).map(d => d.dataset.det), y = scrollY, fk = document.activeElement && document.activeElement.closest("#inhalt") ? schluessel(document.activeElement) : null;
   $("#wahl").innerHTML = Z.v.map((v, i) => `<option value="${i}"${i === Z.i ? " selected" : ""}>${esc(titel(v))}</option>`).join("");
-  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === Z.tab));
-  $("#inhalt").innerHTML = ({ planen, begleiten, bewerten, blaetter }[Z.tab] || planen)();
+  document.querySelectorAll(".leiste [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === Z.tab));
+  $("#inhalt").innerHTML = ({ ideen, planen, begleiten, bewerten, blaetter }[Z.tab] || ideen)();
   document.querySelectorAll("details[data-det]").forEach(d => { d.open = auf.includes(d.dataset.det); });
   if (fk) { const e = document.querySelector("#inhalt " + fk); if (e) e.focus({ preventScroll: true }); }
   scrollTo(0, oben ? 0 : y); zeigeUhr(); merke();
@@ -362,6 +456,16 @@ async function kopiere(html, text) {
   const a = document.createElement("textarea"); a.value = text; (document.querySelector("dialog[open]") || document.body).append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* Meldung folgt */ } a.remove();
   melde(ok ? "Kopiert, ohne Formatierung." : "Kopieren ist hier gesperrt. Bitte von Hand markieren.");
 }
+/* Das Startbeispiel weicht dem ersten eigenen Vorhaben, solange es unverändert ist. */
+function uebernimm(n) {
+  if (Z.v.length === 1 && JSON.stringify(Z.v[0]) === JSON.stringify(W.ausIdee("geo", 0))) Z.v = [];
+  Z.v.push(n); Z.i = Z.v.length - 1; Z.tab = "planen"; einheit = 0; uhr = null; male(true);
+}
+/* Neues Format: nur unveränderte Vorschlagstexte ersetzen, eigene Aufträge bleiben stehen. */
+function wechsleFormat(v, id) {
+  const f = W.FORMATE[v.format], a = JSON.stringify(v.auftrag) === JSON.stringify(f.auftrag) ? null : v.auftrag, g = v.grenze === f.grenze ? null : v.grenze;
+  W.mitFormat(v, id); if (a) v.auftrag = a; if (g) v.grenze = g;
+}
 const letzter = (v, u) => { const l = v.ber[u] || []; return l.length && l[l.length - 1].h === heute() ? l[l.length - 1] : null; };
 function fuerPerson(v, p) { const n = v.noten[einheit] = v.noten[einheit] || { g: {}, p: {}, b: "" }; n.g = n.g || {}; n.p = n.p || {}; return p === "" ? n.g : (n.p[p] = n.p[p] || {}); }
 
@@ -369,7 +473,12 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset, v = V();
   if (b.id !== "loeschen") { beiloeschen = false; $("#loeschen").textContent = "Dieses Vorhaben löschen"; }
   if (d.tab) { Z.tab = d.tab; male(true); }
-  else if (d.neu) { Z.v.push(W.neu(d.neu)); Z.i = Z.v.length - 1; Z.tab = "planen"; einheit = 0; uhr = null; male(true); }
+  else if (d.fach) { fach = d.fach; idee = [W.FAECHER[fach].ideen.length ? "i" : "l", 0]; male(); }
+  else if (d.idee) { idee = [d.idee[0], +d.idee.slice(1)]; male(); const x = $("#idee"); if (x.getBoundingClientRect().top < 0) x.scrollIntoView(); }
+  else if ("nimm" in d) { uebernimm(W.ausIdee(fach, idee[1])); melde("Übernommen. Alles lässt sich ändern."); }
+  else if ("leer" in d) { const n = W.neu("gkl"); n.fach = fach; n.thema = ""; uebernimm(W.mitFormat(n, W.formatId(fach, 0))); }
+  else if (d.neu === "gkl") { Z.tab = "ideen"; male(true); }
+  else if (d.neu) uebernimm(W.neu(d.neu));
   else if (d.dialog) { if (d.dialog === "sichern") $("#sicherung").value = JSON.stringify(Z); $("#" + d.dialog).showModal(); }
   else if ("zu" in d) b.closest("dialog").close();
   else if (d.st) { v[d.st] = Math.max(+d.min, Math.min(+d.max, v[d.st] + +d.d)); if (d.st === "n" || d.st === "g") v.namen = null; male(); }
@@ -387,12 +496,12 @@ document.addEventListener("click", e => {
   else if ("druck" in d) window.print();
   else if (d.sichern === "kopie") kopiere("", $("#sicherung").value);
   else if (d.sichern === "laden") { let z = null; try { z = JSON.parse($("#sicherung").value); } catch (x) { /* unten */ } if (gueltig(z)) { Z = { v: z.v, i: Math.min(Math.max(0, z.i | 0), z.v.length - 1), tab: "planen" }; einheit = 0; uhr = null; $("#sichern").close(); male(true); melde("Eingelesen."); } else melde("Dieser Text ist keine vollständige Sicherung. Es wurde nichts geändert."); }
-  else if ("loeschen" in d) { if (!beiloeschen) { beiloeschen = true; b.textContent = "Wirklich löschen? Noch einmal tippen"; } else { beiloeschen = false; b.textContent = "Dieses Vorhaben löschen"; Z.v.splice(Z.i, 1); if (!Z.v.length) Z.v.push(W.neu("gkl")); Z.i = 0; einheit = 0; uhr = null; $("#sichern").close(); male(true); } }
+  else if ("loeschen" in d) { if (!beiloeschen) { beiloeschen = true; b.textContent = "Wirklich löschen? Noch einmal tippen"; } else { beiloeschen = false; b.textContent = "Dieses Vorhaben löschen"; Z.v.splice(Z.i, 1); if (!Z.v.length) Z.v.push(W.ausIdee("geo", 0)); Z.i = 0; einheit = 0; uhr = null; $("#sichern").close(); male(true); } }
 });
 /* Textfelder speichern beim Tippen, ohne neu zu zeichnen. So geht kein Fokus und kein Tippen verloren. */
 document.addEventListener("input", e => {
   const x = e.target, d = x.dataset, v = V();
-  if (d.t) { v[d.t] = x.value; if (d.t === "thema") $("#wahl").selectedOptions[0].textContent = titel(v); }
+  if (d.t) { v[d.t] = x.value; if (d.t === "thema") $("#kopfthema").textContent = v.thema || "Noch ohne Thema"; if (d.t === "thema") $("#wahl").selectedOptions[0].textContent = titel(v); }
   else if (d.auftrag) v.auftrag[+d.auftrag] = x.value;
   else if (d.notiz) { const l = letzter(v, d.notiz); if (l) l.f = x.value; }
   else if (d.bem) { fuerPerson(v, ""); v.noten[einheit].b = x.value; }
@@ -405,8 +514,8 @@ document.addEventListener("change", e => {
   if (x.id === "wahl") { Z.i = +x.value; einheit = 0; uhr = null; male(true); }
   else if (d.w) {
     const w = ["hj", "nachweise"].includes(d.w) ? +x.value : x.value;
-    if (d.w === "format") W.mitFormat(v, w); else v[d.w] = w;
-    if (d.w === "fach") W.mitFormat(v, w === "geo" ? "karte" : "m");
+    if (d.w === "format") wechsleFormat(v, w); else v[d.w] = w;
+    if (d.w === "fach") wechsleFormat(v, w === "anders" ? "m" : W.formatId(w, 0));
     if (v.art === "gkl" && v.hj >= 2) v.nachweise = 2;
     male();
   }

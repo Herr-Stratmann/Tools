@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import '../allgemein/gkl-werkbank/modell.js';
+import '../allgemein/gkl-werkbank/ideen.js';
 
 const W = globalThis.Werk, wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let ok = 0, fehl = 0;
@@ -54,6 +55,13 @@ await test('Halbjahresplan: lückenlos, alle sieben Elemente in Q2.1 (VV 7.2)', 
     assert.deepEqual(p.flatMap(r => r.t), hj === 4 ? [0, 1, 2, 3, 4, 5, 6] : [4, 5, 6]);
   }
 });
+await test('Alle Ideen: vollständig, Format aus dem Kernlehrplan, zulässiges Halbjahr, Prüfung ohne Fehler', () => {
+  assert.equal(Object.keys(W.FAECHER).length, 20);
+  for (const [k, f] of Object.entries(W.FAECHER)) { assert(f.ideen.length >= 2, k); assert.match(f.url, /^https:/);
+    f.formate.forEach((_, i) => assert.equal(W.FORMATE[W.formatId(k, i)].n, f.formate[i][1]));
+    f.land.forEach(x => assert.equal(x.length, 5, x[0]));
+    f.ideen.forEach((x, i) => { const v = W.ausIdee(k, i); assert(x.h >= 0 && x.h <= 4 && x.l && x.p && x.w && x.b.length, x.t); assert.equal(v.auftrag.length, 3); assert.equal(W.FORMATE[v.format].n, f.formate[x.f][1]); assert(!W.pruefe(v).some(r => r.art === 'fehler'), x.t); assert.equal(v.krit.some(c => c.k === 'sprache'), !!f.fs); }); }
+});
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const b = await chromium.launch();
@@ -61,21 +69,27 @@ await Promise.all([[1180, 820], [820, 1180], [1440, 900]].map(([w, h]) => test(`
   const c = await b.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(), fehler = []; p.on('pageerror', e => fehler.push(e.message));
   p.setDefaultTimeout(8000); await p.goto(pathToFileURL(path.join(wurzel, 'allgemein/gkl-werkbank/index.html')).href);
   const quer = async wo => assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'quer: ' + wo);
-  assert.match(await p.textContent('h2'), /2 Std. mehr/); await quer('planen');
+  const roh = /undefined|NaN|null|\[object/;
+  for (const k of Object.keys(W.FAECHER)) { await p.click(`[data-fach=${k}]`); await quer(k);
+    for (const x of await p.locator('[data-idee]').all()) { const t = (await x.innerText()).split('\n')[0]; await x.click(); assert.equal(await p.textContent('#idee h2'), t); assert.doesNotMatch(await p.innerText('#idee'), roh, k); const o = await p.locator('#idee').boundingBox(); assert(o.y < h - 200, 'Idee nicht sichtbar: ' + t); } }
+  await p.click('[data-fach=e]'); await p.click('[data-idee=i1]'); await p.click('[data-nimm]'); assert.equal(await p.textContent('#kopfthema'), W.FAECHER.e.ideen[1].t); assert.equal(await p.locator('#wahl option').count(), 1);
+  assert.equal(await p.inputValue('#a0'), W.FAECHER.e.ideen[1].a[0]); await p.selectOption('#f-fach', 'ge'); await p.selectOption('#f-format', 'ge-1'); assert.equal(await p.inputValue('#a0'), W.FAECHER.e.ideen[1].a[0]);
+  await p.click('.kopf [data-neu=gkl]'); await p.click('[data-fach=geo]'); await p.click('[data-idee=i0]'); await p.click('[data-nimm]'); await quer('planen'); assert.equal(await p.locator('#wahl option').count(), 2);
+  await p.click('[data-det=zeit] summary'); assert.match(await p.textContent('#aufwandkopf'), /2 Std. mehr/);
   for (const k of ['live', 'dabei', 'beratung', 'gruppe']) await p.click(`[data-kniff=${k}]`);
-  assert.match(await p.textContent('h2'), /unter der Korrektur/);
-  for (const s of await p.locator('summary').all()) await s.click(); await quer('offen');
+  assert.match(await p.textContent('#aufwandkopf'), /unter der Korrektur/);
+  await p.click('[data-det=krit] summary'); await quer('offen');
   await p.fill('#f-thema', '<b>Test & "Ruhr"</b>'); await p.click('[data-tab=begleiten]'); await quer('begleiten');
   await p.fill('#nam0', 'Ab, Cd'); await p.click('[data-stand=hakt][data-u="0"]'); await p.click('[data-schritt="Umfang kürzen"][data-u="0"]'); await p.fill('[data-notiz="0"]', 'Karte fehlt');
   await p.click('[data-tab=bewerten]'); await quer('bewerten'); await p.click('[data-uhr]');
   for (const d of await p.locator('.stufe').all()) await d.locator('button').nth(1).click();
-  assert.match(await p.textContent('.erg'), /11 Punkte/); await p.fill('#note0', '11'); await p.fill('#bemerkung', 'Gute Karte.');
-  await p.click('[data-tab=blaetter]');
-  for (const k of ['auftrag', 'eigen', 'bogen', 'protokoll', 'rueck']) { await p.click(`[data-blatt=${k}]`); await quer(k); assert.doesNotMatch(await p.innerText('#blatt'), /undefined|NaN|null/); assert.equal(await p.locator('#blatt b:text("Test")').count(), 0); }
+  assert.match(await p.textContent('.erg'), /Rechenhilfe: gut/); await p.fill('#note0', '11'); await p.fill('#bemerkung', 'Gute Karte.');
+  await p.click('.leiste [data-tab=blaetter]');
+  for (const k of ['steckbrief', 'uebersicht', 'auftrag', 'eigen', 'bogen', 'protokoll', 'rueck']) { await p.click(`[data-blatt=${k}]`); await quer(k); assert.doesNotMatch(await p.innerText('#blatt'), /undefined|NaN|null/); assert.equal(await p.locator('#blatt b:text-is("Test & \\"Ruhr\\"")').count(), 0); }
   assert.equal(await p.locator('#blatt .seite').count(), 2); assert.match(await p.innerText('#blatt'), /Rückmeldung für Ab[\s\S]*Gute Karte/);
   await p.click('[data-dialog=sichern]'); const s = await p.inputValue('#sicherung'); await p.fill('#sicherung', '{"v":[{}]}'); await p.click('[data-sichern=laden]'); assert.match(await p.textContent('#meldung'), /nichts geändert/);
   await p.click('#sichern [data-zu]'); await p.click('[data-neu=pjk]'); await quer('pjk'); await p.click('[data-tab=begleiten]'); await quer('pjk begleiten'); assert.match(await p.innerText('main'), /Einführung in Kriterien der Präsentationsprüfung/);
-  await p.click('[data-dialog=sichern]'); await p.fill('#sicherung', s); await p.click('[data-sichern=laden]'); assert.equal(await p.locator('#wahl option').count(), 1);
+  await p.click('[data-dialog=sichern]'); await p.fill('#sicherung', s); await p.click('[data-sichern=laden]'); assert.equal(await p.locator('#wahl option').count(), 2);
   await p.reload(); await p.click('[data-tab=bewerten]'); assert.equal(await p.inputValue('#note0'), '11');
   assert.deepEqual(fehler, []); await c.close();
 })));

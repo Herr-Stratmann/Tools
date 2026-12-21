@@ -14,6 +14,7 @@
     methode: { n: "Methodisches Vorgehen", b: "inhalt", t: ["Das Vorgehen passt zur Fragestellung und wird mit seinen Grenzen begründet.", "Das Vorgehen ist nachvollziehbar. Seine Grenzen werden kaum bedacht.", "Das Vorgehen passt nicht zur Fragestellung oder ist nicht nachvollziehbar."] },
     urteil: { n: "Urteil und Reflexion", b: "inhalt", t: ["Das Urteil ist nach Kriterien begründet und berücksichtigt andere Positionen.", "Ein Urteil liegt vor. Kriterien oder Gegenpositionen sind nur angedeutet.", "Ein begründetes Urteil fehlt."] },
     ki: { n: "Umgang mit Quellen und KI", b: "inhalt", t: ["Quellen und KI-Nutzung sind offengelegt, die Ergebnisse geprüft und eingeordnet.", "Quellen und KI-Nutzung sind genannt, die Prüfung der Ergebnisse bleibt knapp.", "Quellen oder KI-Nutzung sind nicht nachvollziehbar offengelegt."] },
+    sprache: { n: "Sprachliche Leistung in der Zielsprache", b: "inhalt", e: 1, t: ["Die Zielsprache wird sicher, variabel und weitgehend korrekt verwendet.", "Die Zielsprache wird verständlich verwendet. Fehler stören stellenweise.", "Sprachliche Mängel erschweren das Verständnis deutlich."] },
     produkt: { n: "Gestaltung des Produkts", b: "inhalt", t: ["Die Gestaltung macht den Inhalt schneller verständlich und passt zur Zielgruppe.", "Die Gestaltung ist zweckmäßig, lenkt aber stellenweise vom Inhalt ab.", "Die Gestaltung erschwert das Verständnis."] },
     vortrag: { n: "Vorstellung", b: "vorstellung", e: 1, t: ["Die Vorstellung ist frei, klar gegliedert und fachsprachlich sicher.", "Die Vorstellung ist verständlich. Fachsprache oder freies Sprechen sind noch unsicher.", "Die Vorstellung ist schwer nachvollziehbar oder überwiegend abgelesen."] },
     gespraech: { n: "Fachgespräch", b: "vorstellung", e: 1, t: ["Rückfragen werden sicher beantwortet und in größere Zusammenhänge gestellt.", "Rückfragen zum eigenen Thema werden beantwortet. Bei Zusammenhängen ist Hilfe nötig.", "Rückfragen zur eigenen Arbeit können kaum beantwortet werden."] }
@@ -54,7 +55,7 @@
     const pjk = art === "pjk", id = pjk ? "video" : "karte";
     return mitFormat({ art, hj: pjk ? 4 : 2, fach: "geo", thema: pjk ? "Klimaanpassung in unserer Region" : "Natur- und Kulturraum Ahrtal", n: pjk ? 18 : 8, g: pjk ? 3 : 1, nachweise: 2,
       korr: 30, vorb: pjk ? 180 : 120, teilen: 1, runden: 1, berMin: 8, berOrt: "aussen", abOrt: "stunde", sichtWann: "vorher", bew: "danach", bewMin: 12, wochen: pjk ? 18 : 3,
-      abnahme: "", namen: null, ber: {}, noten: {}, eigen: "" }, id);
+      leit: "", mat: "", abl: "", erw: "", uv: "", hinweis: "", abnahme: "", namen: null, ber: {}, noten: {}, eigen: "" }, id);
   }
   function mitFormat(v, id) {
     const f = FORMATE[id];
@@ -109,9 +110,13 @@
     if (v.art === "gkl") {
       if (v.nachweise === 1) add("hinweis", "Bei nur einem Nachweis im Halbjahr bleibt die Klausur Pflicht. Das GKL kommt hinzu, es fällt also keine Korrektur weg.", "VV 14.2.2");
       else add("ok", "Neben dem GKL steht im selben Halbjahr mindestens eine Klausur.", v.hj < 2 ? "APO-GOSt § 14 Abs. 2" : "APO-GOSt § 14 Abs. 4; VV 14.3.3 zu Grundkursen");
+      const F = (welt.Werk.FAECHER || {})[v.fach];
+      if (F && !v.eigen.trim()) add("ok", "Dieses Format ist im Kernlehrplan des Fachs vorgesehen.", F.s ? `KLP ${F.n} ${F.s}` : "Beispiel des Landes für Französisch");
+      if (F && F.regel) add("hinweis", F.regel[0], F.regel[1]);
+      if (F && F.fs) add("hinweis", "Produkt mit Präsentation und Vertiefungsgespräch zählen gleich viel, die Sprache wiegt mehr als der Inhalt. Maßgeblich ist das Bewertungsraster des Landes. Präsentation und Gespräch dauern zusammen in der Regel höchstens 15 Minuten.", "Hinweise zu GKL in den modernen Fremdsprachen, 28.10.2026, S. 2 bis 4");
       if (v.fach === "anders") add("hinweis", "Welche Formate Ihr Fach zulässt, steht im Kernlehrplan Ihres Faches im Kapitel zur Leistungsbewertung.", "APO-GOSt § 14 Abs. 1");
-      if (v.eigen.trim()) add("hinweis", "Ein eigenes Format braucht Beratung in der Lehrerkonferenz, einen Beschluss der Fachkonferenz und die Zustimmung der Schulleitung. Es gehört in den schulinternen Lehrplan und ist der Fachaufsicht anzuzeigen.", v.fach === "geo" ? "KLP Geographie Kap. 3, S. 40 f." : "Für Geographie: KLP Kap. 3, S. 40 f. Bitte im eigenen Kernlehrplan prüfen.");
-      if (v.hj >= 2) add("hinweis", "Das Ergebnis kann später Grundlage der Präsentationsprüfung sein. Lassen Sie Produkt und Quellen aufbewahren.", "KLP Geographie Kap. 4, S. 47");
+      if (v.eigen.trim()) add("hinweis", "Ein eigenes Format braucht Beratung in der Lehrerkonferenz, einen Beschluss der Fachkonferenz und die Zustimmung der Schulleitung. Es gehört in den schulinternen Lehrplan und ist der Fachaufsicht anzuzeigen.", F ? `KLP ${F.n}, Abschnitt zu GKL${F.s ? ", " + F.s : ""}` : "Bitte im Kernlehrplan des Fachs prüfen.");
+      if (v.hj >= 2) add("hinweis", "Das Ergebnis kann später Grundlage der Präsentationsprüfung sein. Lassen Sie Produkt und Quellen aufbewahren.", "Zum Beispiel KLP Geographie Kap. 4, S. 47");
     } else {
       add(v.krit.some(c => KRIT[c.k].b === "vorstellung") && v.krit.some(c => KRIT[c.k].b === "inhalt") ? "ok" : "fehler", "Beim Produkt zählen die fachlich-inhaltliche Qualität und die Vorstellung. Beides muss vorkommen. Mitarbeit und Arbeitsprozess gehören zur Sonstigen Mitarbeit.", "APO-GOSt § 14 Abs. 6; Handreichung Projektkurse S. 17");
       add("hinweis", "Das Produkt muss sich grundsätzlich als Grundlage einer Prüfung im fünften Abiturfach eignen.", "VV 14.3.4");

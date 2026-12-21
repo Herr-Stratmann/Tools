@@ -143,6 +143,18 @@ nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4
   .ps-besch{break-inside:avoid}
   .ps-besch p{margin:3mm 0}
   .ps-sig{margin-top:10mm!important}
+  #print-sheet .ps-sec{display:block!important;margin-top:4mm}
+  #print-sheet .ps-sec h2{font-size:15pt;border:0;margin:3mm 0 2mm}
+  #print-sheet .ps-sec h3{font-size:11.5pt;margin:4mm 0 1mm;break-after:avoid}
+  #print-sheet .ps-sec .card,#print-sheet .ps-sec .st,#print-sheet .ps-sec li,#print-sheet .ps-sec tr{break-inside:avoid}
+  #print-sheet .ps-sec .grid{display:block}
+  #print-sheet .ps-sec .card{border:.5pt solid #777;padding:2mm 3mm;margin:0 0 3mm;background:#fff}
+  #print-sheet .ps-sec table{width:100%;border-collapse:collapse}
+  #print-sheet .ps-sec th,#print-sheet .ps-sec td{border:.5pt solid #777;padding:1.5mm 2.5mm;text-align:left;vertical-align:top}
+  #print-sheet .ps-sec ul.todo,#print-sheet .ps-sec ul.chk{list-style:none;padding-left:0}
+  #print-sheet .ps-sec .src{font-size:9pt;color:#333}
+  #print-sheet .ps-sec a{color:#000;text-decoration:underline}
+  .pdfbar{display:none}
   .ps-fuss{margin-top:8mm;font-size:8.5pt;color:#444;border-top:.5pt solid #888;padding-top:2mm}
 }
 </style>
@@ -743,6 +755,51 @@ function sync(){
 }
 CHIPS.forEach(build);sync();
 var c=$("#wClear");if(c)c.addEventListener("click",function(){setTimeout(sync,0)});
+})();
+</script>
+<script>
+/* PDF-Export je Abschnitt: der sichtbare Abschnitt wird als druckbares Blatt aufbereitet, Speichern als PDF über den Druckdialog des Geräts */
+(function(){
+"use strict";
+var SKIP={karte:1,werkstatt:1};
+function sheet(sec){
+  var orig=[].slice.call(sec.querySelectorAll("input[type=checkbox],select"));
+  var c=sec.cloneNode(true);
+  c.removeAttribute("id");c.className="ps-sec";
+  [].slice.call(c.querySelectorAll("[id]")).forEach(function(e){e.removeAttribute("id")});
+  [].forEach.call(c.querySelectorAll("button,.pdfbar,.pills,[hidden]"),function(e){e.parentNode&&e.parentNode.removeChild(e)});
+  var cl=[].slice.call(c.querySelectorAll("input[type=checkbox],select"));
+  cl.forEach(function(e,i){
+    var o=orig[i],t=document.createElement("span");
+    if(e.tagName==="SELECT"){t.textContent=o?o.options[o.selectedIndex].text:""}
+    else t.textContent=o&&o.checked?"☑ ":"☐ ";
+    e.parentNode.replaceChild(t,e);
+  });
+  [].forEach.call(c.querySelectorAll("details"),function(d){d.setAttribute("open","")});
+  var stand=(document.getElementById("stand")||{}).textContent||"";
+  var w=document.createElement("div");
+  w.innerHTML='<div class="ps-kopf">CJD Christophorusschule Gymnasium Versmold · Oberstufenreform NRW</div>'+
+   '<p class="ps-hinweis">Lesehilfe, keine amtliche Information und keine Rechtsgrundlage. Verbindlich sind APO-GOSt, VV und Kernlehrpläne (Quellen siehe Quellenabschnitt der Seite). Inhaltlicher Stand: '+stand.replace(/[<>&]/g,"")+'. Ausgedruckt am '+new Date().toLocaleDateString("de-DE")+'.</p>';
+  w.appendChild(c);
+  return w.innerHTML;
+}
+function go(sec){
+  var ps=document.getElementById("print-sheet"),t0=document.title;
+  ps.innerHTML=sheet(sec);
+  var h=sec.querySelector("h2");
+  document.title="Oberstufenreform NRW – "+(h?h.textContent:sec.id);
+  var back=function(){document.title=t0;window.removeEventListener("afterprint",back)};
+  window.addEventListener("afterprint",back);
+  window.print();setTimeout(back,3000);
+}
+[].forEach.call(document.querySelectorAll("main>section"),function(sec){
+  if(SKIP[sec.id])return;
+  var h=sec.querySelector("h2");if(!h)return;
+  var p=document.createElement("p");p.className="pdfbar";
+  var b=document.createElement("button");b.type="button";b.className="knopf";b.textContent="Diesen Abschnitt als PDF speichern / drucken";
+  b.addEventListener("click",function(){go(sec)});
+  p.appendChild(b);h.parentNode.insertBefore(p,h.nextSibling);
+});
 })();
 </script>
 </body>

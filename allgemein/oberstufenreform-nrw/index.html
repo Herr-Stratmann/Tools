@@ -127,8 +127,23 @@ nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4
 @media(min-width:1100px){.wk{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start}.wk-live{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;margin-top:0;background:var(--surface);border:1px solid var(--border);padding:var(--space-3)}}
 @media print{
   .kopfleiste,.titel,nav.nav,main,.fuss,.status{display:none!important}
-  #print-sheet{display:block!important}
-  body{font-size:11pt}
+  #print-sheet{display:block!important;color:#000;font-family:var(--font-sans);font-size:10.5pt;line-height:1.35}
+  @page{size:A4;margin:16mm 15mm}
+  body{background:#fff}
+  #print-sheet h1{font-size:18pt;margin:2mm 0 2mm}
+  #print-sheet h2{font-size:12pt;margin:6mm 0 2mm;border-bottom:1.5pt solid #000;padding-bottom:1mm}
+  .ps-kopf{font-size:9pt;color:#444;border-bottom:.5pt solid #888;padding-bottom:2mm}
+  .ps-hinweis{font-size:9.5pt;font-style:italic;margin:0}
+  .ps-tab{width:100%;border-collapse:collapse}
+  .ps-tab th,.ps-tab td{border:.5pt solid #777;padding:1.5mm 2.5mm;text-align:left;vertical-align:top}
+  .ps-tab th{width:36%;font-weight:700;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ps-chk tr{break-inside:avoid}
+  .ps-st{width:17%;font-weight:700;white-space:nowrap}
+  .ps-chk .src{font-size:9pt;color:#333}
+  .ps-besch{break-inside:avoid}
+  .ps-besch p{margin:3mm 0}
+  .ps-sig{margin-top:10mm!important}
+  .ps-fuss{margin-top:8mm;font-size:8.5pt;color:#444;border-top:.5pt solid #888;padding-top:2mm}
 }
 </style>
 <script>document.documentElement.className+=" js"</script>
@@ -317,10 +332,11 @@ nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4
 <h3 style="margin-top:0">Prüfung gegen die Vorgaben</h3>
 <p class="src" id="wSum"></p>
 <div class="wk-btn">
-<button class="knopf knopf--primaer" type="button" id="wPrint">Steckbrief mit Beschlussvorlage drucken / als PDF speichern</button>
+<button class="knopf knopf--primaer" type="button" id="wPrint">Steckbrief mit Beschlussvorlage als PDF speichern / drucken</button>
 <button class="knopf" type="button" id="wCopy">Als Text kopieren</button>
 <button class="knopf" type="button" id="wClear">Zurücksetzen</button>
 <span id="wMsg" role="status"></span>
+<p class="src">PDF: Im Druckdialog „Als PDF speichern“ wählen. Am iPad: Drucken antippen, in der Vorschau mit zwei Fingern aufziehen, dann Teilen-Symbol und „In Dateien sichern“.</p>
 </div>
 <ul class="chk" id="wCheck" aria-live="polite"></ul>
 </aside>
@@ -548,12 +564,50 @@ function wText(){
   return lines.filter(function(x){return x!==null}).join("\n");
 }
 function wRender(){
-  $("#print-sheet").innerHTML="<h1>GKL-Steckbrief und Beschlussvorlage (Arbeitsentwurf)</h1><pre style='white-space:pre-wrap;font:inherit'>"+esc(wText().split("\n").slice(1).join("\n"))+"</pre>";
+  var v=wGet(),L=function(id){var e=$("#"+id);return e.tagName==="SELECT"?e.options[e.selectedIndex].text:e.value};
+  var wk=(v.wFormat&&v.wFormat.indexOf("weiteres|")===0);
+  var rows=[["Phase / Kursart",L("wPhase")+" / "+L("wKurs")],
+   ["Unterrichtsvorhaben",v.wUVfrei||(v.wUV?L("wUV"):"–")],
+   ["Format",v.wFormat?L("wFormat"):"–"],
+   ["Produkt",v.wProdukt||"–"],
+   ["Individual-/Gruppenleistung",L("wForm")],
+   ["Leistungsnachweise im Halbjahr",L("wAnz")],
+   ["Aufwand im Vergleich zur Klausur",L("wAufw")],
+   ["Grundlage für Präsentationsprüfung",L("wPP")],
+   ["Bewertungskriterien",v.wKrit||"–"]];
+  var lab={ok:"erfüllt",bad:"Konflikt",warn:"Prüfen",info:"Hinweis"};
+  var chk=[].map.call(document.querySelectorAll("#wCheck li"),function(li){
+    var c=li.className||"info";
+    return '<tr><td class="ps-st ps-'+esc(c)+'">'+esc(lab[c]||"Hinweis")+'</td><td>'+li.innerHTML+'</td></tr>';
+  }).join("");
+  var today=new Date().toLocaleDateString("de-DE");
+  $("#print-sheet").innerHTML=
+   '<div class="ps-kopf">CJD Christophorusschule Gymnasium Versmold · Oberstufenreform NRW</div>'+
+   '<h1>GKL-Steckbrief und Beschlussvorlage</h1>'+
+   '<p class="ps-hinweis">Arbeitsentwurf für die Fachkonferenz, keine amtliche Vorlage und kein Beschluss. Verbindlich sind APO-GOSt, VV und Kernlehrplan.</p>'+
+   '<h2>Steckbrief</h2><table class="ps-tab">'+rows.map(function(r){return '<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>'}).join("")+'</table>'+
+   '<h2>Prüfung gegen die Vorgaben</h2><table class="ps-tab ps-chk">'+chk+'</table>'+
+   '<div class="ps-besch"><h2>Beschluss der Fachkonferenz</h2>'+
+   '<p>Fach / Fachkonferenz: ______________________________ &nbsp; Datum: ______________</p>'+
+   '<p>☐ Aufnahme des Formats in den schulinternen Lehrplan (KLP Geographie Kap. 3, S. 40 f.)</p>'+
+   '<p>☐ Zeitliche Verortung: Die Schulleitung entscheidet nach Beratung in den Fachkonferenzen und der Lehrerkonferenz über die Grundsätze (VV 14.2.2)</p>'+
+   (wk?'<p>☐ Weiteres Format: vorherige Vorstellung und Beratung in der Lehrerkonferenz, Zustimmung der Schulleitung, Anzeige bei der Fachaufsicht der oberen Schulaufsichtsbehörde (KLP Geographie Kap. 3, S. 40 f.)</p>':'')+
+   '<p>Beschlossen: &nbsp; ☐ angenommen &nbsp; ☐ geändert &nbsp; ☐ abgelehnt</p>'+
+   '<p class="ps-sig">Unterschrift Fachkonferenzvorsitz: ______________________________</p></div>'+
+   '<p class="ps-fuss">Rechtliche Grundlagen: APO-GOSt (2027) § 14, VV 14; KLP Geographie Kap. 3. Erstellt am '+today+' mit der Orientierungsseite Oberstufenreform NRW (inhaltlicher Stand der Seite: '+esc($("#stand").textContent)+').</p>';
 }
 WIDS.forEach(function(i){var e=$("#"+i);e.addEventListener("input",function(){wCheck();wRender()});e.addEventListener("change",function(){wCheck();wRender()})});
 var saved=store.get("orn_wk");if(saved)WIDS.forEach(function(i){if(saved[i]!==undefined)$("#"+i).value=saved[i]});
 wCheck();wRender();
-$("#wPrint").addEventListener("click",function(){wRender();window.print()});
+$("#wPrint").addEventListener("click",function(){
+  wRender();
+  var t0=document.title;
+  document.title="GKL-Steckbrief Geographie "+new Date().toISOString().slice(0,10);
+  var back=function(){document.title=t0;window.removeEventListener("afterprint",back)};
+  window.addEventListener("afterprint",back);
+  window.print();
+  setTimeout(back,3000);
+});
 $("#wCopy").addEventListener("click",function(){
   var t=wText(),m=$("#wMsg");
   function ok(){m.textContent=" Kopiert."}

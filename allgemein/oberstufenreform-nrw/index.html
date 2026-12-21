@@ -154,6 +154,10 @@ nav.nav a[aria-current]{border-bottom:3px solid var(--cjd-blau);padding-bottom:4
   #print-sheet .ps-sec ul.todo,#print-sheet .ps-sec ul.chk{list-style:none;padding-left:0}
   #print-sheet .ps-sec .src{font-size:9pt;color:#333}
   #print-sheet .ps-sec a{color:#000;text-decoration:underline}
+  #print-sheet .ps-sec details{box-shadow:none;border:0;background:none;padding:0}
+  #print-sheet .ps-sec summary{list-style:none;font-weight:700;margin:3mm 0 1mm}
+  #print-sheet .ps-sec summary::-webkit-details-marker{display:none}
+  #print-sheet .ps-url{font-size:8pt;color:#333;overflow-wrap:anywhere;word-break:break-all}
   .pdfbar{display:none}
   .ps-fuss{margin-top:8mm;font-size:8.5pt;color:#444;border-top:.5pt solid #888;padding-top:2mm}
 }
@@ -776,6 +780,11 @@ function sheet(sec){
     e.parentNode.replaceChild(t,e);
   });
   [].forEach.call(c.querySelectorAll("details"),function(d){d.setAttribute("open","")});
+  /* Im Ausdruck sind Links nicht klickbar: Adresse hinter den Linktext setzen */
+  [].forEach.call(c.querySelectorAll("a[href^=http]"),function(a){
+    var h=a.getAttribute("href");if(a.textContent.trim()===h)return;
+    var u=document.createElement("span");u.className="ps-url";u.textContent=" <"+h+">";a.parentNode.insertBefore(u,a.nextSibling);
+  });
   var stand=(document.getElementById("stand")||{}).textContent||"";
   var w=document.createElement("div");
   w.innerHTML='<div class="ps-kopf">CJD Christophorusschule Gymnasium Versmold · Oberstufenreform NRW</div>'+

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Der erste Jahrgang – die neue Oberstufe im Probelauf</title>
+<meta name="description" content="Ein erfundener Jahrgang durchläuft die neue Oberstufe in NRW. Kolleginnen und Kollegen sehen, was in ihrem Kurs ankommt.">
+<link rel="stylesheet" href="../../assets/cjd.css">
+<style>
+/* Farben und Schrift aus ../../assets/cjd.css. Die Bühne ist dunkelblau, alles andere bleibt weiß und ruhig. */
+:root{--buehne:#0d4e6e;--person:#b9d6e4;--mkp:#7cc4ea;--prod:#dcebb0;--warn:#f7a600}
+html,body{height:100%}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden;font-size:.9375rem;line-height:1.5}
+button{font:inherit;color:inherit}
+.kopf{display:flex;align-items:center;gap:var(--space-4);padding:10px var(--space-4);flex-wrap:wrap}
+.kopf h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.kopf p{margin:0;font-size:.8125rem;color:var(--text-leise)}
+.kopf .rechts{margin-left:auto;display:flex;gap:var(--space-2);align-items:center}
+.wahl{display:inline-flex;border:2px solid var(--cjd-blau);border-radius:var(--radius-sm);overflow:hidden}
+.wahl button{border:0;background:var(--weiss);color:var(--cjd-blau);font-weight:700;font-size:.875rem;min-height:40px;padding:0 14px;cursor:pointer}
+.wahl button+button{border-left:2px solid var(--cjd-blau)}
+.wahl button[aria-pressed=true]{background:var(--cjd-blau);color:var(--weiss)}
+select{font:inherit;font-weight:700;color:var(--cjd-blau);min-height:44px;border:2px solid var(--cjd-blau);border-radius:var(--radius-sm);background:var(--weiss);padding:0 8px;max-width:100%}
+
+.mitte{display:grid;grid-template-columns:minmax(0,1fr) 392px;min-height:0}
+.buehne{background:var(--buehne);color:var(--weiss);display:flex;flex-direction:column;min-width:0;min-height:0}
+.ansage{padding:var(--space-4) var(--space-4) 0;min-height:7.6rem}
+.ansage h2{color:var(--weiss);font-size:clamp(1.25rem,2.1vw,1.75rem);font-weight:700;line-height:1.22;max-width:46ch;text-wrap:balance}
+.ansage p{margin:4px 0 0;font-size:.875rem;color:#d3e5ee}
+.ordnen{display:flex;gap:6px;align-items:center;padding:8px var(--space-4) 0;font-size:.8125rem;color:#d3e5ee;flex-wrap:wrap}
+.ordnen:empty{display:none}
+.ordnen button{background:transparent;border:1px solid #6d9db5;border-radius:var(--radius-sm);min-height:40px;padding:0 12px;color:var(--weiss);cursor:pointer}
+.ordnen button[aria-pressed=true]{background:var(--weiss);color:var(--buehne);border-color:var(--weiss);font-weight:700}
+.feld{position:relative;flex:1;min-height:0;margin:4px var(--space-4) 0}
+.legende{display:flex;gap:16px;flex-wrap:wrap;padding:6px var(--space-4) 10px;font-size:.8125rem;color:#d3e5ee;min-height:36px}
+.legende span{display:inline-flex;align-items:center;gap:6px}
+.legende svg{width:16px;height:16px}
+.p{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .3s;-webkit-tap-highlight-color:transparent}
+.p svg{display:block;width:100%;height:100%;overflow:visible}
+.p .koerper{fill:var(--person);transition:fill .3s}
+.p.matt{opacity:.2}
+.p.an .koerper{fill:var(--weiss)}
+.p.warn .koerper{fill:var(--warn)}
+.p[aria-pressed=true] .ring{stroke:var(--cjd-gruen);stroke-width:3}
+.ring{fill:none;stroke:none}
+.p:focus-visible{outline:2px solid var(--weiss);outline-offset:1px}
+.glabel{position:absolute;left:0;top:0;font-size:.875rem;line-height:1.25;color:var(--weiss);transition:transform .5s;hyphens:auto}
+.glabel b{font-size:1.25rem;font-weight:800;margin-right:6px}
+
+.tafel{border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0}
+.reiter{display:flex;border-bottom:1px solid var(--border)}
+.reiter button{flex:1;background:none;border:0;border-bottom:4px solid transparent;min-height:48px;padding:4px 6px;font-size:.8438rem;line-height:1.2;font-weight:700;color:var(--text-leise);cursor:pointer}
+.reiter button[aria-selected=true]{color:var(--cjd-blau);border-color:var(--cjd-blau)}
+.inhalt{flex:1;overflow:auto;padding:var(--space-4);-webkit-overflow-scrolling:touch}
+.inhalt h3{font-size:1.1875rem;font-weight:700;margin:0 0 var(--space-2)}
+.inhalt h4{color:var(--heading);font-size:.9375rem;margin:var(--space-4) 0 var(--space-2)}
+.inhalt p{margin:0 0 12px}
+.regel{margin:0 0 14px}
+.stelle{display:block;font-size:.8125rem;color:var(--text-leise)}
+.weiter{display:flex;flex-direction:column;gap:10px;margin-top:var(--space-3)}
+.weiter .knopf,.wv .knopf{min-height:44px;white-space:normal}
+.tisch{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 var(--space-3)}
+.tisch div{padding:0 8px 0 0}
+.tisch b{display:block;font-size:2rem;font-weight:800;line-height:1.1;color:var(--heading)}
+.tisch span{font-size:.8125rem;color:var(--text-leise);line-height:1.3;display:block}
+.zeit{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.875rem;margin-bottom:8px}
+.zeit input{width:64px;min-height:40px;font:inherit;text-align:right;border:1px solid var(--schwarz-50);border-radius:var(--radius-sm);padding:0 6px}
+.folgen{width:100%;border-collapse:collapse;font-size:.875rem;margin-bottom:var(--space-3)}
+.folgen th{text-align:left;font-weight:400;padding:5px 8px 5px 0;border-bottom:1px solid var(--schwarz-10);line-height:1.35}
+.folgen thead th{font-size:.8125rem;color:var(--text-leise);text-align:right;white-space:nowrap}
+.folgen thead th:first-child{text-align:left}
+.folgen td{text-align:right;font-weight:800;color:var(--heading);border-bottom:1px solid var(--schwarz-10);font-size:1.0625rem;font-variant-numeric:tabular-nums;padding:5px 0 5px 10px;white-space:nowrap}
+.folgen td.alt{font-weight:400;color:var(--text-leise)}
+.folgen .hoch td:last-child{background:#fff1d1}
+.schalter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-bottom:12px;font-size:.875rem}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button,.vor button{min-height:44px;min-width:44px;padding:0 9px;border:1px solid var(--schwarz-50);background:var(--weiss);border-radius:var(--radius-sm);cursor:pointer;font-size:.8438rem}
+.chips button[aria-pressed=true]{background:var(--cjd-blau);border-color:var(--cjd-blau);color:var(--weiss);font-weight:700}
+.vor{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.wer{font-size:.8125rem;color:var(--text-leise);margin:-4px 0 10px!important}
+.fund{border-top:1px solid var(--border);padding:var(--space-3) 0 var(--space-2)}
+.fund:first-of-type{border-top:0;padding-top:0}
+.fund h4{margin:0 0 4px}
+.lauf{width:100%;table-layout:fixed;hyphens:auto;border-collapse:collapse;font-size:.8125rem;margin-bottom:12px}
+.lauf thead th:first-child{width:30%}
+.lauf th{font-weight:400;text-align:left;padding:4px 4px 4px 0}
+.lauf thead th{color:var(--text-leise);text-align:center;font-size:.75rem;padding:4px 0}
+.lauf td{text-align:center;border-left:1px solid var(--schwarz-10);height:30px;padding:0;white-space:nowrap}
+.lauf tr+tr>*{border-top:1px solid var(--schwarz-10)}
+.lauf td.jetzt{background:var(--blau-10)}
+.lauf td svg{height:14px;width:13px;vertical-align:middle;margin:0 .5px}
+.lauf .m{color:var(--schwarz-50)}
+details summary{cursor:pointer;font-weight:700;color:var(--cjd-blau);min-height:44px;display:flex;align-items:center}
+.ok{list-style:none;padding:0;margin:0;font-size:.8438rem}
+.ok li{padding:5px 0 5px 24px;position:relative;border-top:1px solid var(--schwarz-10)}
+.ok li::before{content:"✓";position:absolute;left:2px;font-weight:800;color:var(--cjd-blau)}
+.ok li.nein::before{content:"✕";color:#b00020}
+
+.strecke{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:1px solid var(--border)}
+.strecke button{background:var(--weiss);border:0;border-right:1px solid var(--schwarz-10);padding:6px 8px 9px;text-align:left;cursor:pointer;display:grid;grid-template-rows:42px auto;gap:4px;border-top:4px solid transparent}
+.strecke button[aria-current=step]{background:var(--blau-10);border-top-color:var(--cjd-blau)}
+.strecke strong{display:block;color:var(--heading);font-size:.9375rem;line-height:1.2}
+.strecke small{font-size:.75rem;color:var(--text-leise);line-height:1.25;display:block}
+.saeule{display:flex;align-items:flex-end;gap:3px;height:42px;font-size:.75rem;line-height:1}
+.saeule i{display:block;width:20px;min-height:2px;border:1px solid var(--blau-900);transition:height .5s}
+.saeule span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%;font-variant-numeric:tabular-nums}
+.sk{background:var(--weiss)}.sg{background:var(--cjd-gruen)}.sm{background:var(--mkp)}.sp{background:var(--prod)}
+
+dialog{border:0;border-radius:var(--radius-sm);padding:0;max-width:min(860px,94vw);width:100%;max-height:90dvh;color:var(--text)}
+dialog::backdrop{background:rgba(13,78,110,.6)}
+.dlg{padding:var(--space-5)}
+.dlg h2{font-size:1.5rem;margin-bottom:var(--space-3)}
+.dlg h3{font-size:1.0625rem;margin:var(--space-4) 0 var(--space-2)}
+.dlg p,.dlg li{max-width:70ch}
+.dlg li{margin-bottom:6px}
+.zu{float:right}
+.wv{width:100%;border-collapse:collapse}
+.wv th,.wv td{border-bottom:1px solid var(--border);padding:8px 10px 8px 0;text-align:left;vertical-align:top;font-size:.875rem}
+.wv td{font-variant-numeric:tabular-nums}
+.wv thead th{color:var(--heading)}
+.wv thead .knopf{display:block;padding-left:0;padding-right:0;text-align:left}
+.nurdruck{display:none}
+
+@media (max-width:1240px) and (min-width:1000px){.mitte{grid-template-columns:minmax(0,1fr) 372px}.kopf .untertitel{display:none}}
+@media (max-width:999px){
+  .mitte{grid-template-columns:1fr;grid-template-rows:minmax(0,54%) minmax(0,1fr)}
+  .tafel{border-left:0;border-top:1px solid var(--border)}
+  .kopf .untertitel{display:none}
+  .strecke button{padding:6px 5px 8px}
+  .ansage{min-height:6.4rem;padding-top:var(--space-3)}
+}
+@page{margin:14mm}
+@media print{
+  html{height:auto;overflow:visible}
+  body{display:block;height:auto;overflow:visible}
+  body>*:not(dialog){display:none!important}
+  dialog[open]{position:static;margin:0;max-width:none;max-height:none;overflow:visible;display:block}
+  .dlg{padding:0}
+  .wv tr{break-inside:avoid}
+  dialog .knopf{display:none}
+  .nurdruck{display:block}
+}
+</style>
+</head>
+<body>
+<header class="kopf">
+  <div>
+    <h1>Der erste Jahrgang</h1>
+    <p><span class="untertitel">Die neue Oberstufe in NRW, durchgespielt, bevor sie beginnt. </span>Keine amtliche Information</p>
+  </div>
+  <div class="rechts">
+    <div class="wahl" role="group" aria-label="Blickwinkel">
+      <button type="button" data-sicht="jahrgang">Ganzer Jahrgang</button>
+      <button type="button" data-sicht="kurs">Mein Kurs</button>
+    </div>
+    <button type="button" class="knopf knopf--still" id="quellenknopf">Quellen und Annahmen</button>
+  </div>
+</header>
+
+<main class="mitte">
+  <section class="buehne" aria-label="Der Jahrgang">
+    <div class="ansage" aria-live="polite"><h2 id="titel"></h2><p id="unter"></p></div>
+    <div class="ordnen" id="ordnen"></div>
+    <div class="feld" id="feld"></div>
+    <div class="legende" id="legende"></div>
+  </section>
+  <aside class="tafel" aria-label="Erklärung">
+    <div class="reiter" role="tablist" id="reiter">
+      <button role="tab" data-tab="gilt">Was gilt</button>
+      <button role="tab" data-tab="wenn">Was wäre, wenn</button>
+      <button role="tab" data-tab="fund">Was man überliest</button>
+    </div>
+    <div class="inhalt" id="inhalt" role="tabpanel" tabindex="0"></div>
+  </aside>
+</main>
+
+<nav class="strecke" id="strecke" aria-label="Halbjahre"></nav>
+
+<dialog id="quellen" aria-labelledby="qh">
+  <div class="dlg">
+    <button class="knopf zu" data-zu>Schließen</button>
+    <h2 id="qh">Quellen und Annahmen</h2>
+    <p>Diese Seite ist keine amtliche Information. Verbindlich ist allein der Wortlaut der Verordnung. Der Jahrgang ist erfunden, seine Zahlen sind keine Prognose für unsere Schule.</p>
+    <h3>Was aus der Verordnung stammt</h3>
+    <p>Alle Regeln mit Paragraf kommen aus der APO-GOSt (2027) und den Verwaltungsvorschriften (VV) dazu. Das Modell baut jede Laufbahn nach diesen Regeln und prüft sie danach noch einmal. Das Ergebnis der Prüfung steht bei jeder Person.</p>
+    <ul>
+      <li><a href="https://bass.schule.nrw/20319.htm" target="_blank" rel="noopener">APO-GOSt (2027) mit Verwaltungsvorschriften, BASS 13-32 Nr. 3.1 und 3.2</a></li>
+      <li><a href="https://recht.nrw.de/gvnrw/2026-s457-1" target="_blank" rel="noopener">Amtliche Verkündung, GV. NRW. 2026 S. 457</a></li>
+      <li><a href="https://www.schulministerium.nrw/weiterentwicklung-der-gymnasialen-oberstufe" target="_blank" rel="noopener">Schulministerium: Weiterentwicklung der gymnasialen Oberstufe</a></li>
+      <li><a href="https://www.schulministerium.nrw/system/files/media/document/file/handreichung_projektkurse_apo-gost_260708.pdf" target="_blank" rel="noopener">Handreichung Projektkurse (PDF)</a> und <a href="https://www.schulministerium.nrw/system/files/media/document/file/handreichung_5_abiturfach_apo-gost_260708.pdf" target="_blank" rel="noopener">Handreichung 5. Abiturfach (PDF)</a></li>
+      <li><a href="https://www.schulentwicklung.nrw.de/lehrplaene/" target="_blank" rel="noopener">Lehrplannavigator mit den neuen Kernlehrplänen</a>, für Geographie: Kapitel 3, S. 40 f.</li>
+    </ul>
+    <h3>Was angenommen ist</h3>
+    <ul>
+      <li>Fächerangebot, Beliebtheit der Fächer und alle Wahlen sind ausgedacht. Vornamen auch.</li>
+      <li>Wer ein weiteres Grundkursfach als 5. Abiturfach hat, erbringt sein GKL im Modell nach Möglichkeit dort. Sonst entscheidet der Zufall.</li>
+      <li>Dürfen GKL in mehreren Halbjahren liegen, verteilt der Zufall sie. Absprachen gegen Häufungen kennt das Modell nicht.</li>
+      <li>Alle hatten in der Sekundarstufe I mindestens vier Jahre eine zweite Fremdsprache. Neu einsetzende Fremdsprachen, bilinguale Fächer, Literatur, Profilklassen, Sport als Abiturfach und Auslandsjahre fehlen.</li>
+      <li>Die Zahl der Kurse folgt überall dem Richtwert 19,5, den die Handreichung Projektkurse (S. 15) als Orientierung nennt.</li>
+      <li>Die Einbringung in Block I (§ 26, § 27) wird nicht geprüft.</li>
+    </ul>
+    <h3>Wo der Text ausgelegt werden muss</h3>
+    <ul>
+      <li>GKL und mündliche Kommunikationsprüfung im selben Halbjahr der Q-Phase: Das Modell schließt das aus, weil dann keine Klausur mehr übrig bliebe (§ 14 Abs. 3 und Abs. 4 Satz 4). Ausdrücklich steht der Fall nur für die EF in der VV (14.4.2).</li>
+      <li>Referenzfach nach Q1: Schriftliche Arbeiten verlangt § 11 Abs. 9 nur für das erste Jahr der Qualifikationsphase. Das Modell setzt sie danach nur fort, wenn eine andere Regel sie fordert.</li>
+    </ul>
+    <h3>Betreuung</h3>
+    <p>Florian Stratmann, CJD Christophorusschule Gymnasium Versmold. Hinweise auf Fehler bitte persönlich. Entstanden mit Claude, einem KI-Modell von Anthropic. Eingaben bleiben in Ihrem Browser. Bitte keine echten Namen eintragen.</p>
+  </div>
+</dialog>
+
+<dialog id="vergleich" aria-labelledby="vh"><div class="dlg" id="vinhalt"></div></dialog>
+
+<script src="modell.js"></script>
+<script>
+"use strict";
+(function () {
+const { HJ, FAECHER, STANDARD } = Modell;
+const $ = s => document.querySelector(s);
+const klon = o => JSON.parse(JSON.stringify(o));
+const zahl = (n, k = 0) => n.toLocaleString("de-DE", { minimumFractionDigits: k, maximumFractionDigits: k });
+const mz = (n, eins, viele) => zahl(n) + " " + (n === 1 ? eins : viele);
+
+const NAMEN = "Ada Adem Aileen Alma Amira Anouk Anton Aras Arian Aurelia Ayla Bela Ben Berat Bilal Bjarne Carla Carlo Celine Charlotte Clara Cem Dalia Damian Daria David Defne Eda Elif Elias Ella Emil Emilia Emre Enno Esra Fabian Farid Felix Fenja Fiete Finja Finn Florentine Frida Friedrich Gesa Greta Hanna Hannes Hatice Helena Henri Hugo Ida Ilias Ilja Inga Isa Ivo Jakob Jana Janne Jasper Jette Joel Johanna Jonas Jonte Josefine Juli Julius Juna Justus Kaan Karla Kian Kilian Klara Konrad Lale Lara Lars Lasse Lea Leander Lennart Leni Leo Leyla Lia Lina Linus Lisbeth Liv Lotta Louis Luca Lukas Luna Mads Maja Malik Malte Marie Marlene Marta Mats Matilda Max Medina Mehmet Merle Mia Mika Mila Milan Mina Mira Moritz Nele Nika Nils Nina Noah Nora Ole Oskar Paul Paula Pelin Pia Piet Rafael Rania Ravi Rieke Romy Rosa Samir Samuel Sara Selin Silas Simon Sina Smilla Sofia Stella Sude Svea Tarek Theo Tilda Till Tim Tom Toni Valentin Vera Viktor Wanda Yara Yasin Yunus Zara Zoe".split(" ");
+
+const STATIONEN = [
+  { kurz: "Heute", zeit: "2026/27", lang: "Schuljahr 2026/27" },
+  { kurz: "EF.1", zeit: "ab Sommer 2027", lang: "Erstes Halbjahr der Einführungsphase, 2027/28" },
+  { kurz: "EF.2", zeit: "2028", lang: "Zweites Halbjahr der Einführungsphase, 2027/28" },
+  { kurz: "Q1.1", zeit: "ab Sommer 2028", lang: "Erstes Halbjahr der Qualifikationsphase, 2028/29" },
+  { kurz: "Q1.2", zeit: "2029", lang: "Zweites Halbjahr der Qualifikationsphase, 2028/29" },
+  { kurz: "Q2.1", zeit: "ab Sommer 2029", lang: "Drittes Halbjahr der Qualifikationsphase, 2029/30" },
+  { kurz: "Q2.2", zeit: "2030", lang: "Viertes Halbjahr der Qualifikationsphase, 2029/30" },
+  { kurz: "Abitur", zeit: "2030", lang: "Abiturprüfung 2030" }
+];
+
+const Z = { sicht: "jahrgang", st: 0, ordnen: null, tab: "gilt", fach: "EK", art: "GK", kurs: 0, person: null, hervor: null,
+  s: klon(STANDARD), varianten: [], minK: 30, minG: 30 };
+const LS = "erster_jahrgang_v1";
+try { const a = JSON.parse(localStorage.getItem(LS)); if (a) for (const k of ["fach", "minK", "minG", "varianten", "s"]) if (a[k] != null) Z[k] = a[k]; } catch (e) {}
+const merke = () => { if (eigene) return; try { localStorage.setItem(LS, JSON.stringify({ fach: Z.fach, minK: Z.minK, minG: Z.minG, varianten: Z.varianten, s: Z.s })); } catch (e) {} };
+
+let J = [], KZ = null;
+function rechne() { J = Modell.jahrgang(Z.s); KZ = Modell.kennzahlen(J); }
+const name = p => NAMEN[(p.i * 67 + Z.s.seed) % NAMEN.length];
+const hj = () => Z.st - 1;
+const F = f => FAECHER[f].name;
+
+/* ---------- Zeichen ---------- */
+const karte = {
+  k: (x, y) => `<rect x="${x + 1}" y="${y}" width="9" height="12" fill="#fff" stroke="#0d4e6e" stroke-width=".8"/>`,
+  g: (x, y) => `<rect x="${x}" y="${y + 1}" width="11" height="11" fill="#96c21c" stroke="#0d4e6e" stroke-width=".8"/>`,
+  m: (x, y) => `<circle cx="${x + 5.5}" cy="${y + 6.5}" r="5.5" fill="#7cc4ea" stroke="#0d4e6e" stroke-width=".8"/>`,
+  p: (x, y) => `<path d="M${x + 5.5} ${y}l6 6.5-6 6.5-6-6.5z" fill="#dcebb0" stroke="#0d4e6e" stroke-width=".8"/>`
+};
+const zeichen = t => `<svg viewBox="-1 -1 13 15" aria-hidden="true">${karte[t](0, 0)}</svg>`;
+const LEG = { k: "Klausur", g: "GKL", m: "Mündliche Kommunikationsprüfung", p: "Produkt im Projektkurs" };
+function figur(karten) {
+  const b = karten.length * 12.5, x0 = 20 - b / 2;
+  return `<svg viewBox="0 0 40 54" aria-hidden="true"><rect class="ring" x="1" y="14" width="38" height="40" rx="3"/>${karten.map((t, i) => karte[t](x0 + i * 12.5 + .7, 0)).join("")}
+  <g class="koerper"><circle cx="20" cy="25" r="8"/><path d="M5 53c0-11 6-17 15-17s15 6 15 17z"/></g></svg>`;
+}
+
+/* ---------- Wer sitzt wo ---------- */
+function kursleute(h) {
+  let l;
+  if (Z.art === "PK") l = h >= 4 ? J.filter(p => !p.ohneRef && p.ref === Z.fach) : [];
+  else l = J.filter(p => Modell.imKurs(p, Z.fach, Z.art, h));
+  const k = Modell.kursZahl(l.length);
+  return { alle: l, k, mein: k ? l.filter((_, i) => i % k === Math.min(Z.kurs, k - 1)) : [] };
+}
+function kurslast(h) {
+  const o = { k: 0, g: 0, m: 0, p: 0 }, m = kursleute(h).mein;
+  if (Z.art === "PK") o.p = m.length;
+  else m.forEach(p => { const x = p.N[h][Z.fach]; if (x) { o.k += x.k; o.g += x.g; o.m += x.m; } });
+  o.n = m.length; return o;
+}
+const wegText = { PK: "Präsentationsprüfung über den Projektkurs", GK: "Präsentationsprüfung über einen Grundkurs", BLL: "Besondere Lernleistung mit Kolloquium" };
+
+function ordnungen() {
+  if (Z.sicht === "kurs") return [];
+  const h = hj();
+  if (Z.st === 0) return [];
+  if (Z.st === 7) return [["weg", "nach 5. Abiturfach"], ["pruef", "nach Fach der Präsentationsprüfung"]];
+  if (h < 2) return [["gkl", "nach Zahl der GKL"], ["gklfach", "nach GKL-Fach"]];
+  if (h < 4) return [["gkl", "nach Zahl der GKL"], ["lk", "nach erstem Leistungskurs"]];
+  if (h === 4) return [["ref", "nach Projektkurs"], ["gkl", "nach Zahl der GKL"]];
+  return [["ref", "nach Projektkurs"]];
+}
+function gruppen() {
+  const h = hj(), nach = (fn, folge, titel) => {
+    const m = new Map(); J.forEach(p => { const k = fn(p); if (!m.has(k)) m.set(k, []); m.get(k).push(p); });
+    const ks = folge ? folge.filter(k => m.has(k)) : [...m.keys()].sort((a, b) => m.get(b).length - m.get(a).length);
+    return ks.map(k => ({ titel: titel(k), leute: m.get(k) }));
+  };
+  if (Z.sicht === "kurs") {
+    if (Z.st === 0) return [{ titel: `wählen ${F(Z.fach)} in der EF`, leute: J.filter(p => p.ef.includes(Z.fach)) }, { titel: "wählen das Fach nicht", leute: J.filter(p => !p.ef.includes(Z.fach)), matt: true }];
+    if (Z.st === 7) {
+      const pos = p => p.ohneRef ? -1 : p.abi.indexOf(Z.fach);
+      return [["schriftliche Prüfung", p => pos(p) >= 0 && pos(p) < 3], ["mündliche Prüfung, 4. Fach", p => pos(p) === 3],
+        ["Präsentationsprüfung, 5. Fach", p => pos(p) === 4 && p.weg !== "BLL"], ["Kolloquium zur Besonderen Lernleistung", p => pos(p) === 4 && p.weg === "BLL"]]
+        .map(([titel, fn]) => ({ titel, leute: J.filter(fn) })).filter(g => g.leute.length);
+    }
+    const m = kursleute(h).mein;
+    if (Z.art === "PK") return m.length ? [{ titel: h === 4 ? "erstes Produkt" : "zweites Produkt", leute: m }] : [];
+    const x = p => p.N[h][Z.fach];
+    return [["geben ein GKL ab", p => x(p) && x(p).g], ["mit mündlicher Kommunikationsprüfung", p => x(p) && x(p).m && !x(p).g],
+      ["schreiben nur Klausur", p => x(p) && !x(p).g && !x(p).m], ["ohne schriftliche Arbeiten", p => !x(p)]]
+      .map(([titel, fn]) => ({ titel, leute: m.filter(fn) })).filter(g => g.leute.length);
+  }
+  if (Z.st === 0) return [{ titel: "", leute: J }];
+  const o = Z.ordnen;
+  const ohne = p => p.ohneRef;
+  if (o === "gkl") return nach(p => p.gkl.filter(g => g.hj === h).length, [0, 1, 2, 3], k => ["kein GKL in diesem Halbjahr", "ein GKL", "zwei GKL", "drei GKL"][k]);
+  if (o === "gklfach") {
+    // Eine Person kann hier nur einmal stehen: gezeigt wird das erste GKL des Halbjahres
+    return nach(p => { const g = p.gkl.find(g => g.hj === h && g.af === 2) || p.gkl.find(g => g.hj === h); return g ? g.f : "–"; }, null, k => k === "–" ? "kein GKL" : F(k));
+  }
+  if (o === "lk") return nach(p => ohne(p) ? "–" : p.lk[0], null, k => k === "–" ? "offen" : F(k));
+  if (o === "ref") return nach(p => ohne(p) ? "–" : p.ref, null, k => k === "–" ? "kein passendes Referenzfach" : "Projektkurs " + F(k));
+  if (o === "weg") return nach(p => ohne(p) ? "–" : p.weg, ["PK", "GK", "BLL", "–"], k => wegText[k] || "offen");
+  if (o === "pruef") return nach(p => ohne(p) ? "–" : p.abi[4], null, k => k === "–" ? "offen" : F(k));
+  return [{ titel: "", leute: J }];
+}
+function kartenVon(p) {
+  const h = hj();
+  if (h < 0 || h > 5) return [];
+  if (Z.sicht === "kurs") {
+    if (Z.art === "PK") return ["p"];
+    const x = p.N[h][Z.fach]; if (!x) return [];
+    return [..."g".repeat(x.g), ..."m".repeat(x.m), ..."k".repeat(x.k)];
+  }
+  const k = p.gkl.filter(g => g.hj === h).map(() => "g");
+  if (h >= 4 && !p.ohneRef) k.push("p");
+  return k;
+}
+
+/* ---------- Bühne ---------- */
+const el = new Map(); let labels = [];
+function stelle() {
+  const feld = $("#feld"), W = feld.clientWidth, H = feld.clientHeight, gs = gruppen();
+  if (!W || !H) return;
+  const LAB = 50, GX = 26, GY = 8;
+  const plan = s => {
+    const fw = s, fh = s * 1.35; let x = 0, y = 0, zh = 0; const r = [];
+    for (const g of gs) {
+      const n = g.leute.length, voll = gs.length === 1;
+      let sp = voll ? Math.floor(W / fw) : Math.max(1, Math.ceil(Math.sqrt(n * (gs.length > 4 ? 1.6 : 1.1) * H / Math.max(H, 300))));
+      const minB = Math.max(1, Math.ceil(Math.min(132, W) / fw)); sp = Math.min(Math.max(sp, minB), Math.max(1, Math.floor(W / fw)));
+      const zl = Math.ceil(n / sp), b = sp * fw, lab = g.titel ? LAB : 0, hh = zl * fh + lab;
+      if (x && x + b > W) { x = 0; y += zh + GY; zh = 0; }
+      r.push({ g, x, y, sp, fw, fh, lab, b }); x += b + GX; zh = Math.max(zh, hh);
+      if (b > W + 1) return null;
+    }
+    return y + zh <= H ? r : null;
+  };
+  let s = 64, r; while (!(r = plan(s)) && s > 12) s -= 1;
+  r = r || [];
+  const da = new Set();
+  labels.forEach(l => l.remove()); labels = [];
+  for (const t of r) {
+    if (t.g.titel) {
+      const l = document.createElement("div"); l.className = "glabel"; l.style.cssText = `transform:translate(${t.x}px,${t.y}px);width:${t.b + 14}px;height:${LAB}px;display:flex;align-items:flex-end;padding-bottom:6px`;
+      l.innerHTML = `<span><b>${t.g.leute.length}</b>${t.g.titel}</span>`; feld.append(l); labels.push(l);
+    }
+    t.g.leute.forEach((p, i) => {
+      da.add(p.i); let e = el.get(p.i);
+      if (!e) {
+        e = document.createElement("button"); e.type = "button"; e.className = "p"; e.dataset.i = p.i;
+        e.style.transform = `translate(${W / 2}px,${H}px)`; e.style.opacity = 0; feld.append(e); el.set(p.i, e); e.getBoundingClientRect();
+      }
+      const kk = kartenVon(p).join(""); if (e.dataset.k !== kk) { e.innerHTML = figur([...kk]); e.dataset.k = kk; }
+      e.setAttribute("aria-label", name(p) + ", " + (t.g.titel || "Jahrgang")); e.hidden = false;
+      e.style.width = t.fw - 3 + "px"; e.style.height = t.fh - 3 + "px"; e.style.opacity = "";
+      e.style.transform = `translate(${t.x + (i % t.sp) * t.fw}px,${t.y + t.lab + Math.floor(i / t.sp) * t.fh}px)`;
+      const hv = Z.hervor && Z.sicht === "jahrgang";
+      e.classList.toggle("matt", !!(t.g.matt || (hv && !Z.hervor.fn(p))));
+      e.classList.toggle("an", !!(hv && Z.hervor.fn(p)));
+      e.classList.toggle("warn", p.ohneRef || p.ohnePlatz.length > 0);
+      e.setAttribute("aria-pressed", Z.person === p.i);
+      e.tabIndex = Z.person === p.i || (Z.person == null && t === r[0] && i === 0) ? 0 : -1;
+    });
+  }
+  el.forEach((e, i) => { if (!da.has(i)) { if (i >= Z.s.n) { e.remove(); el.delete(i); } else e.hidden = true; } });
+}
+$("#feld").addEventListener("click", e => { const b = e.target.closest(".p"); if (!b) return; Z.person = Z.person === +b.dataset.i ? null : +b.dataset.i; male(); $("#inhalt").scrollTop = 0; });
+$("#feld").addEventListener("keydown", e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.classList.contains("p")) return;
+  const l = gruppen().flatMap(g => g.leute).map(p => el.get(p.i)); const n = l[l.indexOf(e.target) + d]; if (n) { e.preventDefault(); n.tabIndex = 0; n.focus(); }
+});
+
+/* ---------- Ansage über der Bühne ---------- */
+function ansage() {
+  const h = hj(), S = STATIONEN[Z.st];
+  if (Z.hervor && Z.sicht === "jahrgang") return [Z.hervor.text(), Z.hervor.hinweis || S.lang];
+  if (Z.sicht === "kurs") {
+    if (Z.st === 0) { const n = J.filter(p => p.ef.includes(Z.fach)).length; return [`${mz(n, "Person wählt", "Personen wählen")} in diesem Durchlauf ${F(Z.fach)}.`, S.lang]; }
+    if (Z.st === 7) { const n = J.filter(p => !p.ohneRef && p.abi.includes(Z.fach)).length; return [`${mz(n, "Abiturprüfung", "Abiturprüfungen")} in ${F(Z.fach)}, alle Kurse zusammen.`, S.lang]; }
+    const o = kurslast(h);
+    if (!o.n) return [Z.art === "LK" ? (h < 2 ? "Leistungskurse beginnen erst mit der Qualifikationsphase." : `In diesem Durchlauf kommt kein Leistungskurs ${F(Z.fach)} zustande.`)
+      : Z.art === "PK" ? (h < 4 ? "Projektkurse beginnen mit Q2.1." : `Niemand hat ${F(Z.fach)} als Referenzfach gewählt.`) : `In ${F(Z.fach)} sitzt in diesem Halbjahr niemand.`, S.lang];
+    if (Z.art === "PK") return [`${mz(o.p, "Produkt", "Produkte")} im Projektkurs ${F(Z.fach)}.`, S.lang];
+    return [`Auf Ihrem Tisch: ${mz(o.k, "Klausur", "Klausuren")}${o.g ? " und " + zahl(o.g) + " GKL" : ""}${o.m ? (o.g ? ", dazu " : " und ") + mz(o.m, "mündliche Prüfung", "mündliche Prüfungen") : ""}.`, S.lang];
+  }
+  if (Z.st === 0) return [`Diese ${zahl(J.length)} gibt es nicht. Aber so ähnlich werden sie 2027 bei uns in der Oberstufe sitzen.`, "Tippen Sie auf eine Person und sehen Sie ihren Weg bis zum Abitur."];
+  if (Z.st === 7) { const pp = J.filter(p => !p.ohneRef).length; return [`${zahl(pp)} Prüfungen im 5. Abiturfach. Zu jeder gehört ein Ausschuss aus drei Lehrkräften.`, S.lang]; }
+  const n = KZ.proHJ[h], z = J.filter(p => p.gkl.filter(g => g.hj === h).length >= 2).length;
+  if (h === 5) return [`${zahl(J.filter(p => !p.ohneRef).length)} zweite Produkte. Klausuren nur noch im 1. bis 3. Abiturfach.`, S.lang];
+  if (h === 4) return [`${zahl(J.filter(p => !p.ohneRef).length)} Produkte im Projektkurs${n ? `, und dazu noch ${zahl(n)} GKL` : ""}.`, S.lang];
+  return [n ? `${zahl(n)} GKL in diesem Halbjahr. ${z ? mz(z, "Person hat", "Personen haben") + " mehr als eines." : "Niemand hat mehr als eines."}` : "In diesem Halbjahr liegt kein GKL.", S.lang];
+}
+
+/* ---------- Tafel: Was gilt ---------- */
+const R = (t, q) => `<p class="regel">${t}<span class="stelle">${q}</span></p>`;
+const GILT = [
+  () => `<h3>Ein Probelauf</h3>
+    <p>Ab Sommer 2027 gilt die neue Oberstufe. Wie sie sich anfühlt, steht in keiner Verordnung. Hier durchläuft ein erfundener Jahrgang alle Halbjahre bis zum Abitur, Regel für Regel.</p>
+    <p>Sie sehen, was in Ihrem Kurs ankommt, und können die Entscheidungen verstellen, die unsere Schule jetzt treffen muss.</p>
+    <div class="weiter"><button class="knopf knopf--primaer" data-los>Halbjahr für Halbjahr ansehen</button>
+    <label>Oder gleich in Ihr Fach: ${fachwahl("startfach", true)}</label></div>
+    <h4>Was schon feststeht</h4>
+    ${R("Die neue Verordnung gilt zuerst für alle, die 2027/28 in die Einführungsphase kommen. Wer früher begonnen hat, macht nach altem Recht weiter.", "APO-GOSt § 45")}
+    ${R("Noch im letzten Halbjahr der Sekundarstufe I werden die Jugendlichen über den neuen Bildungsgang informiert und beraten.", "VV 5.1 Buchstabe a")}
+    ${R("Drei Buchstaben, die überall vorkommen: GKL ist der gleichwertige komplexe Leistungsnachweis. Er zählt wie eine Klausur zum Bereich „Schriftliche Arbeiten“, kann aber auch mündlich oder praktisch sein.", "APO-GOSt § 14 Abs. 1; Kernlehrplan Geographie Kap. 3, S. 40")}`,
+  () => `<h3>Zehn Fächer, drei GKL</h3>
+    ${R("Jede Person belegt durchgehend neun Pflichtfächer und mindestens ein weiteres Fach, alle als Grundkurs.", "APO-GOSt § 8 Abs. 2, 5")}
+    ${R("In jedem der drei Aufgabenfelder ist in der EF ein GKL fällig, in einem Fach mit schriftlichen Arbeiten. Für das gesellschaftswissenschaftliche Feld zählt auch Religionslehre.", "APO-GOSt § 14 Abs. 2")}
+    ${R("Das Fach dafür wählt die Schülerin oder der Schüler selbst.", "VV 14.2.2")}
+    ${R("Deutsch, Mathematik und Fremdsprachen: zwei Nachweise je Halbjahr. In einer Gesellschafts- und einer Naturwissenschaft: einer oder zwei. Das entscheidet die Fachkonferenz.", "APO-GOSt § 14 Abs. 2; VV 14.2.2")}
+    ${R("Klausuren dauern 90 Minuten.", "VV 14.2.1")}`,
+  () => `<h3>Klausur bleibt Pflicht</h3>
+    ${R("Wo ein GKL erbracht wird, muss im selben Halbjahr mindestens eine Klausur geschrieben werden.", "APO-GOSt § 14 Abs. 2")}
+    ${R("Hat die Fachkonferenz nur einen Nachweis beschlossen, ist das die Klausur. Das GKL kommt dann als zweiter hinzu.", "VV 14.2.2")}
+    ${R("In Deutsch und Mathematik wird eine Klausur der EF landeseinheitlich zentral gestellt.", "APO-GOSt § 14 Abs. 2")}
+    ${R("GKL sind als Einzel- oder Gruppenleistung möglich. In der Gruppe zählen beide Anteile, der gemeinsame und der eigene.", "APO-GOSt § 14 Abs. 6")}`,
+  () => `<h3>40 Kurse, ein zweites GKL je Feld</h3>
+    ${R("Zwei Leistungskurse beginnen. Bis zum Abitur belegt jede Person genau 40 Kurse.", "APO-GOSt § 11 Abs. 2, § 12 Abs. 3")}
+    ${R("Von Q1.1 bis Q2.1 ist noch einmal je Aufgabenfeld ein GKL fällig, zusammen also bis zu drei. Nur in Grundkursen.", "APO-GOSt § 14 Abs. 3; VV 14.3.3")}
+    ${R("In allen Fächern mit schriftlichen Arbeiten sind es zwei Nachweise je Halbjahr.", "APO-GOSt § 14 Abs. 3")}
+    ${R("Klausurdauer: Grundkurs 90 Minuten, Leistungskurs 135 Minuten.", "VV 14.3.2")}
+    ${R("In welchen Halbjahren GKL liegen, regelt die Schulleitung in Grundsätzen, nach Beratung in Fachkonferenzen und Lehrerkonferenz.", "VV 14.3.3")}`,
+  () => `<h3>Die Weichen für das 5. Fach</h3>
+    ${R("Das Referenzfach des späteren Projektkurses muss in der EF belegt und in Q1.1 und Q1.2 mit schriftlichen Arbeiten geführt sein.", "APO-GOSt § 11 Abs. 9")}
+    ${R("In den modernen Fremdsprachen ist in einem der ersten drei Halbjahre der Q-Phase eine mündliche Kommunikationsprüfung Pflicht. Das Halbjahr legt die Schule fest.", "APO-GOSt § 14 Abs. 4")}
+    ${R("Höchstens drei Klausuren je Woche sollen es sein, nach Möglichkeit weniger. Am Tag ist höchstens eine erlaubt. Bei der Planung der GKL soll die Klausurbelastung berücksichtigt werden.", "APO-GOSt § 14 Abs. 5; VV 14.5.1")}
+    ${R("GKL sind in der Regel so anzulegen, dass sie später als Ausgangspunkt einer Präsentationsprüfung über den Grundkurs dienen können.", "Implementationspräsentation zu den Kernlehrplänen, Folie 9")}`,
+  () => `<h3>Projektkurs für alle</h3>
+    ${R("Jetzt werden das 3., 4. und 5. Abiturfach festgelegt.", "APO-GOSt § 12 Abs. 3")}
+    ${R("Alle belegen einen Projektkurs mit drei Wochenstunden, angebunden an ein Referenzfach. In jedem der beiden Halbjahre entsteht ein Produkt.", "APO-GOSt § 6 Abs. 1, § 11 Abs. 9, § 14 Abs. 3")}
+    ${R("Spätestens jetzt ist das GKL fällig, das je Aufgabenfeld zwischen Q1.1 und Q2.1 zu erbringen ist.", "APO-GOSt § 14 Abs. 3")}
+    ${R("Klausuren werden länger: Grundkurs 135 Minuten, Leistungskurs 180 Minuten.", "VV 14.3.2")}`,
+  () => `<h3>Unter Abiturbedingungen</h3>
+    ${R("An Klausuren ist nur noch je eine Pflicht, im 1. bis 3. Abiturfach, unter Abiturbedingungen.", "APO-GOSt § 14 Abs. 3; VV 14.3.1")}
+    ${R("Im Projektkurs entsteht das zweite Produkt. Bewertet werden die fachliche Qualität und die Vorstellung des Produkts.", "APO-GOSt § 14 Abs. 3, 6")}
+    ${R("Produkte müssen grundsätzlich als Grundlage für die Prüfung im 5. Abiturfach taugen.", "VV 14.3.4")}
+    ${R("Aufgabe, Leistungsnachweise und Präsentationsform hält der Prüfling im Meldebogen fest, spätestens am letzten Tag der Leistungsbewertung. Danach berät die Fachlehrkraft nicht mehr.", "VV 35.2.2 mit Anlage 21")}`,
+  () => { const n = J.filter(p => !p.ohneRef).length; return `<h3>Fünf Prüfungen</h3>
+    ${R("Drei Fächer schriftlich, das 4. mündlich, das 5. als Präsentationsprüfung oder als Kolloquium zur Besonderen Lernleistung.", "APO-GOSt § 28 Abs. 1")}
+    ${R("Die Präsentationsprüfung dauert 20 bis 30 Minuten: zehn Minuten Präsentation, danach das Fachgespräch. Beide Teile zählen gleich.", "APO-GOSt § 35 Abs. 4, 6")}
+    ${R("Bleibt das Fachgespräch bei drei Punkten oder weniger, kann die Gesamtnote höchstens vier Punkte betragen.", "VV 35.6.1")}
+    ${R("Material für den Vortrag darf mit KI erstellt sein. Bloßes Ablesen wirkt sich auf die Note aus.", "VV 35.5")}
+    <h4>Was das für ${zahl(n)} Prüflinge heißt</h4>
+    <p>${zahl(n * 20 / 60)} bis ${zahl(n * 30 / 60)} Stunden reine Prüfungszeit im 5. Fach. Mit drei Mitgliedern je Ausschuss sind das ${zahl(n)}-mal drei Lehrkräfte, zusammen ${zahl(n * 60 / 60)} bis ${zahl(n * 90 / 60)} Arbeitsstunden. Beratung und Pausen kommen hinzu, Gruppenprüfungen verändern die Rechnung.<span class="stelle">Berechnet aus § 22 Abs. 2, § 35 Abs. 4, § 36 Abs. 4 bei Einzelprüfungen</span></p>`; }
+];
+
+function fachwahl(id, leer) {
+  return `<select id="${id}" aria-label="Fach">${leer ? '<option value="">Fach wählen</option>' : ""}${Object.keys(FAECHER).filter(f => f !== "SP").sort((a, b) => F(a).localeCompare(F(b), "de")).map(f => `<option value="${f}"${!leer && f === Z.fach ? " selected" : ""}>${F(f)}</option>`).join("")}</select>`;
+}
+const spanne = new Map(); let spanneLauf = 0;
+function holeSpanne() {
+  const key = JSON.stringify([Z.fach, Z.s]); if (spanne.has(key)) return spanne.get(key);
+  const id = ++spanneLauf;
+  setTimeout(() => { if (id !== spanneLauf) return; spanne.set(key, Modell.bandbreite(Z.s, Z.fach, 60)); const e = $("#spanne"); if (e) e.innerHTML = spannenText(spanne.get(key)); }, 750);
+  return null;
+}
+const spannenText = b => { const [u, o] = b[hj()]; return `Rechnen Sie nicht mit genau dieser Zahl. In 60 anderen erfundenen Jahrgängen lag die Zahl der GKL je Kurs meist ${u === o ? "bei " + zahl(u) : `zwischen ${zahl(u)} und ${zahl(o)}`}.`; };
+
+function kursTafel() {
+  const h = hj();
+  let t = `<div class="schalter" style="grid-template-columns:1fr">${fachwahl("fach")}<div class="chips" role="group" aria-label="Kursart">
+    ${[["GK", "Grundkurs"], ...(Modell.LK_ANGEBOT[Z.fach] ? [["LK", "Leistungskurs"]] : []), ...(Z.s.ref.includes(Z.fach) ? [["PK", "Projektkurs"]] : [])].map(([k, n]) => `<button data-art="${k}" aria-pressed="${Z.art === k}">${n}</button>`).join("")}</div></div>`;
+  if (Z.st === 0) return t + `<p>Tippen Sie unten auf ein Halbjahr. Dann sehen Sie die Personen, die in Ihrem Kurs sitzen, und was jede von ihnen abgibt.</p>${geo()}`;
+  if (Z.st === 7) return t + `<h3>Ihre Prüflinge</h3><p>Fachprüferin oder Fachprüfer ist in der Regel, wer im letzten Halbjahr unterrichtet hat.<span class="stelle">APO-GOSt § 22 Abs. 4</span></p>
+    ${R("Wer das 5. Fach über den Projektkurs macht, präsentiert auf Grundlage der beiden Produkte. Über den Grundkurs können es GKL, Klausuren oder Teile davon und Leistungen aus der Sonstigen Mitarbeit sein.", "Kernlehrplan Geographie Kap. 4, S. 47; Implementationspräsentation, Folie 10")}`;
+  const l = kursleute(h), o = kurslast(h);
+  if (!o.n) return t;
+  if (l.k > 1) t += `<div class="chips" role="group" aria-label="Kurs" style="margin-bottom:14px">${Array.from({ length: l.k }, (_, i) => `<button data-kurs="${i}" aria-pressed="${Math.min(Z.kurs, l.k - 1) === i}">Kurs ${i + 1}</button>`).join("")}</div>`;
+  if (Z.art === "PK") return t + `<div class="tisch"><div><b>${o.n}</b><span>Personen</span></div><div><b>${o.p}</b><span>Produkte, wenn alle einzeln arbeiten</span></div></div>
+    ${R("Projektkurse, die zu Beginn von Q2 einzurichten sind, laufen bis zum Abitur, auch mit wenigen Teilnehmenden.", "APO-GOSt § 6 Abs. 7")}
+    ${R("Gruppenprodukte sind möglich. Gruppen- und Einzelleistung müssen beide in die Note eingehen.", "APO-GOSt § 14 Abs. 6")}
+    ${R("Die Note entsteht aus Produkt und Sonstiger Mitarbeit, beide gleichwertig.", "Handreichung Projektkurse S. 17")}`;
+  const std = (o.k * Z.minK + (o.g + o.m) * Z.minG) / 60;
+  t += `<div class="tisch"><div><b>${o.n}</b><span>Personen im Kurs</span></div><div><b>${o.k}</b><span>Klausuren im Halbjahr</span></div><div><b>${o.g}</b><span>GKL im Halbjahr</span></div></div>
+    <div class="zeit"><label>Klausur <input type="number" id="minK" min="0" max="240" value="${Z.minK}"> Min.</label><label>GKL <input type="number" id="minG" min="0" max="240" value="${Z.minG}"> Min.</label></div>
+    <p>Mit Ihren Minuten: <strong id="std">${zahl(std, 1)} Stunden</strong> Korrektur und Auswertung.${o.m ? " Mündliche Prüfungen sind wie GKL gerechnet." : ""}<span class="stelle">Die 30 Minuten sind nur ein Startwert. Tragen Sie Ihre Erfahrung ein.</span></p>`;
+  if (Z.art === "GK" && h >= 0 && h < 5) { const b = holeSpanne(); t += `<p id="spanne">${b ? spannenText(b) : "Vergleiche mit 60 anderen Jahrgängen …"}</p>`; }
+  if (Z.art === "LK") t += R("In Leistungskursen gibt es keine GKL. Hier bleibt es bei Klausuren. In modernen Fremdsprachen tritt einmal die mündliche Kommunikationsprüfung an die Stelle einer Klausur.", "VV 14.3.3; APO-GOSt § 14 Abs. 4");
+  else if (o.g) t += R(`${mz(o.g, "Person bereitet", "Personen bereiten")} ein GKL vor, während andere im selben Kurs dafür eine Klausur schreiben. Beides liegt bei Ihnen: GKL nimmt die Kurslehrkraft ab.`, "VV 14.1, 14.2.2, 14.3.3");
+  else if (h === 5) t += R("Eine Klausur schreiben nur noch Personen, die das Fach als 1. bis 3. Abiturfach haben.", "APO-GOSt § 14 Abs. 3");
+  if (o.g) t += R("In Erarbeitung und Korrektur soll ein GKL den Aufwand einer Klausur nicht übersteigen.", "Implementationspräsentation zu den Kernlehrplänen, Folie 9");
+  return t + geo();
+}
+function geo() {
+  if (Z.art !== "GK") return "";
+  if (Z.fach !== "EK") return `<h4>Was als GKL möglich ist</h4><p>Das steht in Kapitel 3 Ihres Kernlehrplans: <a href="https://www.schulentwicklung.nrw.de/lehrplaene/" target="_blank" rel="noopener">Lehrplannavigator</a>. Für Geographie ist es hier schon eingetragen.</p>`;
+  return `<h4>Was in Geographie als GKL möglich ist</h4><p>Mündlich: Präsentation und Disputation, materialbasiertes Fachgespräch.<br>Praktisch: Exkursion planen und durchführen, digitale Karte erstellen und präsentieren, Expertenbefragung durchführen und aufbereiten.<br>Schriftlich: Ausarbeitung zu einer räumlich begrenzten Fragestellung.<span class="stelle">Kernlehrplan Geographie Kap. 3, S. 40</span></p>
+  <p>Weitere Formate kann die Fachkonferenz beschließen, nach Beratung in der Lehrerkonferenz und mit Zustimmung der Schulleitung. Sie gehören in den schulinternen Lehrplan und sind der Fachaufsicht anzuzeigen.<span class="stelle">Kernlehrplan Geographie Kap. 3, S. 40 f.</span></p>`;
+}
+
+/* ---------- Tafel: Person ---------- */
+function personTafel(p) {
+  const pr = Modell.pruefe(p, Z.s), ok = pr.filter(x => x.ok).length, h = hj();
+  let t = `<button class="knopf knopf--klein" data-zurueck style="min-height:44px;margin-bottom:14px">Zurück zum Jahrgang</button><h3>${name(p)}</h3>`;
+  if (p.ohneRef) return t + `<p>In der EF belegt: ${p.ef.map(F).join(", ")}.</p><p><strong>Für ${name(p)} gibt es keinen passenden Projektkurs.</strong> Keines der angebotenen Referenzfächer lässt sich mit den übrigen Pflichten verbinden. Unter „Was wäre, wenn“ können Sie das Angebot erweitern.<span class="stelle">APO-GOSt § 11 Abs. 9</span></p>`;
+  t += `<p>Leistungskurse ${p.lk.map(F).join(" und ")}. Weitere Abiturfächer: ${F(p.abi[2])} schriftlich, ${F(p.abi[3])} mündlich, ${F(p.abi[4])} als 5. Fach. ${wegText[p.weg]}. Projektkurs in ${F(p.ref)}.</p>`;
+  const fs = p.ef.slice().sort((a, b) => (p.abi.indexOf(a) + 1 || 9) - (p.abi.indexOf(b) + 1 || 9));
+  const zelle = (f, i) => {
+    const da = i < 2 || (p.gk[f] && p.gk[f][i < 4 ? 0 : 1]); if (!da) return "";
+    const x = p.N[i][f]; return x ? zeichen("k").repeat(x.k) + zeichen("g").repeat(x.g) + zeichen("m").repeat(x.m) : `<span class="m" title="ohne schriftliche Arbeiten">–</span>`;
+  };
+  const zeile = (n, fn) => `<tr><th scope="row">${n}</th>${HJ.map((_, i) => `<td class="${i === h ? "jetzt" : ""}">${fn(i)}</td>`).join("")}</tr>`;
+  t += `<table class="lauf"><thead><tr><th></th>${HJ.map(x => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>
+    ${fs.map(f => zeile((p.lk.includes(f) ? `<strong>${F(f)}</strong>` : F(f)), i => zelle(f, i))).join("")}
+    ${p.zusatz.map(f => zeile("Zusatzkurs " + F(f), i => i >= 4 ? '<span class="m">–</span>' : "")).join("")}
+    ${zeile("Projektkurs", i => i >= 4 ? zeichen("p") : "")}</tbody></table>
+    <p class="stelle">Fett: Leistungskurs. Strich: belegt, ohne schriftliche Arbeiten.</p>`;
+  if (p.keinFeld.length) t += R(`In ${p.keinFeld.length === 1 ? "einem Aufgabenfeld" : "zwei Aufgabenfeldern"} entfällt das GKL der Q-Phase: Neben den Leistungskursen gibt es dort keinen Grundkurs mit schriftlichen Arbeiten.`, "VV 14.3.3");
+  if (p.ohnePlatz.length) t += `<p><strong>Ein GKL lässt sich mit der eingestellten Festlegung nicht unterbringen.</strong> Im vorgesehenen Halbjahr gibt es kein geeignetes Grundkursfach mit schriftlichen Arbeiten.<span class="stelle">APO-GOSt § 14 Abs. 3, 4; VV 14.3.3</span></p>`;
+  return t + `<details><summary>${ok} von ${pr.length} geprüften Regeln erfüllt</summary><ul class="ok">${pr.map(x => `<li class="${x.ok ? "" : "nein"}">${x.text}<span class="stelle">${x.stelle.startsWith("§") ? "APO-GOSt " : ""}${x.stelle}</span></li>`).join("")}</ul></details>`;
+}
+
+/* ---------- Tafel: Was wäre, wenn ---------- */
+const Q = [2, 3, 4], AF = { 1: "Sprachen, Kunst, Musik", 2: "Gesellschafts\u00adwissenschaften", 3: "Mathematik, Naturwissenschaften, Technik" };
+const VOREIN = [
+  ["Frei wählbar", { 1: [2, 3, 4], 2: [2, 3, 4], 3: [2, 3, 4] }],
+  ["Feld für Feld", { 1: [2], 2: [3], 3: [4] }],
+  ["Alles in Q1.2", { 1: [3], 2: [3], 3: [3] }],
+  ["Q2.1 bleibt frei", { 1: [2, 3], 2: [2, 3], 3: [2, 3] }]
+];
+const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const FOLGEN = [
+  ["Meiste GKL in einem Halbjahr der Q-Phase", k => Math.max(...k.proHJ.slice(2)), 1],
+  ["Personen mit mehreren GKL im selben Halbjahr der Q-Phase", k => k.doppel, 1],
+  ["Personen, die in Q2.1 ein GKL neben dem ersten Produkt haben", k => k.q21, 1],
+  ["Höchste Zahl GKL je Kurs, im Schnitt des Fachs", k => k.spitze.wert, 1],
+  ["Personen, die ihr Wunschfach für ein GKL nicht nehmen können", k => k.ausgewichen, 1],
+  ["Personen, deren GKL sich nicht unterbringen lässt", k => k.ohnePlatz, 1],
+  ["Personen ohne passenden Projektkurs", k => k.ohneRef, 1],
+  ["Zusätzliche Nachweise in der EF", k => k.extra, 1]
+];
+function basis() { return Modell.kennzahlen(Modell.jahrgang(Object.assign(klon(STANDARD), { n: Z.s.n, seed: Z.s.seed }))); }
+function wennTafel() {
+  const b = basis(), s = Z.s, ab = VOREIN.find(v => gleich(v[1], s.q));
+  const reihe = (feld, af, hs) => `<span>${AF[af]}</span><span class="chips">${hs.map(h => `<button data-fenster="${feld},${af},${h}" aria-pressed="${s[feld][af].includes(h)}">${HJ[h]}</button>`).join("")}</span>`;
+  const eine = (k, w, n) => `<button data-setze='${JSON.stringify([k, w])}' aria-pressed="${s[k] === w}">${n}</button>`;
+  return `<h3>Entscheiden, bevor es ernst wird</h3>
+    <p>Verstellen Sie, was die Schule regeln muss. Der Jahrgang reagiert sofort.</p>
+    <table class="folgen"><thead><tr><th>Folgen</th><th scope="col">Startwert</th><th scope="col">Ihre Wahl</th></tr></thead><tbody>
+    ${FOLGEN.map(([n, fn]) => { const x = fn(b), y = fn(KZ); return `<tr class="${y > x + .05 ? "hoch" : ""}"><th scope="row">${n}${fn(KZ) === KZ.spitze.wert && KZ.spitze.f && n.startsWith("Höchste") ? ` (${F(KZ.spitze.f)}, ${HJ[KZ.spitze.hj]})` : ""}</th><td class="alt">${zahl(x)}</td><td>${zahl(y)}</td></tr>`; }).join("")}</tbody></table>
+    <div class="weiter" style="margin:0 0 20px"><button class="knopf knopf--primaer" data-merken>Als Variante merken</button>
+    ${Z.varianten.length ? `<button class="knopf" data-vergleich>${mz(Z.varianten.length, "Variante", "Varianten")} vergleichen</button>` : ""}
+    ${gleich(Object.assign(klon(STANDARD), { n: s.n, seed: s.seed }), s) ? "" : '<button class="knopf knopf--still" data-reset>Auf Startwerte zurücksetzen</button>'}</div>
+
+    <h4>Wann liegen die GKL der Q-Phase?</h4>
+    <p class="wer">Schulleitung, nach Beratung in Fachkonferenzen und Lehrerkonferenz. VV 14.3.3</p>
+    <div class="vor chips">${VOREIN.map((v, i) => `<button data-vorein="${i}" aria-pressed="${ab === v}">${v[0]}</button>`).join("")}</div>
+    <div class="schalter">${[1, 2, 3].map(a => reihe("q", a, Q)).join("")}</div>
+    <h4>Und in der EF?</h4>
+    <p class="wer">Schulleitung, nach denselben Beratungen. VV 14.2.2</p>
+    <div class="schalter">${[1, 2, 3].map(a => reihe("ef", a, [0, 1])).join("")}</div>
+    <h4>Wie viele Nachweise je Halbjahr in der EF?</h4>
+    <p class="wer">Jede Fachkonferenz für ihr Fach, hier vereinfacht je Gruppe. APO-GOSt § 14 Abs. 2; VV 14.2.2</p>
+    <div class="schalter"><span>Gesellschaftswissenschaften, Religion</span><span class="chips">${eine("nGW", 1, "einer")}${eine("nGW", 2, "zwei")}</span>
+    <span>Naturwissenschaften, Informatik</span><span class="chips">${eine("nNW", 1, "einer")}${eine("nNW", 2, "zwei")}</span></div>
+    <h4>Wann ist die mündliche Kommunikationsprüfung?</h4>
+    <p class="wer">Die Schule, für moderne Fremdsprachen. APO-GOSt § 14 Abs. 4</p>
+    <div class="schalter"><span>Q-Phase, Pflicht</span><span class="chips">${Q.map(h => eine("mkpQ", h, HJ[h])).join("")}</span>
+    <span>EF, freiwillig</span><span class="chips">${eine("mkpEF", null, "keine")}${eine("mkpEF", 0, "EF.1")}${eine("mkpEF", 1, "EF.2")}</span></div>
+    <h4>In welchen Fächern gibt es Projektkurse?</h4>
+    <p class="wer">Einrichtung durch die Schulleitung, auch in kleinen Oberstufen mindestens zwei Kurse. Handreichung Projektkurse S. 14 f.</p>
+    <div class="chips">${Object.keys(FAECHER).filter(f => f !== "SP").map(f => `<button data-ref="${f}" aria-pressed="${s.ref.includes(f)}" title="${F(f)}">${F(f)}</button>`).join("")}</div>
+    <h4>Der Jahrgang</h4>
+    <div class="schalter"><span>Größe</span><span class="chips"><button data-n="-8" aria-label="kleiner">−</button><button disabled style="border:0;font-weight:800;font-size:1.1rem">${s.n}</button><button data-n="8" aria-label="größer">+</button></span></div>
+    <button class="knopf" data-wuerfeln style="min-height:44px">Anderen Jahrgang würfeln</button>`;
+}
+
+/* ---------- Tafel: Was man überliest ---------- */
+// Beispiele verstellen die Festlegungen nur, solange sie gezeigt werden
+let eigene = null;
+const beispiel = fn => { eigene = klon(Z.s); fn(Z.s); rechne(); };
+function ende() { Z.hervor = null; if (eigene) { Z.s = eigene; eigene = null; rechne(); } }
+const gleichViele = (p, h, n) => p.gkl.filter(g => g.hj === h).length >= n;
+const FUNDE = [
+  { t: "In der EF trifft es jede Person doppelt", x: "Drei GKL, zwei Halbjahre: Mindestens eines der Halbjahre enthält immer zwei GKL. Das lässt sich durch keine Planung vermeiden, nur gut verteilen.", q: "Folgt aus APO-GOSt § 14 Abs. 2", zeig: () => ({ st: 2, ordnen: "gkl", fn: p => gleichViele(p, 1, 2), text: () => `${zahl(J.filter(p => gleichViele(p, 1, 2)).length)} haben hier zwei oder drei GKL. Alle anderen hatten sie in EF.1.` }) },
+  { t: "Ein Nachweis weniger kann einer mehr sein", x: "Beschließt die Fachkonferenz in der EF nur einen Nachweis je Halbjahr, bleibt die Klausur trotzdem Pflicht. Wer dort das GKL macht, hat dann zwei Nachweise, alle anderen einen.", q: "VV 14.2.2", knopf: "Zeigen mit nur einem Nachweis", zeig: () => { beispiel(s => { s.nGW = 1; s.nNW = 1; }); return { st: 1, ordnen: "gkl", hinweis: "Beispiel: Fachkonferenzen beschließen einen Nachweis je Halbjahr. Hervorgehoben sind die Betroffenen in EF.1.", fn: p => p.gkl.some(g => g.hj === 0 && g.f !== "D" && g.f !== "M" && !FAECHER[g.f].fs), text: () => `${zahl(KZ.extra)}-mal kommt in der EF ein GKL zur einzigen Klausur hinzu.` }; } },
+  { t: "GKL und mündliche Prüfung vertragen sich nicht", x: "In der Q-Phase gibt es je Fach zwei Nachweise, und je Halbjahr muss einer eine Klausur sein. Liegt die mündliche Kommunikationsprüfung im selben Halbjahr, ist für ein GKL in Englisch oder Französisch kein Platz mehr.", q: "Folgt aus APO-GOSt § 14 Abs. 3 und 4. Für die EF regelt es VV 14.4.2 anders.", knopf: "Zeigen mit beidem in Q1.2", zeig: () => { beispiel(s => { s.mkpQ = 3; s.q = klon(STANDARD.q); s.q[1] = [3]; }); return { st: 4, ordnen: "gkl", hinweis: "Beispiel: Mündliche Prüfung und GKL im ersten Aufgabenfeld liegen beide in Q1.2.", fn: p => p.ausgewichen || p.ohnePlatz.length, text: () => `${zahl(KZ.ausgewichen)} müssen auf ein anderes Fach ausweichen. ${KZ.ohnePlatz ? zahl(KZ.ohnePlatz) + " finden gar keines (orange)." : ""}` }; } },
+  { t: "Nicht alle machen drei GKL in der Q-Phase", x: "Wer in einem Aufgabenfeld neben den Leistungskursen keinen Grundkurs mit schriftlichen Arbeiten hat, macht dort keines. Das trifft besonders oft die Gesellschaftswissenschaften, denn dort ist ein schriftlicher Grundkurs nicht von vornherein vorgeschrieben.", q: "VV 14.3.3; APO-GOSt § 14 Abs. 3", zeig: () => ({ st: 3, ordnen: "lk", fn: p => p.keinFeld.length, text: () => `${zahl(J.filter(p => p.keinFeld.length).length)} von ${zahl(J.length)} haben in mindestens einem Feld kein GKL.` }) },
+  { t: "Das 5. Abiturfach entscheidet sich mit der ersten Wahl", x: "Festgelegt wird es zu Beginn von Q2.1. In Frage kommen aber nur Fächer, die in der EF belegt und spätestens ab dem ersten Jahr der Q-Phase schriftlich geführt wurden. Ausgenommen ist die Besondere Lernleistung. Beratung im Frühjahr 2027 ist deshalb schon Abiturberatung.", q: "APO-GOSt § 11 Abs. 9, § 12 Abs. 3, 4", zeig: () => ({ st: 7, ordnen: "pruef", fn: () => true, text: () => "Jedes dieser Prüfungsfächer stand schon in der EF auf dem Wahlbogen." }) },
+  { t: "Q2.1 wird voll", x: "Der Projektkurs beginnt, das erste Produkt entsteht, die Klausuren werden länger, und ein noch offenes GKL ist spätestens jetzt fällig.", q: "APO-GOSt § 11 Abs. 9, § 14 Abs. 3; VV 14.3.2", zeig: () => ({ st: 5, ordnen: "gkl", fn: p => gleichViele(p, 4, 1), text: () => `${zahl(KZ.q21)} haben in Q2.1 ein GKL und ein Produkt zugleich.` }) },
+  { t: "Ein Projektkurs in einem Leistungskursfach führt nicht ins 5. Fach", x: "Die fünf Abiturfächer müssen verschieden sein. Wer den Projektkurs an ein Leistungskursfach anbindet, braucht für das 5. Fach einen anderen Weg.", q: "APO-GOSt § 12 Abs. 1; VV 11.9", zeig: () => ({ st: 5, ordnen: "ref", fn: p => !p.ohneRef && p.lk.includes(p.ref), text: () => { const n = J.filter(p => !p.ohneRef && p.lk.includes(p.ref)).length; return n ? `${mz(n, "Person hat", "Personen haben")} den Projektkurs im Leistungskursfach.` : "In diesem Jahrgang kommt der Fall nicht vor."; } }) }
+];
+function fundTafel() {
+  return `<h3>Sieben Stellen, die erst beim Durchspielen auffallen</h3>` + FUNDE.map((f, i) => `<div class="fund"><h4>${f.t}</h4><p>${f.x}<span class="stelle">${f.q}</span></p><button class="knopf knopf--klein" style="min-height:44px" data-fund="${i}">${f.knopf || "Im Jahrgang zeigen"}</button></div>`).join("");
+}
+
+/* ---------- Leiste ---------- */
+function strecke() {
+  const d = HJ.map((_, h) => {
+    if (Z.sicht === "kurs") { const o = kurslast(h); return [["sk", o.k], ["sg", o.g], ["sm", o.m], ["sp", o.p]]; }
+    return [["sg", KZ.proHJ[h]], ["sp", h >= 4 ? J.filter(p => !p.ohneRef).length : 0]];
+  });
+  const max = Math.max(10, ...d.flat().map(x => x[1]));
+  $("#strecke").innerHTML = STATIONEN.map((s, i) => {
+    const w = i > 0 && i < 7 ? d[i - 1].filter(x => x[1]) : [];
+    return `<button type="button" data-st="${i}"${Z.st === i ? ' aria-current="step"' : ""}><span class="saeule">${w.map(([c, n]) => `<span>${n}<i class="${c}" style="height:${Math.max(2, n / max * 27)}px"></i></span>`).join("")}</span><span><strong>${s.kurz}</strong><small>${s.zeit}</small></span></button>`;
+  }).join("");
+}
+
+/* ---------- Varianten ---------- */
+const fenster = o => [1, 2, 3].map(a => `${a}: ${o[a].map(h => HJ[h]).join(", ")}`).join("<br>");
+function zeigeVergleich() {
+  const v = Z.varianten.map(x => ({ x, k: Modell.kennzahlen(Modell.jahrgang(Object.assign(klon(x.s), { n: Z.s.n, seed: Z.s.seed }))) }));
+  const zeile = (n, fn) => `<tr><th scope="row">${n}</th>${v.map(o => `<td>${fn(o)}</td>`).join("")}</tr>`;
+  $("#vinhalt").innerHTML = `<button class="knopf zu" data-zu>Schließen</button><h2 id="vh">Varianten im Vergleich</h2>
+    <p>Alle Varianten sind mit demselben erfundenen Jahrgang gerechnet: ${Z.s.n} Personen. Die Zahlen zeigen Unterschiede zwischen den Varianten, keine Prognose.</p>
+    <table class="wv"><thead><tr><th></th>${v.map(o => `<th scope="col">${o.x.name} <button class="knopf knopf--still knopf--klein" data-weg="${o.x.name}">Entfernen</button></th>`).join("")}</tr></thead><tbody>
+    ${zeile("GKL in der EF, je Aufgabenfeld", o => fenster(o.x.s.ef))}${zeile("GKL in der Q-Phase, je Aufgabenfeld", o => fenster(o.x.s.q))}
+    ${zeile("Nachweise je Halbjahr in der EF", o => `Gesellschaftswiss. ${o.x.s.nGW}, Naturwiss. ${o.x.s.nNW}`)}
+    ${zeile("Mündliche Kommunikationsprüfung", o => HJ[o.x.s.mkpQ] + (o.x.s.mkpEF != null ? " und " + HJ[o.x.s.mkpEF] : ""))}
+    ${zeile("Projektkurse", o => o.x.s.ref.map(F).join(", "))}
+    ${FOLGEN.map(([n, fn]) => zeile(n, o => `<strong>${zahl(fn(o.k))}</strong>`)).join("")}</tbody></table>
+    <p style="margin-top:16px">Aufgabenfelder: 1 sprachlich-literarisch-künstlerisch, 2 gesellschaftswissenschaftlich, 3 mathematisch-naturwissenschaftlich-technisch (APO-GOSt § 7). Über die Grundsätze der zeitlichen Verortung entscheidet die Schulleitung nach Beratung in den Fachkonferenzen und der Lehrerkonferenz (VV 14.2.2, 14.3.3).</p>
+    <p class="nurdruck">Der erste Jahrgang, Beratungsgrundlage ohne amtlichen Charakter. Gedruckt am ${new Date().toLocaleDateString("de-DE")}.</p>
+    <button class="knopf knopf--primaer" data-kopie style="min-height:44px">Als Text kopieren</button>
+    <button class="knopf" data-druck style="min-height:44px">Drucken oder als PDF sichern</button>
+    <p id="kopiert" role="status"></p>`;
+  if (!$("#vergleich").open) $("#vergleich").showModal();
+}
+
+async function kopiereVergleich() {
+  const text = z => z.innerText.replace(/\s*Entfernen\s*/g, "").replace(/\s*\n\s*/g, "; ").trim();
+  const inhalt = "Varianten im Vergleich (erfundener Jahrgang, " + Z.s.n + " Personen, keine Prognose, keine amtliche Information)\n"
+    + [...document.querySelectorAll("#vergleich tr")].map(tr => [...tr.children].map(text).join("\t")).join("\n");
+  let ok = false;
+  try { await navigator.clipboard.writeText(inhalt); ok = true; } catch (e) {
+    const t = document.createElement("textarea"); t.value = inhalt; $("#vinhalt").append(t); t.select();
+    try { ok = document.execCommand("copy"); } catch (e2) { /* Hinweis folgt unten */ }
+    t.remove();
+  }
+  $("#kopiert").textContent = ok ? "Kopiert. In Excel eingefügt, bleibt die Tabelle in Spalten." : "Kopieren ist hier gesperrt. Markieren Sie die Tabelle und kopieren Sie sie von Hand.";
+}
+
+/* ---------- Zeichnen ---------- */
+function male() {
+  const o = ordnungen(); if (!o.some(x => x[0] === Z.ordnen)) Z.ordnen = o.length ? o[0][0] : null;
+  if (Z.person != null && Z.person >= J.length) Z.person = null;
+  document.querySelectorAll("[data-sicht]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sicht === Z.sicht));
+  const [t, u] = ansage(); $("#titel").textContent = t; $("#unter").textContent = u;
+  $("#ordnen").innerHTML = o.length > 1 ? "<span>Aufstellen</span>" + o.map(([k, n]) => `<button type="button" data-ordnen="${k}" aria-pressed="${Z.ordnen === k}">${n}</button>`).join("") : "";
+  stelle();
+  const arten = [...new Set(gruppen().flatMap(g => g.leute).flatMap(kartenVon))];
+  $("#legende").innerHTML = ["k", "g", "m", "p"].filter(a => arten.includes(a)).map(a => `<span>${zeichen(a)}${LEG[a]}</span>`).join("") + (KZ.ohnePlatz || KZ.ohneRef ? '<span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="#f7a600"/></svg>geht mit dieser Festlegung nicht auf</span>' : "");
+  document.querySelectorAll("[data-tab]").forEach(b => { const an = Z.person == null && b.dataset.tab === Z.tab; b.setAttribute("aria-selected", an); });
+  const person = Z.person != null && J.find(p => p.i === Z.person);
+  $("#inhalt").innerHTML = person ? personTafel(person) : Z.tab === "wenn" ? wennTafel() : Z.tab === "fund" ? fundTafel() : Z.sicht === "kurs" ? kursTafel() : GILT[Z.st]();
+  strecke();
+}
+const neu = () => { rechne(); merke(); male(); };
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (["sicht", "st", "fenster", "vorein", "setze", "ref", "n", "wuerfeln", "reset", "merken", "vergleich", "fund"].some(k => k in d) || (d.tab && d.tab !== "fund")) ende();
+  const oben = () => { $("#inhalt").scrollTop = 0; };
+  if (d.sicht) { Z.sicht = d.sicht; Z.person = null; if (d.sicht === "kurs") { Z.tab = "gilt"; if (Z.st === 0) Z.st = 1; } male(); oben(); }
+  else if (d.st != null) { Z.st = +d.st; if (Z.person == null && Z.tab === "fund") Z.tab = "gilt"; male(); if (Z.tab === "gilt") oben(); }
+  else if ("los" in d) { Z.st = 1; male(); oben(); }
+  else if (d.ordnen) { Z.ordnen = d.ordnen; male(); }
+  else if (d.tab) { Z.tab = d.tab; Z.person = null; male(); oben(); }
+  else if ("zurueck" in d) { Z.person = null; male(); oben(); }
+  else if (d.art) { Z.art = d.art; Z.kurs = 0; if (d.art === "PK" && Z.st < 5) Z.st = 5; if (d.art === "LK" && Z.st < 3) Z.st = 3; male(); }
+  else if (d.kurs) { Z.kurs = +d.kurs; male(); }
+  else if (d.fenster) { const [f, a, h] = d.fenster.split(","), w = Z.s[f][a], i = w.indexOf(+h); if (i < 0) w.push(+h); else if (w.length > 1) w.splice(i, 1); w.sort(); neu(); }
+  else if (d.vorein) { Z.s.q = klon(VOREIN[+d.vorein][1]); neu(); }
+  else if (d.setze) { const [k, w] = JSON.parse(d.setze); Z.s[k] = w; neu(); }
+  else if (d.ref) { const w = Z.s.ref, i = w.indexOf(d.ref); if (i < 0) w.push(d.ref); else if (w.length > 2) w.splice(i, 1); if (Z.art === "PK" && !w.includes(Z.fach)) Z.art = "GK"; neu(); }
+  else if (d.n) { Z.s.n = Math.min(160, Math.max(40, Z.s.n + +d.n)); neu(); }
+  else if ("wuerfeln" in d) { Z.s.seed = 1 + Math.floor(Math.random() * 40000); Z.person = null; neu(); }
+  else if ("reset" in d) { Z.s = Object.assign(klon(STANDARD), { n: Z.s.n, seed: Z.s.seed }); neu(); }
+  else if ("merken" in d) { const frei = "ABCD".split("").find(x => !Z.varianten.some(v => v.name === "Variante " + x)); if (frei) Z.varianten.push({ name: "Variante " + frei, s: klon(Z.s) }); else { zeigeVergleich(); return; } merke(); male(); }
+  else if ("vergleich" in d) zeigeVergleich();
+  else if (d.weg) { Z.varianten = Z.varianten.filter(v => v.name !== d.weg); merke(); male(); if (Z.varianten.length) zeigeVergleich(); else $("#vergleich").close(); }
+  else if ("kopie" in d) kopiereVergleich();
+  else if ("druck" in d) window.print();
+  else if (d.fund) { const f = FUNDE[+d.fund]; Z.sicht = "jahrgang"; Z.person = null; const z = f.zeig(); Z.st = z.st; Z.ordnen = z.ordnen; Z.hervor = z; merke(); male(); }
+  else if (b.id === "quellenknopf") $("#quellen").showModal();
+  else if ("zu" in d) b.closest("dialog").close();
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if ((t.id === "fach" || t.id === "startfach") && t.value) { Z.fach = t.value; Z.kurs = 0; if (t.id === "startfach") { Z.sicht = "kurs"; Z.st = 1; }
+    if ((Z.art === "LK" && !Modell.LK_ANGEBOT[Z.fach]) || (Z.art === "PK" && !Z.s.ref.includes(Z.fach))) Z.art = "GK"; merke(); male(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id !== "minK" && e.target.id !== "minG") return;
+  Z[e.target.id] = Math.max(0, +e.target.value || 0); merke();
+  const o = kurslast(hj()); $("#std").textContent = zahl((o.k * Z.minK + (o.g + o.m) * Z.minG) / 60, 1) + " Stunden";
+});
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,select,dialog,.p")) return;
+  if (e.key === "ArrowRight" && Z.st < 7) { Z.st++; ende(); male(); }
+  if (e.key === "ArrowLeft" && Z.st > 0) { Z.st--; ende(); male(); }
+});
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(stelle, 120); });
+rechne(); male();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(stelle);
+})();
+</script>
+</body>
+</html>

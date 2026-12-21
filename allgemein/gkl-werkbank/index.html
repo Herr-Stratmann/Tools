@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Die Werkbank – GKL und Projektkurs im Alltag</title>
+<meta name="description" content="GKL und Produkte im Projektkurs planen, begleiten und während der Vorstellung bewerten. Für Lehrkräfte der gymnasialen Oberstufe in NRW.">
+<link rel="stylesheet" href="../../assets/cjd.css">
+<style>
+/* Farben und Schrift aus ../../assets/cjd.css. Das eine große Element ist die Zeitwaage. */
+:root{--z-vorb:#0d4e6e;--z-ber:#2c8cbe;--z-sicht:#96c21c;--z-ab:#b9d6e4;--z-bew:#f7a600}
+body{font-size:.9375rem;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+.rahmen{max-width:1180px;margin:0 auto;padding:0 var(--space-4)}
+.kopf{display:flex;align-items:center;gap:var(--space-3);padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.kopf h1{font-size:1.25rem;font-weight:800}
+.kopf p{margin:0;font-size:.8125rem;color:var(--text-leise)}
+.kopf .rechts{margin-left:auto;display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+.leiste{position:sticky;top:0;z-index:5;background:var(--weiss);border-bottom:1px solid var(--border)}
+.leiste .rahmen{display:flex}
+.leiste button{background:none;border:0;border-bottom:4px solid transparent;min-height:50px;padding:4px 22px;font-weight:700;color:var(--text-leise);cursor:pointer}
+.leiste button[aria-selected=true]{color:var(--cjd-blau);border-color:var(--cjd-blau)}
+main.rahmen{padding-top:var(--space-4);padding-bottom:var(--space-6)}
+h2{font-size:clamp(1.5rem,2.6vw,2.125rem);font-weight:700;line-height:1.2;text-wrap:balance}
+h3{font-size:1.125rem;font-weight:700;margin-bottom:var(--space-2)}
+.vor{margin:6px 0 0;max-width:72ch}
+.quelle{font-size:.8125rem;color:var(--text-leise)}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+
+.waage{margin-top:var(--space-4);display:grid;gap:14px}
+.bahn{display:grid;grid-template-columns:150px minmax(0,1fr) 96px;gap:14px;align-items:center}
+.bahn>b{font-size:.875rem;line-height:1.3;color:var(--heading)}
+.bahn>b small{display:block;font-weight:400;color:var(--text-leise);font-size:.8125rem}
+.bahn>strong{font-size:1.25rem;font-weight:800;color:var(--heading);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bahn>strong.drueber{color:#a03a00}
+.schiene{position:relative;height:52px;background:var(--blau-50)}
+.schiene.klein{height:30px}
+.balken{display:flex;height:100%}
+.balken i{display:block;height:100%;transition:width .45s;border-right:2px solid var(--weiss);min-width:0}
+.deckel{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--schwarz-80);transition:left .45s}
+.zk-vorb{background:var(--z-vorb)}.zk-ber{background:var(--z-ber)}.zk-sicht{background:var(--z-sicht)}.zk-ab{background:var(--z-ab)}.zk-bew{background:var(--z-bew)}.zk-kl{background:var(--schwarz-20)}
+.legende{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.8125rem;margin-left:164px}
+.legende span{display:inline-flex;gap:7px;align-items:center}
+.legende i{width:14px;height:14px;display:block}
+
+.kniff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;text-align:left;background:var(--weiss);border:0;border-top:1px solid var(--border);padding:11px 0;cursor:pointer;min-height:44px}
+.kniff:last-child{border-bottom:1px solid var(--border)}
+.kniff b{display:flex;gap:10px;align-items:center;color:var(--heading)}
+.kniff b::before{content:"";flex:none;width:20px;height:20px;border:2px solid var(--cjd-blau);border-radius:var(--radius-sm)}
+.kniff[aria-pressed=true] b::before{background:var(--cjd-blau) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/14px no-repeat}
+.kniff em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kniff span{grid-column:1/-1;padding-left:30px;font-size:.875rem}
+.kniff[disabled]{cursor:not-allowed;color:var(--text-leise)}
+
+.felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.felder .breit{grid-column:1/-1}
+label,.lab{display:block;font-size:.8438rem;font-weight:700;color:var(--heading);margin-bottom:3px}
+input[type=text],input[type=date],select,textarea{width:100%;min-height:44px;border:1px solid var(--schwarz-50);border-radius:var(--radius-sm);background:var(--weiss);padding:8px 10px;font-size:1rem}
+textarea{line-height:1.45;resize:vertical}
+.st{display:flex;align-items:center;border:1px solid var(--schwarz-50);border-radius:var(--radius-sm);width:max-content;max-width:100%}
+.st button{width:44px;height:44px;border:0;background:var(--blau-10);color:var(--cjd-blau);font-size:1.25rem;font-weight:700;cursor:pointer}
+.st button:disabled{color:var(--schwarz-50);background:var(--schwarz-10);cursor:not-allowed}
+.st output{min-width:78px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;padding:0 6px}
+details{border-top:1px solid var(--border);margin-top:18px}
+details+details{margin-top:0}
+details:last-of-type{border-bottom:1px solid var(--border)}
+summary{cursor:pointer;font-weight:700;color:var(--cjd-blau);padding:12px 0;min-height:44px}
+details>div{padding-bottom:18px}
+.pr{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;margin:0 0 12px;padding:0;list-style:none}
+.pr li{display:contents}
+.pr svg{width:20px;height:20px;margin-top:2px}
+.krit{width:100%;border-collapse:collapse}
+.krit td,.krit th{padding:6px 8px 6px 0;border-bottom:1px solid var(--border);text-align:left;font-size:.875rem;vertical-align:middle}
+.krit label{display:flex;gap:10px;align-items:center;margin:0;color:var(--text);font-weight:400;font-size:.9375rem;min-height:40px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--cjd-blau);flex:none}
+.mini{min-height:40px;border:1px solid var(--schwarz-50);background:var(--weiss);border-radius:var(--radius-sm);padding:0 10px;cursor:pointer;font-size:.875rem;white-space:nowrap}
+.mini[aria-pressed=true]{background:var(--cjd-blau);border-color:var(--cjd-blau);color:var(--weiss);font-weight:700}
+
+.ber{border-top:1px solid var(--border);padding:14px 0;display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px 20px}
+.reihe{display:flex;gap:6px;flex-wrap:wrap}
+.log{margin:8px 0 0;padding:0;list-style:none;font-size:.875rem}
+.log li{padding:3px 0}
+.bewert{display:grid;grid-template-columns:190px minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-4)}
+.liste button{display:block;width:100%;text-align:left;border:0;border-left:4px solid transparent;background:none;padding:9px 10px;min-height:44px;cursor:pointer}
+.liste button[aria-current=true]{border-color:var(--cjd-blau);background:var(--blau-10);font-weight:700}
+.liste small{display:block;color:var(--text-leise);font-weight:400}
+.uhr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.uhr output{font-size:2rem;font-weight:800;color:var(--heading);font-variant-numeric:tabular-nums;min-width:4.2ch}
+.uhr output.vorbei{color:#a03a00}
+.stufe{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,3.1fr);gap:4px 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--schwarz-10)}
+.stufe>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.stufe button{min-height:46px;padding:2px;border:1px solid var(--schwarz-30);background:var(--weiss);border-radius:var(--radius-sm);font-size:.75rem;cursor:pointer;overflow-wrap:anywhere}
+.stufe button[aria-pressed=true]{background:var(--cjd-blau);border-color:var(--cjd-blau);color:var(--weiss);font-weight:700}
+.pkopf{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:20px 0 4px}
+.erg{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 0}
+.erg input{width:190px}
+.fragen{list-style:none;padding:0;margin:0}
+.fragen button{width:100%;text-align:left;border:0;background:none;padding:9px 0;min-height:44px;cursor:pointer}
+.fragen button[aria-pressed=true]{color:var(--text-leise);text-decoration:line-through}
+.blattwahl{display:flex;gap:6px;flex-wrap:wrap;margin:var(--space-4) 0}
+.blatt{border:1px solid var(--border);padding:36px 42px;max-width:820px}
+.blatt h2{font-size:1.5rem;margin-bottom:4px}
+.blatt h3{margin:22px 0 6px;font-size:1.0625rem}
+.blatt p{margin:0 0 8px}
+.blatt table{width:100%;border-collapse:collapse;margin:8px 0}
+.blatt td,.blatt th{border:1px solid var(--schwarz-30);padding:6px 8px;text-align:left;vertical-align:top;font-size:.875rem}
+.blatt th{color:var(--heading)}
+.blatt ol,.blatt ul{margin:0 0 8px;padding-left:22px}
+.seite+.seite{border-top:2px dashed var(--schwarz-30);margin-top:32px;padding-top:32px}
+.leer{height:2rem}
+dialog{border:0;border-radius:var(--radius-sm);padding:var(--space-5);max-width:min(780px,94vw);width:100%;max-height:90dvh;color:var(--text)}
+dialog::backdrop{background:rgba(13,78,110,.6)}
+dialog h2{font-size:1.5rem}
+dialog h3{margin:20px 0 6px}
+dialog li{margin-bottom:6px}
+.zu{float:right}
+#meldung{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--schwarz-80);color:var(--weiss);padding:10px 18px;border-radius:var(--radius-sm);max-width:92vw;z-index:9}
+#meldung:empty{display:none}
+footer.rahmen{border-top:1px solid var(--border);padding-top:16px;padding-bottom:28px;font-size:.8125rem;color:var(--text-leise)}
+@media (max-width:900px){
+  .zwei{grid-template-columns:1fr}
+  .bewert{grid-template-columns:1fr;gap:14px}
+  .liste{display:flex;overflow:auto;gap:4px}.liste button{width:auto;white-space:nowrap;border-left:0;border-bottom:4px solid transparent}
+  .bahn{grid-template-columns:118px minmax(0,1fr) 84px;gap:10px}.legende{margin-left:0}
+  .leiste button{padding:4px 14px}
+}
+@page{margin:16mm}
+@media print{
+  .kopf,.leiste,.nodruck,footer,#meldung,dialog{display:none!important}
+  .rahmen{max-width:none;padding:0}main.rahmen{padding:0}
+  .blatt{border:0;padding:0;max-width:none}
+  .seite+.seite{break-before:page;border:0;margin:0;padding:0}
+  tr,li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="kopf rahmen">
+  <div><h1>Die Werkbank</h1><p>Keine amtliche Information</p></div>
+  <div class="rechts">
+    <select id="wahl" aria-label="Vorhaben wählen" style="width:auto;max-width:230px"></select>
+    <button class="knopf" data-neu="gkl">Neues GKL</button>
+    <button class="knopf" data-neu="pjk">Neuer Projektkurs</button>
+    <button class="knopf knopf--still" data-dialog="sichern">Sichern</button>
+    <button class="knopf knopf--still" data-dialog="quellen">Quellen und Annahmen</button>
+  </div>
+</header>
+<nav class="leiste"><div class="rahmen" role="tablist">
+  <button role="tab" data-tab="planen">Planen</button><button role="tab" data-tab="begleiten">Begleiten</button><button role="tab" data-tab="bewerten">Bewerten</button><button role="tab" data-tab="blaetter">Blätter</button>
+</div></nav>
+<main class="rahmen" id="inhalt"></main>
+<footer class="rahmen">Florian Stratmann, CJD Christophorusschule Gymnasium Versmold. Entstanden mit Claude, einem KI-Modell von Anthropic. Alle Eingaben bleiben in diesem Browser.</footer>
+<div id="meldung" role="status"></div>
+
+<dialog id="sichern" aria-labelledby="sh">
+  <button class="knopf zu" data-zu>Schließen</button><h2 id="sh">Sichern und übertragen</h2>
+  <p>Ihre Eingaben liegen nur in diesem Browser. Er kann sie löschen, zum Beispiel wenn Sie die Seite länger nicht öffnen oder den Verlauf leeren. Kopieren Sie deshalb den Text unten an einen sicheren Ort. Mit demselben Text holen Sie alles auf ein anderes Gerät.</p>
+  <label for="sicherung">Sicherungstext</label><textarea id="sicherung" rows="7" spellcheck="false"></textarea>
+  <p class="reihe" style="margin-top:12px"><button class="knopf knopf--primaer" data-sichern="kopie">Text kopieren</button><button class="knopf" data-sichern="laden">Diesen Text einlesen</button></p>
+  <p>Einlesen ersetzt alles, was jetzt in der Werkbank steht.</p>
+  <h3>Vorhaben löschen</h3>
+  <p><button class="knopf" id="loeschen" data-loeschen>Dieses Vorhaben löschen</button></p>
+</dialog>
+<dialog id="quellen" aria-labelledby="qh">
+  <button class="knopf zu" data-zu>Schließen</button><h2 id="qh">Quellen und Annahmen</h2>
+  <h3>Was vorgegeben ist</h3>
+  <ul>
+    <li><b>Aufwand:</b> GKL haben einen Umfang, der in der Erarbeitung und in der Korrektur den Aufwand von Klausuren nicht übersteigt. Sie werden in der Regel von der Kurslehrkraft allein bewertet und sollen auch im Unterricht durchführbar sein. Implementationspräsentation zum Kernlehrplan Geographie, 06.11.2026, Folie 9. Das ist eine Erläuterung zum Kernlehrplan, kein Verordnungstext.</li>
+    <li><b>Rahmen:</b> <a href="https://bass.schule.nrw/20319.htm" target="_blank" rel="noopener">APO-GOSt</a> § 14 und VV zu § 14, für den Projektkurs auch VV 7.2.</li>
+    <li><b>Formate in Geographie und Umgang mit KI:</b> Kernlehrplan Geographie, Kap. 3, S. 38 bis 41. <a href="https://www.schulentwicklung.nrw.de/lehrplaene/" target="_blank" rel="noopener">Kernlehrpläne aller Fächer</a></li>
+    <li><b>Projektkurs:</b> <a href="https://www.schulministerium.nrw/system/files/media/document/file/handreichung_projektkurse_apo-gost_260708.pdf" target="_blank" rel="noopener">Handreichung Projektkurse</a>, 08.07.2026: Beratung S. 13, Kursheft und Begleitbogen S. 16, Bewertung S. 17, Zeitanteile und Produktbeispiele S. 21 bis 23.</li>
+  </ul>
+  <h3>Was wir angenommen haben</h3>
+  <ul>
+    <li><b>Alle Minuten.</b> Es gibt dafür keine amtlichen Werte. Bitte setzen Sie Ihre eigenen ein. Fest gerechnet sind 2 Minuten Wechsel je Vorstellung, 4 Minuten mehr je weiterer Person in einer Gruppe und 2 Minuten Nacharbeit je Person, wenn Sie während des Gesprächs bewerten. In einer Unterrichtsstunde bleiben 40 von 45 Minuten für Vorstellungen.</li>
+    <li><b>Der Vergleich.</b> Wir stellen die gesamte Arbeit außerhalb des Unterrichts der Korrektur von ebenso vielen Klausuren gegenüber. Die Folie nennt nur Erarbeitung und Korrektur. Unser Maßstab ist also strenger, weil auch Vorbereitung und Beratung mitzählen. Das Erstellen der Klausur zählen wir nicht, denn sie wird für den übrigen Kurs meist trotzdem gebraucht.</li>
+    <li><b>Aufträge, Umfangsgrenzen, Kriterien, Sätze der Rückmeldung und Fragen</b> sind Vorschläge dieser Seite. Verbindlich sind der Kernlehrplan und die Beschlüsse Ihrer Fachkonferenz. Das Thema Ahrtal und das Format Karte stammen aus dem Prüfungsbeispiel des Landes für Geographie, 03.11.2026.</li>
+    <li><b>Die Rechenhilfe zur Note</b> bildet das gewichtete Mittel (14, 11, 8, 5, 2 und 0 Punkte je Stufe). Sie ist keine Vorgabe. Die Note setzen Sie.</li>
+    <li>Die Seitenzahlen der Handreichung sind über eine Textfassung ermittelt und nicht am PDF nachgeschlagen.</li>
+  </ul>
+  <h3>Datenschutz</h3>
+  <p>Bewertungen sind personenbezogene Daten. Verwenden Sie Kürzel statt Namen und klären Sie mit der Schulleitung, ob Sie Leistungsdaten auf diesem Gerät speichern dürfen. Die Seite überträgt nichts.</p>
+</dialog>
+<script src="modell.js"></script>
+<script>
+"use strict";
+const W = Werk, $ = s => document.querySelector(s), KEY = "gkl_werkbank_v1";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const std = m => { const h = Math.floor(m / 60), r = Math.round(m % 60); return h ? h + " Std." + (r ? " " + r : "") : r + " Min."; };
+const mz = (n, e, m) => n + " " + (n === 1 ? e : m);
+let Z = laden() || { v: [W.neu("gkl")], i: 0, tab: "planen" };
+let einheit = 0, blatt = "auftrag", uhr = null, gefragt = new Set(), beiloeschen = false;
+const V = () => Z.v[Z.i];
+
+function gueltig(z) {
+  if (!z || !Array.isArray(z.v) || !z.v.length) return false;
+  return z.v.every(v => { try { return W.FORMATE[v.format] && v.krit.every(c => W.KRIT[c.k]) && v.n > 0 && v.g > 0 && v.auftrag.length === 3 && W.zeit(v).every(x => isFinite(x.m)) && typeof v.eigen === "string" && v.ber && v.noten && (!v.namen || v.namen.every(Array.isArray)); } catch (e) { return false; } });
+}
+function laden() { try { const z = JSON.parse(localStorage.getItem(KEY)); if (gueltig(z)) { z.i = Math.min(z.i | 0, z.v.length - 1); return z; } } catch (e) { /* ohne Speicher läuft die Seite weiter */ } return null; }
+let gemerkt = true;
+function merke() { try { localStorage.setItem(KEY, JSON.stringify(Z)); } catch (e) { if (gemerkt) melde("Dieser Browser speichert nichts. Bitte über „Sichern“ kopieren."); gemerkt = false; } }
+let mt; function melde(t) { $("#meldung").textContent = t; clearTimeout(mt); mt = setTimeout(() => $("#meldung").textContent = "", 4500); }
+const titel = v => (v.art === "gkl" ? "GKL " : "Produkt ") + W.HJ[v.hj] + ": " + (v.thema || "ohne Thema");
+const formatName = v => v.eigen.trim() || W.FORMATE[v.format].n;
+const begonnen = v => Object.keys(v.ber).length > 0 || Object.keys(v.noten).length > 0;
+const einheitName = (v, u) => v.g > 1 || W.teile(v)[u].length > 1 ? "Gruppe " + (u + 1) : W.teile(v)[u][0];
+const datum = (d, plus) => { if (!d) return "Termin folgt"; const x = new Date(d + "T12:00"); x.setDate(x.getDate() + (plus || 0)); return x.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "long", year: "numeric" }); };
+const heute = () => new Date().toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
+
+function steller(k, name, min, max, schritt, einh, sperr) {
+  const w = V()[k];
+  return `<div><span class="lab" id="l-${k}">${name}</span><div class="st" role="group" aria-labelledby="l-${k}"><button data-st="${k}" data-d="${-schritt}" data-min="${min}" data-max="${max}" aria-label="weniger"${w <= min || sperr ? " disabled" : ""}>−</button><output>${w} ${einh}</output><button data-st="${k}" data-d="${schritt}" data-min="${min}" data-max="${max}" aria-label="mehr"${w >= max || sperr ? " disabled" : ""}>+</button></div></div>`;
+}
+const auswahl = (k, name, o) => `<div><label for="f-${k}">${name}</label><select id="f-${k}" data-w="${k}">${o.map(([w, n]) => `<option value="${w}"${String(V()[k]) === String(w) ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>`;
+
+/* ---------- Planen ---------- */
+function planen() {
+  const v = V(), gkl = v.art === "gkl", z = W.zeit(v), aus = W.summe(z, "schreibtisch"), inn = W.summe(z, "stunde"), d = W.deckel(v), sperr = begonnen(v);
+  const faellt = gkl && v.nachweise === 2, max = Math.max(aus, gkl ? d : 0, inn, 1) * 1.04, br = m => (m / max * 100).toFixed(2) + "%";
+  const bahn = ort => z.filter(x => x.ort === ort).map(x => `<i class="zk-${x.k}" style="width:${br(x.m)}" title="${x.n}: ${std(x.m)}"></i>`).join("");
+  const stunden = W.stunden(v).length, diff = aus - d;
+  const kopf = gkl
+    ? (diff > 0 ? `So geplant kostet das GKL ${std(diff)} mehr als die Korrektur der Klausuren.` : `So bleibt das GKL ${diff ? std(-diff) + " " : ""}unter der Korrektur der Klausuren.`)
+    : `So geplant kostet das Produkt ${std(aus)} außerhalb des Unterrichts.`;
+  const vor = gkl
+    ? `Ein GKL soll in der Korrektur nicht mehr Aufwand machen als eine Klausur. <span class="quelle">Implementationspräsentation Geographie, Folie 9.</span> Ob das gelingt, entscheidet sich beim Planen.`
+    : `Für den Projektkurs sind grundsätzlich keine zusätzlichen Ressourcen vorgesehen. <span class="quelle">Handreichung Projektkurse S. 13.</span> Umso wichtiger ist, was in den drei Wochenstunden Platz findet.`;
+  const kn = W.KNIFFE.filter(k => !k.geht || k.geht(v)).map(k => ({ k, an: k.an(v), w: W.wirkung(v, k) })).sort((a, b) => b.w - a.w);
+  const fo = Object.entries(W.FORMATE).filter(([, f]) => f.f === (gkl ? v.fach : "pjk")).map(([k, f]) => [k, f.n + (gkl ? " (" + f.v + ")" : "")]);
+  const SY = { ok: '<path d="M4 10.5l4 4 8-9" fill="none" stroke="#4b8a1c" stroke-width="2.6"/>', hinweis: '<circle cx="10" cy="10" r="8" fill="none" stroke="#006b99" stroke-width="2"/><path d="M10 9v5M10 5.6v1.8" stroke="#006b99" stroke-width="2.2"/>', fehler: '<path d="M10 2l9 16H1z" fill="none" stroke="#a03a00" stroke-width="2"/><path d="M10 8v5M10 14.6v1.6" stroke="#a03a00" stroke-width="2.2"/>' }, WO = { ok: "Erfüllt", hinweis: "Hinweis", fehler: "Fehlt" };
+  return `<h2>${kopf}</h2><p class="vor">${vor}</p>
+  <div class="waage">
+    ${gkl ? `<div class="bahn"><b>${faellt ? "Klausuren, die dafür wegfallen" : "Zum Vergleich: Klausuren"}<small>${v.n} mal ${v.korr} Min.</small></b><div class="schiene"><div class="balken"><i class="zk-kl" style="width:${br(d)}"></i></div></div><strong>${std(d)}</strong></div>` : ""}
+    <div class="bahn"><b>Ihre Arbeit außerhalb des Unterrichts</b><div class="schiene"><div class="balken">${bahn("schreibtisch")}</div>${gkl ? `<span class="deckel" style="left:${br(d)}"></span>` : ""}</div><strong class="${gkl && diff > 0 ? "drueber" : ""}">${std(aus)}</strong></div>
+    <div class="bahn"><b>Im Unterricht<small>${v.abOrt === "stunde" ? mz(stunden, "Unterrichtsstunde", "Unterrichtsstunden") + " für Vorstellungen" : "keine Vorstellungen"}</small></b><div class="schiene klein"><div class="balken">${bahn("stunde")}</div></div><strong>${std(inn)}</strong></div>
+    <div class="legende">${z.filter(x => x.m).map(x => `<span><i class="zk-${x.k}"></i>${x.n} ${std(x.m)}</span>`).join("")}</div>
+  </div>
+  ${gkl && !faellt ? `<p class="vor"><b>Achtung:</b> In Ihrem Fach ist nur ein Nachweis beschlossen. Die Klausur bleibt, das GKL ist zusätzliche Arbeit.</p>` : ""}
+  <div class="zwei">
+    <section><h3>Was am meisten spart</h3>${kn.map(({ k, an, w }) => `<button class="kniff" data-kniff="${k.k}" aria-pressed="${an}"${k.teilung && sperr ? " disabled" : ""}><b>${k.n}</b><em>${an ? "spart " : "würde "}${std(Math.max(0, w))}${an ? "" : " sparen"}</em><span>${k.w}</span></button>`).join("")}
+      <h3 style="margin-top:28px">Was die Vorgaben dazu sagen</h3><ul class="pr">${W.pruefe(v).map(r => `<li><svg viewBox="0 0 20 20" role="img" aria-label="${WO[r.art]}">${SY[r.art]}</svg><div>${r.t} <span class="quelle">${r.q}</span></div></li>`).join("")}</ul></section>
+    <section><h3>Ihr Vorhaben</h3><div class="felder">
+      <div class="breit"><label for="f-thema">Thema</label><input type="text" id="f-thema" data-t="thema" value="${esc(v.thema)}"></div>
+      ${gkl ? auswahl("fach", "Fach", [["geo", "Geographie"], ["anders", "Anderes Fach"]]) : ""}
+      ${auswahl("hj", "Halbjahr", W.HJ.map((n, i) => [i, n]).filter(([i]) => gkl ? i < 5 : i > 3))}
+      <div class="breit">${auswahl("format", gkl ? "Format" : "Produkt", fo)}</div>
+      ${steller("n", gkl ? "Personen mit GKL" : "Personen im Kurs", 1, 32, 1, "", sperr)}${steller("g", "Personen je Gruppe", 1, 5, 1, "", sperr)}
+      ${gkl ? auswahl("nachweise", "Nachweise in diesem Halbjahr", [[2, "zwei"], [1, "nur einer"]].filter(([w]) => w === 2 || v.hj < 2)) : steller("wochen", "Unterrichtswochen", 8, 24, 1, "")}
+      <div><label for="f-abnahme">Erster Vorstellungstermin</label><input type="date" id="f-abnahme" data-w="abnahme" value="${esc(v.abnahme)}"></div>
+      ${sperr ? `<p class="breit quelle" style="margin:0">Personenzahl und Gruppen sind fest, weil schon Beratungen oder Bewertungen eingetragen sind.</p>` : ""}
+    </div>
+    <details data-det="zeit"><summary>Eigene Minuten einsetzen</summary><div class="felder">
+      ${gkl ? steller("korr", "Korrektur je Klausur", 5, 90, 5, "Min.") : ""}${steller("vorb", "Aufgabe vorbereiten", 0, 600, 15, "Min.")}
+      ${steller("dauer", "Vorstellung und Gespräch", 3, 40, 1, "Min.")}${steller("sicht", "Ein Produkt ansehen", 0, 60, 1, "Min.")}
+      ${steller("bewMin", "Bewertung am Schreibtisch", 2, 45, 1, "Min.")}${steller("berMin", "Eine Beratung", 2, 30, 1, "Min.")}
+      ${gkl ? steller("runden", "Beratungen je Gruppe oder Person", 0, 4, 1, "") + steller("wochen", "Wochen für die Bearbeitung", 1, 8, 1, "") : ""}</div></details>
+    <details data-det="auftrag"><summary>Auftrag und Umfangsgrenze anpassen</summary><div>
+      ${["Darstellen (Anforderungsbereich I)", "Erläutern (Anforderungsbereich II)", "Beurteilen (Anforderungsbereich III)"].map((n, i) => `<label for="a${i}" style="margin-top:10px">${n}</label><textarea id="a${i}" rows="2" data-auftrag="${i}">${esc(v.auftrag[i])}</textarea>`).join("")}
+      <label for="f-grenze" style="margin-top:10px">Umfangsgrenze</label><textarea id="f-grenze" rows="2" data-t="grenze">${esc(v.grenze)}</textarea>
+      <label for="f-eigen" style="margin-top:10px">${gkl ? "Eigenes Format, falls keines aus der Liste passt" : "Anderes Produkt, falls keines aus der Liste passt"}</label><input type="text" id="f-eigen" data-t="eigen" value="${esc(v.eigen)}"></div></details>
+    <details data-det="krit"><summary>${mz(v.krit.length, "Kriterium", "Kriterien")} festlegen</summary><div><table class="krit"><tr><th>Kriterium</th><th>Gewicht</th>${v.g > 1 ? "<th>Gilt für</th>" : ""}</tr>${Object.entries(W.KRIT).filter(([k]) => k !== "raum" || v.fach === "geo").map(([k, c]) => { const x = v.krit.find(y => y.k === k); return `<tr><td><label><input type="checkbox" data-krit="${k}"${x ? " checked" : ""}>${c.n}</label></td><td>${x ? `<button class="mini" data-gewicht="${k}" aria-label="Gewicht ändern, jetzt ${x.w}-fach">${x.w}-fach</button>` : ""}</td>${v.g > 1 ? `<td>${x ? `<button class="mini" data-einzeln="${k}">${x.e ? "Einzelne" : "Gruppe"}</button>` : ""}</td>` : ""}</tr>`; }).join("")}</table></div></details></section>
+  </div>`;
+}
+
+/* ---------- Begleiten ---------- */
+const STAND = [["laeuft", "Läuft"], ["hakt", "Hakt"], ["nichts", "Noch nichts da"]];
+const SCHRITTE = ["Fragestellung eingrenzen", "Belege ergänzen", "Umfang kürzen", "Rollen klären", "KI-Nutzung aufschreiben", "Vorstellung proben"];
+function begleiten() {
+  const v = V(), t = W.teile(v), gkl = v.art === "gkl", k = W.takt(v), z = u => (v.ber[u] || []);
+  /* Einträge von heute ändern die Reihenfolge erst morgen, sonst springt die Zeile beim Tippen weg. */
+  const zuletzt = u => { const l = z(u).filter(e => e.h !== heute()); return l.length ? l[l.length - 1].t : 0; };
+  const folge = t.map((_, u) => u).sort((a, b) => zuletzt(a) - zuletzt(b) || a - b);
+  const ohne = t.filter((_, u) => !z(u).length).length;
+  const oben = gkl
+    ? (ohne ? `${mz(ohne, "Beratung steht", "Beratungen stehen")} noch aus.` : "Alle sind mindestens einmal beraten.")
+    : `Mit einer Stunde Beratung je Woche sehen Sie ${v.g > 1 ? "jede Gruppe" : "jede Person"} ${k.alle === 1 ? "jede Woche" : "alle " + k.alle + " Wochen"}.`;
+  return `<h2>${oben}</h2><p class="vor">Oben steht, wer am längsten nicht dran war. Zwei Antippen genügen: wie es läuft und was als Nächstes kommt. ${gkl ? `<span class="quelle">Beratung gehört zur Aufgabe der Fachlehrkraft, VV 14.5.1.</span>` : `<span class="quelle">Die Handreichung sieht fortlaufende Beratung und Rückmeldung vor, S. 13. Grundlage der Dokumentation bleibt das Kursheft, S. 16.</span>`}</p>
+  ${gkl ? "" : plan(v)}
+  <h3 style="margin-top:28px">Beratungen</h3>
+  ${folge.map(u => { const l = z(u), offen = l.length && l[l.length - 1].h === heute() ? l[l.length - 1] : null; return `<div class="ber"><div><label for="nam${u}">${einheitName(v, u) === t[u][0] ? "Kürzel" : "Gruppe " + (u + 1) + ", Kürzel mit Komma"}</label><input type="text" id="nam${u}" data-namen="${u}" value="${esc(t[u].join(", "))}" autocomplete="off"></div>
+    <div><div class="reihe" role="group" aria-label="Stand">${STAND.map(([s, n]) => `<button class="mini" data-stand="${s}" data-u="${u}" aria-pressed="${!!offen && offen.s === s}">${n}</button>`).join("")}</div>
+    ${offen ? `<div class="reihe" style="margin-top:6px" role="group" aria-label="Nächster Schritt">${SCHRITTE.filter(s => v.g > 1 || s !== "Rollen klären").map(s => `<button class="mini" data-schritt="${s}" data-u="${u}" aria-pressed="${offen.n.includes(s)}">${s}</button>`).join("")}</div><input type="text" style="margin-top:6px" data-notiz="${u}" value="${esc(offen.f)}" placeholder="Eigene Notiz" aria-label="Eigene Notiz">` : ""}
+    <ul class="log">${l.filter(e => e !== offen).slice(-3).reverse().map(e => `<li>${esc(e.h)}: ${esc(eintrag(e))}</li>`).join("")}</ul></div></div>`; }).join("")}`;
+}
+const eintrag = e => [(STAND.find(s => s[0] === e.s) || ["", ""])[1], ...e.n, e.f].filter(Boolean).join(". ") + ".";
+const plan = v => `<h3 style="margin-top:28px">Das Halbjahr ${W.HJ[v.hj]} in ${v.wochen} Wochen</h3><table class="krit"><tr><th>Woche</th><th>Element der Strukturobligatorik</th></tr>${W.halbjahr(v).map(r => `<tr><td style="white-space:nowrap">${r.von === r.bis ? r.von : r.von + " bis " + r.bis}</td><td>${r.t.map(i => W.ELEMENTE[i]).join("<br>")}</td></tr>`).join("")}</table><p class="quelle">Elemente nach VV 7.2, dort ohne verbindliche Reihenfolge. Die Verteilung auf Wochen ist ein Vorschlag. Der Anteil des Einstiegs in Q2.1 folgt einem Umsetzungsbeispiel der Handreichung (S. 21 bis 23).</p>`;
+
+/* ---------- Bewerten ---------- */
+const note = (v, u) => v.noten[u] || {};
+function fertig(v, u) { return W.teile(v)[u].every((_, i) => W.rechne(v, u, i).offen === 0); }
+function stufen(v, c, u, p) {
+  const w = c.e ? ((note(v, u).p || {})[p] || {})[c.k] : (note(v, u).g || {})[c.k];
+  return `<div class="stufe"><span>${W.KRIT[c.k].n}${c.w > 1 ? " (" + c.w + "-fach)" : ""}</span><div role="group" aria-label="${W.KRIT[c.k].n}">${W.STUFEN.map((s, i) => `<button data-stufe="${i}" data-k="${c.k}" data-p="${c.e ? p : ""}" aria-pressed="${w === i}">${s[0]}</button>`).join("")}</div></div>`;
+}
+function bewerten() {
+  const v = V(), t = W.teile(v); if (einheit >= t.length) einheit = 0; const u = einheit, fert = t.filter((_, i) => fertig(v, i)).length;
+  const gk = v.krit.filter(c => !c.e), ek = v.krit.filter(c => c.e), gruppe = t[u].length > 1;
+  if (!v.krit.length) return `<h2>Es sind noch keine Kriterien festgelegt.</h2><p class="vor">Wählen Sie im Reiter „Planen“ mindestens ein Kriterium.</p>`;
+  return `<h2>${fert === t.length ? "Alle Bewertungen stehen. Die Rückmeldungen liegen unter „Blätter“." : "Beim Zuhören antippen, danach ist die Rückmeldung geschrieben."}</h2>
+  <div class="bewert"><div class="liste">${t.map((x, i) => `<button data-einheit="${i}" aria-current="${i === u}">${esc(einheitName(v, i))}<small>${fertig(v, i) ? "fertig" : v.noten[i] ? "begonnen" : x.length > 1 ? esc(x.join(", ")) : "offen"}</small></button>`).join("")}</div>
+  <div><div class="uhr"><output id="uhr">0:00</output><button class="knopf knopf--primaer" data-uhr>${uhr ? "Anhalten" : "Zeit starten"}</button><span>geplant: ${W.dauerFuer(v, t[u].length)} Minuten</span></div>
+    ${gk.length ? `<div class="pkopf"><h3>${gruppe ? "Für die ganze Gruppe" : esc(t[u][0])}</h3></div>${gk.map(c => stufen(v, c, u)).join("")}` : ""}
+    ${t[u].map((p, i) => `${gruppe ? `<div class="pkopf"><h3>${esc(p)}</h3></div>` : ""}${ek.map(c => stufen(v, c, u, i)).join("")}${ergebnis(v, u, i)}`).join("")}
+    <label for="bemerkung" style="margin-top:12px">Ein Satz, der in die Rückmeldung soll${gruppe ? " (für alle in der Gruppe)" : ""}</label><textarea id="bemerkung" rows="2" data-bem="${u}">${esc(note(v, u).b)}</textarea>
+    <details data-det="fragen"><summary>Fragen, wenn das Gespräch stockt</summary><div><p>Wer die Arbeit selbst gemacht hat, kann diese Fragen beantworten. Antippen streicht sie durch.</p><ul class="fragen">${W.FRAGEN.map((f, i) => `<li><button data-frage="${i}" aria-pressed="${gefragt.has(i)}">${f}</button></li>`).join("")}</ul></div></details>
+    ${u < t.length - 1 ? `<p style="margin-top:18px"><button class="knopf knopf--primaer" data-einheit="${u + 1}">Weiter zu ${esc(einheitName(v, u + 1))}</button></p>` : ""}
+  </div></div>`;
+}
+function ergebnis(v, u, i) {
+  const r = W.rechne(v, u, i), f = ((note(v, u).p || {})[i] || {}).note || "";
+  return `<div class="erg"><span>${r.wert == null ? "Noch nichts angetippt." : `Rechenhilfe: <b>${W.note(v, r.wert)}</b>${r.offen ? `, ${mz(r.offen, "Kriterium", "Kriterien")} offen` : ""}`}</span><span style="display:flex;gap:8px;align-items:center"><label for="note${i}" style="margin:0">Ihre Note</label><input type="text" id="note${i}" data-note="${i}" value="${esc(f)}" autocomplete="off"></span></div>`;
+}
+
+/* ---------- Blätter ---------- */
+const BLATT = { auftrag: "Auftragsblatt", eigen: "Erklärung zu Eigenanteil und KI", bogen: "Leerer Bewertungsbogen", rueck: "Rückmeldungen", protokoll: "Beratungen" };
+function rueckmeldung(v, u, i) {
+  const n = note(v, u), p = (n.p || {})[i] || {};
+  const zeilen = v.krit.map(c => { const s = c.e ? p[c.k] : (n.g || {})[c.k]; return `<tr><td>${W.KRIT[c.k].n}${W.teile(v)[u].length > 1 ? c.e ? "<br>(einzeln)" : "<br>(Gruppe)" : ""}</td><td>${s == null ? "offen" : W.STUFEN[s][0]}</td><td>${s == null ? "" : W.satz(c.k, s)}</td></tr>`; }).join("");
+  return `<div class="seite"><h2>Rückmeldung für ${esc(W.teile(v)[u][i])}</h2><p>${esc(formatName(v))}<br>${esc(v.thema)}, ${W.HJ[v.hj]}</p><table><tr><th>Kriterium</th><th>Stufe</th><th>Beschreibung</th></tr>${zeilen}</table>${n.b ? `<p>${esc(n.b)}</p>` : ""}<p><b>Note: ${esc(p.note) || "____________"}</b></p><p>Datum, Unterschrift: ______________________________</p></div>`;
+}
+function blattInhalt(v) {
+  const t = W.teile(v), gkl = v.art === "gkl", kopf = `<p>${esc(formatName(v))}<br>${esc(v.thema)}, ${W.HJ[v.hj]}</p>`;
+  if (blatt === "auftrag") { const s = W.stunden(v); return `<div class="seite"><h2>${gkl ? "Gleichwertiger komplexer Leistungsnachweis" : "Produkt im Projektkurs"}</h2>${kopf}
+    <h3>Aufgabe</h3><ol>${v.auftrag.map(a => `<li>${esc(a)}</li>`).join("")}</ol><h3>Umfang</h3><p>${esc(v.grenze)} Was darüber hinausgeht, wird nicht bewertet.</p>
+    <h3>Ablauf</h3><table>${gkl ? `<tr><td>Ausgabe der Aufgabe</td><td>${datum(v.abnahme, -7 * v.wochen)}</td></tr>${v.runden ? `<tr><td>Beratung</td><td>${v.abnahme ? "ab " : ""}${datum(v.abnahme, -Math.round(3.5 * v.wochen))}</td></tr>` : ""}` : ""}<tr><td>Vorstellung</td><td>${v.abnahme ? "ab " : ""}${datum(v.abnahme)}, je ${v.g > 1 ? "Gruppe" : "Person"} etwa ${W.dauerFuer(v, v.g)} Minuten mit Gespräch</td></tr></table>
+    ${v.abOrt === "stunde" ? `<table><tr><th>Stunde</th><th>Reihenfolge</th></tr>${s.map((x, i) => `<tr><td>${i + 1}</td><td>${x.map(u => esc(einheitName(v, u))).join(", ")}</td></tr>`).join("")}</table>` : ""}
+    <h3>Danach wird bewertet</h3><ul>${v.krit.map(c => `<li>${W.KRIT[c.k].n}${c.w > 1 ? ", zählt " + c.w + "-fach" : ""}${v.g > 1 ? c.e ? " (jede Person einzeln)" : " (ganze Gruppe)" : ""}</li>`).join("")}</ul>
+    <h3>Quellen und KI</h3><p>Geben Sie alle Quellen an. Wenn Sie KI nutzen, geben Sie an, wofür, und wie Sie das Ergebnis geprüft haben. Rechnen Sie im Gespräch mit Fragen dazu.</p>
+    <h3>Aufbewahren</h3><p>Bewahren Sie das Ergebnis und die Quellen auf.${v.hj >= 2 ? " Es kann Grundlage Ihrer Präsentationsprüfung im fünften Abiturfach werden." : ""}</p></div>`; }
+  if (blatt === "eigen") return `<div class="seite"><h2>Erklärung zu Eigenanteil, Quellen und KI</h2>${kopf}<p>Name: ______________________________</p>
+    ${v.g > 1 ? `<h3>Mein Anteil an der Gruppenarbeit</h3><table>${'<tr><td class="leer">&nbsp;</td></tr>'.repeat(3)}</table>` : ""}
+    <h3>So habe ich KI genutzt</h3><table><tr><th>Werkzeug</th><th>Wofür</th><th>Was ich geprüft oder verworfen habe</th></tr>${'<tr><td class="leer">&nbsp;</td><td></td><td></td></tr>'.repeat(4)}</table><p>☐ Ich habe keine KI genutzt.</p>
+    <h3>Wichtigste Quellen</h3><table>${'<tr><td class="leer">&nbsp;</td></tr>'.repeat(4)}</table><p>Ich habe alle verwendeten Quellen und Hilfsmittel vollständig angegeben.</p><p>Datum, Unterschrift: ______________________________</p></div>`;
+  if (blatt === "bogen") return `<div class="seite"><h2>Bewertungsbogen</h2>${kopf}<p>${v.g > 1 ? "Gruppe" : "Name"}: ______________________________</p><table><tr><th>Kriterium</th>${W.STUFEN.map(s => `<th>${s[0]}</th>`).join("")}</tr>${v.krit.map(c => `<tr><td>${W.KRIT[c.k].n}${c.w > 1 ? " (" + c.w + "-fach)" : ""}${v.g > 1 ? c.e ? ", einzeln" : ", Gruppe" : ""}</td>${"<td></td>".repeat(6)}</tr>`).join("")}</table>
+    <h3>Woran man die Stufen erkennt</h3><table><tr><th></th><th>sehr gut, gut</th><th>befriedigend, ausreichend</th><th>mangelhaft, ungenügend</th></tr>${v.krit.map(c => `<tr><td>${W.KRIT[c.k].n}</td>${W.KRIT[c.k].t.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  if (blatt === "rueck") { const r = t.flatMap((x, u) => v.noten[u] ? x.map((_, i) => rueckmeldung(v, u, i)) : []); return r.join("") || `<p>Noch keine Bewertung eingetragen. Unter „Bewerten“ tippen Sie die Stufen an, dann steht hier für jede Person ein fertiges Blatt.</p>`; }
+  const r = t.map((x, u) => (v.ber[u] || []).map(e => `<tr><td>${esc(x.join(", "))}</td><td>${esc(e.h)}</td><td>${esc(eintrag(e))}</td></tr>`).join("")).join("");
+  return r ? `<div class="seite"><h2>Beratungen</h2>${kopf}<table><tr><th>Wer</th><th>Wann</th><th>Stand und nächster Schritt</th></tr>${r}</table></div>` : `<p>Noch keine Beratung eingetragen.</p>`;
+}
+function blaetter() {
+  const v = V();
+  return `<div class="nodruck"><h2>Fertige Blätter aus Ihrer Planung</h2><p class="vor">Kopieren und in Word einfügen, wenn Sie etwas ändern möchten.</p><div class="blattwahl">${Object.entries(BLATT).map(([k, n]) => `<button class="mini" data-blatt="${k}" aria-pressed="${blatt === k}">${n}</button>`).join("")}</div>
+  <p class="reihe"><button class="knopf knopf--primaer" data-kopie>Blatt kopieren</button><button class="knopf" data-druck>Drucken oder als PDF sichern</button></p></div><article class="blatt" id="blatt">${blattInhalt(v)}</article>`;
+}
+
+/* ---------- Zeichnen und Bedienen ---------- */
+function male(oben) {
+  const auf = [...document.querySelectorAll("details[data-det]")].filter(d => d.open).map(d => d.dataset.det), y = scrollY, fk = document.activeElement && document.activeElement.closest("#inhalt") ? schluessel(document.activeElement) : null;
+  $("#wahl").innerHTML = Z.v.map((v, i) => `<option value="${i}"${i === Z.i ? " selected" : ""}>${esc(titel(v))}</option>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === Z.tab));
+  $("#inhalt").innerHTML = ({ planen, begleiten, bewerten, blaetter }[Z.tab] || planen)();
+  document.querySelectorAll("details[data-det]").forEach(d => { d.open = auf.includes(d.dataset.det); });
+  if (fk) { const e = document.querySelector("#inhalt " + fk); if (e) e.focus({ preventScroll: true }); }
+  scrollTo(0, oben ? 0 : y); zeigeUhr(); merke();
+}
+function schluessel(e) { return e.id ? "#" + e.id : e.tagName.toLowerCase() + Object.entries(e.dataset).map(([k, w]) => `[data-${k}="${CSS.escape(w)}"]`).join(""); }
+function zeigeUhr() { const o = $("#uhr"); if (!o) return; const s = uhr ? Math.floor((Date.now() - uhr) / 1000) : 0; o.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); o.classList.toggle("vorbei", s > 60 * W.dauerFuer(V(), W.teile(V())[einheit].length)); }
+setInterval(() => { if (uhr) zeigeUhr(); }, 500);
+async function kopiere(html, text) {
+  try { if (html && window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]); else await navigator.clipboard.writeText(text); return melde("Kopiert."); } catch (e) { /* zweiter Weg */ }
+  const a = document.createElement("textarea"); a.value = text; (document.querySelector("dialog[open]") || document.body).append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* Meldung folgt */ } a.remove();
+  melde(ok ? "Kopiert, ohne Formatierung." : "Kopieren ist hier gesperrt. Bitte von Hand markieren.");
+}
+const letzter = (v, u) => { const l = v.ber[u] || []; return l.length && l[l.length - 1].h === heute() ? l[l.length - 1] : null; };
+function fuerPerson(v, p) { const n = v.noten[einheit] = v.noten[einheit] || { g: {}, p: {}, b: "" }; n.g = n.g || {}; n.p = n.p || {}; return p === "" ? n.g : (n.p[p] = n.p[p] || {}); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset, v = V();
+  if (b.id !== "loeschen") { beiloeschen = false; $("#loeschen").textContent = "Dieses Vorhaben löschen"; }
+  if (d.tab) { Z.tab = d.tab; male(true); }
+  else if (d.neu) { Z.v.push(W.neu(d.neu)); Z.i = Z.v.length - 1; Z.tab = "planen"; einheit = 0; uhr = null; male(true); }
+  else if (d.dialog) { if (d.dialog === "sichern") $("#sicherung").value = JSON.stringify(Z); $("#" + d.dialog).showModal(); }
+  else if ("zu" in d) b.closest("dialog").close();
+  else if (d.st) { v[d.st] = Math.max(+d.min, Math.min(+d.max, v[d.st] + +d.d)); if (d.st === "n" || d.st === "g") v.namen = null; male(); }
+  else if (d.kniff) { const k = W.KNIFFE.find(x => x.k === d.kniff); k.an(v) ? k.weg(v) : k.tu(v); if (k.teilung) v.namen = null; male(); }
+  else if (d.gewicht) { const c = v.krit.find(x => x.k === d.gewicht); c.w = c.w % 3 + 1; male(); }
+  else if (d.einzeln) { const c = v.krit.find(x => x.k === d.einzeln); c.e = !c.e; male(); }
+  else if (d.stand) { let l = letzter(v, d.u); if (!l) { l = { t: Date.now(), h: heute(), s: "", n: [], f: "" }; (v.ber[d.u] = v.ber[d.u] || []).push(l); } l.s = d.stand; male(); }
+  else if (d.schritt) { const l = letzter(v, d.u); if (l) { l.n = l.n.includes(d.schritt) ? l.n.filter(x => x !== d.schritt) : [...l.n, d.schritt]; male(); } }
+  else if (d.einheit) { einheit = +d.einheit; uhr = null; gefragt.clear(); male(b.classList.contains("knopf")); }
+  else if (d.stufe) { const o = fuerPerson(v, d.p); if (o[d.k] === +d.stufe) delete o[d.k]; else o[d.k] = +d.stufe; male(); }
+  else if ("uhr" in d) { uhr = uhr ? null : Date.now(); male(); }
+  else if (d.frage) { gefragt.has(+d.frage) ? gefragt.delete(+d.frage) : gefragt.add(+d.frage); male(); }
+  else if (d.blatt) { blatt = d.blatt; male(); }
+  else if ("kopie" in d) kopiere($("#blatt").innerHTML.replace(/<table>/g, '<table border="1" style="border-collapse:collapse">'), $("#blatt").innerText);
+  else if ("druck" in d) window.print();
+  else if (d.sichern === "kopie") kopiere("", $("#sicherung").value);
+  else if (d.sichern === "laden") { let z = null; try { z = JSON.parse($("#sicherung").value); } catch (x) { /* unten */ } if (gueltig(z)) { Z = { v: z.v, i: Math.min(Math.max(0, z.i | 0), z.v.length - 1), tab: "planen" }; einheit = 0; uhr = null; $("#sichern").close(); male(true); melde("Eingelesen."); } else melde("Dieser Text ist keine vollständige Sicherung. Es wurde nichts geändert."); }
+  else if ("loeschen" in d) { if (!beiloeschen) { beiloeschen = true; b.textContent = "Wirklich löschen? Noch einmal tippen"; } else { beiloeschen = false; b.textContent = "Dieses Vorhaben löschen"; Z.v.splice(Z.i, 1); if (!Z.v.length) Z.v.push(W.neu("gkl")); Z.i = 0; einheit = 0; uhr = null; $("#sichern").close(); male(true); } }
+});
+/* Textfelder speichern beim Tippen, ohne neu zu zeichnen. So geht kein Fokus und kein Tippen verloren. */
+document.addEventListener("input", e => {
+  const x = e.target, d = x.dataset, v = V();
+  if (d.t) { v[d.t] = x.value; if (d.t === "thema") $("#wahl").selectedOptions[0].textContent = titel(v); }
+  else if (d.auftrag) v.auftrag[+d.auftrag] = x.value;
+  else if (d.notiz) { const l = letzter(v, d.notiz); if (l) l.f = x.value; }
+  else if (d.bem) { fuerPerson(v, ""); v.noten[einheit].b = x.value; }
+  else if (d.note) fuerPerson(v, d.note).note = x.value;
+  else return;
+  merke();
+});
+document.addEventListener("change", e => {
+  const x = e.target, d = x.dataset, v = V();
+  if (x.id === "wahl") { Z.i = +x.value; einheit = 0; uhr = null; male(true); }
+  else if (d.w) {
+    const w = ["hj", "nachweise"].includes(d.w) ? +x.value : x.value;
+    if (d.w === "format") W.mitFormat(v, w); else v[d.w] = w;
+    if (d.w === "fach") W.mitFormat(v, w === "geo" ? "karte" : "m");
+    if (v.art === "gkl" && v.hj >= 2) v.nachweise = 2;
+    male();
+  }
+  else if (d.krit) { if (x.checked) v.krit = Object.keys(W.KRIT).filter(k => k === d.krit || v.krit.some(c => c.k === k)).map(k => v.krit.find(c => c.k === k) || { k, w: 1, e: !!W.KRIT[k].e }); else v.krit = v.krit.filter(c => c.k !== d.krit); male(); }
+  else if (d.namen) {
+    const u = +d.namen, t = W.teile(v).map(a => a.slice()), n = x.value.split(",").map(s => s.trim()).filter(Boolean);
+    if (!n.length || (v.noten[u] && n.length !== t[u].length)) { x.value = t[u].join(", "); melde(n.length ? "Hier ist schon bewertet. Die Zahl der Personen bleibt gleich." : "Mindestens ein Kürzel ist nötig."); return; }
+    t[u] = n; v.namen = t; v.n = t.reduce((s, a) => s + a.length, 0); merke();
+  }
+});
+male(true);
+</script>
+</body>
+</html>

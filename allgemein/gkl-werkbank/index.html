@@ -182,8 +182,8 @@ footer.rahmen{border-top:1px solid var(--border);padding-top:16px;padding-bottom
   <button class="knopf zu" data-zu>Schließen</button><h2 id="qh">Quellen und Annahmen</h2>
   <h3>Woher die Ideen kommen</h3>
   <ul>
-    <li><b>Formate je Fach:</b> aus den Kernlehrplänen ab dem Schuljahr 2027/28, Kapitel 3. Die Seite steht bei jedem Fach. Für Französisch konnten wir den Abschnitt nicht lesen. Das Format dort stammt aus den Beispielen des Landes. Alle Seitenzahlen sind über eine Textfassung ermittelt, bitte vor einem Beschluss am PDF nachsehen.</li>
-    <li><b>Beispiele des Landes:</b> Titel und Dateien vom Lehrplannavigator, kurz in eigenen Worten zusammengefasst. Wo keine Zusammenfassung steht, haben wir nur den Titel übernommen.</li>
+    <li><b>Formate je Fach:</b> aus den Kernlehrplänen ab dem Schuljahr 2027/28, Kapitel 3. Die Seite steht bei jedem Fach. Formate und Seiten sind am 22.12.2026 an den PDF der Kernlehrpläne geprüft.</li>
+    <li><b>Beispiele des Landes:</b> Titel und Dateien vom Lehrplannavigator, kurz in eigenen Worten zusammengefasst. Einige Titel haben wir verständlicher formuliert. Stand der Dateien: 22.12.2026.</li>
     <li><b>Ausgearbeitete Vorschläge:</b> eigene Entwürfe dieser Seite, vom Land weder geprüft noch empfohlen. Ob ein Vorschlag zum Unterrichtsvorhaben, zum Kernlehrplan und zu Ihrem Kurs passt, entscheidet die Fachschaft. Angaben zu Orten, Karten und Daten bitte vor dem Einsatz prüfen.</li>
     <li><b>Wer entscheidet:</b> Anzahl der Nachweise und Lage der GKL nach VV 14.2.2. Weitere Formate nach dem Kernlehrplan, zum Beispiel Geographie S. 40 f. Schulinterner Lehrplan nach § 70 SchulG und Implementationspräsentation Geographie, Folie 17.</li>
     <li><b>Moderne Fremdsprachen:</b> Hinweise zu GKL des Landes, 28.10.2026.</li>
@@ -252,7 +252,7 @@ function ideen() {
     <h3>Beispiele des Landes</h3>${F.land.map((x, n) => li("l", n, x[0], x[1] === "ohne Angabe" ? x[2] : x[1])).join("") || `<p class="quelle">Noch keine gefunden.</p>`}
     <p style="margin-top:16px"><button class="knopf" data-leer style="border:1px solid var(--cjd-blau)">Ohne Vorlage beginnen</button></p></div>
   <article class="idee" id="idee">${art === "i" ? eigene(F, F.ideen[i]) : amtlich(F, F.land[i])}
-    <details><summary>Alle Formate, die ${esc(F.n)} vorsieht</summary><div>${liste(F.formate.map(([v, n]) => n + " (" + v + ")"))}<p class="quelle" style="margin-top:8px">${F.s ? `Kernlehrplan ${esc(F.n)}, ${F.s}.` : "Nach den Beispielen des Landes. Bitte im Kernlehrplan prüfen."} <a href="${F.url}" target="_blank" rel="noopener">Zum Kernlehrplan</a></p></div></details></article></div>`;
+    <details><summary>Alle Formate, die ${esc(F.n)} vorsieht</summary><div>${liste(F.formate.map(([v, n]) => n + " (" + v + ")"))}<p class="quelle" style="margin-top:8px">Kernlehrplan ${esc(F.n)}, ${F.s}. <a href="${F.url}" target="_blank" rel="noopener">Zum Kernlehrplan</a></p></div></details></article></div>`;
 }
 const AFB = ["Darstellen", "Erläutern", "Beurteilen"];
 function eigene(F, x) {
@@ -269,9 +269,10 @@ function eigene(F, x) {
 }
 function amtlich(F, x) {
   return `<h2>${esc(x[0])}</h2><p style="margin-top:10px"><b>${esc(x[2])}</b>${x[1] === "ohne Angabe" ? "" : ", " + esc(x[1])}</p>
-    <p>${x[3] ? esc(x[3]) : x[4] ? "Dieses Beispiel liegt als Datei zum Herunterladen vor. Wir haben nur den Titel übernommen und den Inhalt nicht ausgewertet." : "Diese Beispiele stehen auf der Seite des Fachs."}</p>
-    <p><a class="knopf knopf--primaer" href="${x[4] ? W.BASIS + x[4] : F.url}" target="_blank" rel="noopener">${x[4] ? "Beispiel öffnen" : "Zur Seite des Fachs"}</a></p>
-    <p class="quelle">Beispiel des Landes aus dem Lehrplannavigator${x[3] ? ", hier in eigenen Worten zusammengefasst" : ""}.</p>`;
+    <p>${esc(x[3])}</p>
+    <p><a class="knopf knopf--primaer" href="${W.BASIS + x[4]}" target="_blank" rel="noopener">Beispiel öffnen</a></p>
+    ${F.regel ? `<p>${esc(F.regel[0])} <span class="quelle">${esc(F.regel[1])}.</span></p>` : ""}
+    <p class="quelle">Beispiel des Landes aus dem Lehrplannavigator, hier in eigenen Worten zusammengefasst.</p>`;
 }
 /* Wer entscheidet was. Fundstellen wie auf der Infoseite zur Oberstufenreform. */
 const WEG = v => [

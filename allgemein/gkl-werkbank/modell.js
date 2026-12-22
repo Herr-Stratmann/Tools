@@ -111,7 +111,7 @@
       if (v.nachweise === 1) add("hinweis", "Bei nur einem Nachweis im Halbjahr bleibt die Klausur Pflicht. Das GKL kommt hinzu, es fällt also keine Korrektur weg.", "VV 14.2.2");
       else add("ok", "Neben dem GKL steht im selben Halbjahr mindestens eine Klausur.", v.hj < 2 ? "APO-GOSt § 14 Abs. 2" : "APO-GOSt § 14 Abs. 4; VV 14.3.3 zu Grundkursen");
       const F = (welt.Werk.FAECHER || {})[v.fach];
-      if (F && !v.eigen.trim()) add("ok", "Dieses Format ist im Kernlehrplan des Fachs vorgesehen.", F.s ? `KLP ${F.n} ${F.s}` : "Beispiel des Landes für Französisch");
+      if (F && !v.eigen.trim()) add("ok", "Dieses Format ist im Kernlehrplan des Fachs vorgesehen.", `KLP ${F.n} ${F.s}`);
       if (F && F.regel) add("hinweis", F.regel[0], F.regel[1]);
       if (F && F.fs) add("hinweis", "Produkt mit Präsentation und Vertiefungsgespräch zählen gleich viel, die Sprache wiegt mehr als der Inhalt. Maßgeblich ist das Bewertungsraster des Landes. Präsentation und Gespräch dauern zusammen in der Regel höchstens 15 Minuten.", "Hinweise zu GKL in den modernen Fremdsprachen, 28.10.2026, S. 2 bis 4");
       if (v.fach === "anders") add("hinweis", "Welche Formate Ihr Fach zulässt, steht im Kernlehrplan Ihres Faches im Kapitel zur Leistungsbewertung.", "APO-GOSt § 14 Abs. 1");

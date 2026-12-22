@@ -59,7 +59,7 @@ await test('Alle Ideen: vollständig, Format aus dem Kernlehrplan, zulässiges H
   assert.equal(Object.keys(W.FAECHER).length, 20);
   for (const [k, f] of Object.entries(W.FAECHER)) { assert(f.ideen.length >= 2, k); assert.match(f.url, /^https:/);
     f.formate.forEach((_, i) => assert.equal(W.FORMATE[W.formatId(k, i)].n, f.formate[i][1]));
-    f.land.forEach(x => assert.equal(x.length, 5, x[0]));
+    assert.match(f.s, /^S\. \d/); f.land.forEach(x => { assert.equal(x.length, 5, x[0]); assert(x.every(Boolean), 'leer: ' + x[0]); assert.match(x[4], /^gost_[\w]+\.(pdf|docx|pptx|zip)$/); });
     f.ideen.forEach((x, i) => { const v = W.ausIdee(k, i); assert(x.h >= 0 && x.h <= 4 && x.l && x.p && x.w && x.b.length, x.t); assert.equal(v.auftrag.length, 3); assert.equal(W.FORMATE[v.format].n, f.formate[x.f][1]); assert(!W.pruefe(v).some(r => r.art === 'fehler'), x.t); assert.equal(v.krit.some(c => c.k === 'sprache'), !!f.fs); }); }
 });
 

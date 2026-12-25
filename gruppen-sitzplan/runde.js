@@ -1,4 +1,5 @@
 /* „Gruppen selbst bilden“: Nachrichten zwischen den Handys der Klasse und dem Gerät der Lehrkraft.
+   Ohne eigenen Server zeigt das Handy einen QR-Code, den die Lehrkraft mit der Kamera einliest. Mit Server (konfig.js) kommen Einträge live an:
    Alles ist mit AES-GCM verschlüsselt. Der Schlüssel steht nur im QR-Code hinter dem „#“ und wird nie an einen Server geschickt. */
 (function (global) {
   'use strict';
@@ -35,6 +36,7 @@
   }
   async function beendet(r) {
     if (abgelaufen(r)) return true;
+    if (!live()) return false;
     const a = await fetch(await kanal(r) + '/json?poll=1&since=' + (r.start - 60), { credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!a.ok) return false;
     for (const z of (await a.text()).split('\n')) {
@@ -51,6 +53,10 @@
     q.onmessage = e => { kette = kette.then(async () => { let m = null; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.event && m.event !== 'message') return; const i = await lesen(r, String(m.message || '')); if (i) beiNachricht(i); }); };
     return () => q.close();
   }
-  const moeglich = () => !!server() && location.protocol.startsWith('http') && !!(global.crypto && crypto.subtle);
-  global.Runde = { neu, link, ausLink, abgelaufen, senden, lesen, beendet, hoeren, moeglich, zufallstext, dienst: () => { try { return new URL(server()).host; } catch (e) { return ''; } } };
+  const live = () => !!server();
+  // Rückweg ohne Server: Inhalt des QR-Codes, den das Handy zeigt
+  const code = (r, m) => 'GS1' + JSON.stringify([r.e, m.g, m.v, m.n]);
+  function ausCode(r, t) { try { const [e, g, v, n] = JSON.parse(t.slice(3)); return t.startsWith('GS1') ? { fremd: e !== r.e, g, v, n } : null; } catch (x) { return null; } }
+  const moeglich = () => location.protocol.startsWith('http') && !!(global.crypto && crypto.subtle);
+  global.Runde = { neu, link, ausLink, abgelaufen, senden, lesen, beendet, hoeren, live, code, ausCode, moeglich, zufallstext, dienst: () => { try { return new URL(server()).host; } catch (e) { return ''; } } };
 })(window);

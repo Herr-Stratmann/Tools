@@ -18,10 +18,11 @@ const [relais, relaisUrl] = await lauschen((q, a) => {
   if (art === 'json') return a.writeHead(200, kopf).end(kanaele[t].map(m => JSON.stringify(m)).join('\n') + '\n');
   a.writeHead(200, { ...kopf, 'content-type': 'text/event-stream' }); a.write('event: open\ndata: {"event":"open"}\n\n'); for (const m of kanaele[t]) a.write('data: ' + JSON.stringify(m) + '\n\n'); (offen[t] ||= new Set()).add(a); q.on('close', () => offen[t].delete(a));
 });
+let ohneServer = false;
 const live = process.env.NTFY || relaisUrl;
 const [seite, H] = await lauschen((q, a) => {
   let p = new URL(q.url, 'http://x').pathname; if (p.endsWith('/')) p += 'index.html';
-  if (p.endsWith('/konfig.js')) return a.writeHead(200, { 'content-type': 'text/javascript' }).end(`window.KONFIG={live:${JSON.stringify(live)}}`);
+  if (p.endsWith('/konfig.js')) return a.writeHead(200, { 'content-type': 'text/javascript' }).end(`window.KONFIG={live:${JSON.stringify(ohneServer ? '' : live)}}`);
   const f = path.join(wurzel, p); if (!fs.existsSync(f)) return a.writeHead(404).end();
   a.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'application/octet-stream' }).end(fs.readFileSync(f));
 });
@@ -87,9 +88,23 @@ await test('Nach dem Ende nimmt die Eintragsseite nichts mehr an', async () => {
   const c = await handy(url); await c.getByText('Diese Runde ist beendet.').waitFor(); assert.ok(!(await c.locator('#formular').isVisible()));
   const d = await handy(H + '/gruppen-sitzplan/eintragen/#k=kaputt'); await d.getByText('Dieser Link ist unvollständig').waitFor();
 });
+await test('Ohne Server: Handy zeigt Code, Kamera liest ihn, nichts geht nach außen', async () => {
+  ohneServer = true; const ab = gesendet.length; await L.reload();
+  // Kamera nachstellen: ein Bild, auf dem jeweils der Code eines Handys zu sehen ist, verkleinert und leicht gedreht
+  await L.evaluate(() => { const c = document.createElement('canvas'); c.width = 1280; c.height = 960; const g = c.getContext('2d'); let bild = null; setInterval(() => { g.fillStyle = '#777'; g.fillRect(0, 0, 1280, 960); if (bild) { g.save(); g.translate(660, 470); g.rotate(.12); g.drawImage(bild, -240, -240, 480, 480); g.restore(); } }, 40);
+    navigator.mediaDevices.getUserMedia = async () => c.captureStream(25); window.vorhalten = async s => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(s); await i.decode(); bild = i; }; });
+  await klick('QR-Code zeigen'); const r = await L.evaluate(() => { const s = JSON.parse(localStorage.getItem('gruppen-sitzplan')).klassen[0]; return { ...s.runde }; });
+  const u = H + '/gruppen-sitzplan/eintragen/#' + new URLSearchParams({ k: r.k, e: r.e, s: r.start, n: 3 }), code = async (p, l) => { await p.goto('about:blank'); await p.goto(u); await eintragen(p, l); await p.getByText('Haltet diesen Code').waitFor(); return p.evaluate(() => new XMLSerializer().serializeToString(document.querySelector('#code svg'))); };
+  const c = await geraet({ viewport: { width: 390, height: 844 } }), d = await geraet({ viewport: { width: 390, height: 844 } }), eins = await code(c, ['Ada', 'Ben Bi', 'Jörg-Çem']), zwei = await code(d, ['Cem', 'Dilara']); await bild(c, 'gsb-code');
+  await klick('Codes einlesen'); await L.evaluate(s => vorhalten(s), eins); await L.getByText('Gruppe 1 eingelesen').waitFor(); await L.evaluate(s => vorhalten(s), zwei); await L.getByText('Gruppe 2 eingelesen').waitFor(); await bild(L, 'gsb-kamera');
+  assert.deepEqual(await namen(), [['Ada Adler', 'Ben Birke', 'Jörg-Çem'], ['Cem Celik', 'Dilara Demir']]);
+  await L.evaluate(s => vorhalten(s), eins); await L.getByText('schon eingelesen').waitFor();
+  await eintragen(c, ['Ada', 'Ben Bi', 'Emil']); await L.evaluate(s => vorhalten(s), await c.evaluate(() => new XMLSerializer().serializeToString(document.querySelector('#code svg')))); await bis(async () => (await namen())[0].includes('Emil Eiche'), 'Änderung'); assert.deepEqual((await namen())[0], ['Ada Adler', 'Ben Birke', 'Emil Eiche']);
+  await klick('Runde beenden'); assert.ok(!(await L.locator('#scanner').isVisible())); assert.deepEqual(gesendet.slice(ab).filter(g => !g.startsWith(H) && !g.startsWith('data:')), []);
+});
 await test('Namen und Schlüssel verlassen kein Gerät im Klartext, keine Skriptfehler', async () => {
   const k = new URLSearchParams(new URL(url).hash.slice(1)).get('k');
-  for (const g of gesendet.filter(g => !g.startsWith(H))) for (const w of ['Ada', 'ada', 'Dilara', 'Gina', 'Emil', k]) assert.ok(!g.includes(w), w);
+  for (const g of gesendet.filter(g => !g.startsWith(H) && !g.startsWith('data:'))) for (const w of ['Ada', 'ada', 'Dilara', 'Gina', 'Emil', k]) assert.ok(!g.includes(w), w);
   assert.ok(gesendet.some(g => g.startsWith(live))); assert.deepEqual(fehlerImBrowser, []);
 });
 await browser.close(); seite.close(); relais.close();

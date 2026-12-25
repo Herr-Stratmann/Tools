@@ -77,6 +77,9 @@
   .runde svg { display: block; width: 100%; height: auto; }
   .runde h2 { font-size: 1.75rem; }
   .runde__stand { font-size: 1.25rem; font-weight: 700; }
+  #scanner { position: fixed; z-index: 2; right: var(--space-3); bottom: var(--space-3); width: min(22rem, calc(100vw - 2 * var(--space-3))); background: var(--surface); border: 2px solid var(--cjd-blau); padding: var(--space-3); }
+  #scanner video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #000; }
+  #scanner p { margin: var(--space-2) 0; font-weight: 700; min-height: 3.2em; }
   .arbeit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
   .arbeit__text { font-size: 1.375rem; font-weight: 700; color: var(--heading); flex: 1 1 20rem; overflow-wrap: anywhere; }
   .arbeit__zeit { display: flex; align-items: center; gap: var(--space-3); }
@@ -116,7 +119,7 @@
   @media print {
     @page { size: A4 landscape; margin: 12mm; }
     :root { --text: #000; --surface: #fff; --bg: #fff; }
-    .seitenkopf, .oben, .reiter, .steuer, .meldung, .nur-beamer, .runde, .arbeit__zeit, .rest { display: none !important; }
+    .seitenkopf, .oben, .reiter, .steuer, .meldung, .nur-beamer, .runde, #scanner, .arbeit__zeit, .rest { display: none !important; }
     main { padding: 0; max-width: none; } body { background: #fff; }
     .gruppe, .platz { break-inside: avoid; }
     .raster { min-width: 0; } .platz { min-width: 0; } .tisch { color: #000; background: #fff; }
@@ -138,6 +141,11 @@
 </header>
 <main id="app"></main>
 <button class="knopf nur-beamer" id="beamer-aus" type="button">Beamer-Ansicht beenden</button>
+<section id="scanner" aria-label="Codes einlesen" hidden>
+  <video id="scan-bild" playsinline muted></video>
+  <p id="scan-text" role="status"></p>
+  <button class="knopf knopf--klein" id="scan-aus" type="button">Kamera aus</button>
+</section>
 <script src="konfig.js"></script>
 <script src="kern.js"></script>
 <script src="teams.js"></script>

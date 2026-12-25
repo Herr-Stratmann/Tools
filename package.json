@@ -3,7 +3,7 @@
   "private": true,
   "description": "Tests für die Werkzeuge. Playwright mit Chromium muss installiert sein.",
   "scripts": {
-    "test": "node tests/klausur-uhr.test.mjs"
+    "test": "node tests/klausur-uhr.test.mjs && node tests/gruppen-sitzplan.test.mjs"
   },
   "devDependencies": {
     "jsqr": "^1.4.0"

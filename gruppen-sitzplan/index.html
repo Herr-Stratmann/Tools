@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gruppen und Sitzplan – Werkzeuge für den Unterricht</title>
+<link rel="stylesheet" href="../assets/cjd.css">
+<script>
+  // Thema vor dem ersten Zeichnen setzen, damit nichts aufblitzt
+  try { var t = localStorage.getItem('tools-thema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+  :root { --bg: var(--blau-50); --feld-rand: var(--schwarz-50); --wahl: var(--gruen-10); }
+  :root[data-theme="dark"] {
+    --bg: #07161f; --surface: #0b1f2c; --surface-tint: #0f2a3a; --text: #e6edf2; --text-leise: #a6b8c6;
+    --heading: #ffffff; --border: #24465c; --feld-rand: #4d7088; --link: #8ccbea; --link-hover: #b7def2;
+    --focus: var(--blau-300); --wahl: #1c3a1a;
+  }
+  body { background: var(--bg); }
+  .seitenkopf { max-width: none; background: var(--surface); padding: var(--space-3) var(--space-4); }
+  :root[data-theme="dark"] .knopf:not(.knopf--primaer):not(.knopf--akzent) { color: #fff; border-color: #4d7088; background: transparent; }
+  :root[data-theme="dark"] .knopf:not(.knopf--primaer):not(.knopf--akzent):hover { background: #163a50; }
+
+  main { max-width: 76rem; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-7); }
+  h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.6rem); font-weight: 800; }
+  h2 { font-size: 1.375rem; }
+  h3 { font-size: 1.0625rem; }
+  .hilfe { font-size: .875rem; color: var(--text-leise); margin: var(--space-1) 0 0; max-width: 46rem; }
+  .oben { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; justify-content: space-between; }
+  .oben__klasse { display: flex; gap: var(--space-2); align-items: end; }
+  label, .label { display: block; font-weight: 700; font-size: .875rem; margin-bottom: var(--space-1); }
+  input[type="text"], input[type="number"], select, textarea {
+    font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--feld-rand);
+    border-radius: var(--radius-sm); padding: .45rem .65rem; min-height: 2.6rem; width: 100%;
+  }
+  input[type="number"] { width: 5.5rem; }
+  .oben select { min-width: 12rem; }
+  textarea { min-height: 9rem; resize: vertical; }
+  .reiter { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-4) 0; border-bottom: 1px solid var(--border); }
+  .reiter button { font: 700 1rem/1.2 var(--font-sans); color: var(--link); background: none; border: 0; border-bottom: 4px solid transparent; padding: .8rem 0; cursor: pointer; }
+  .reiter button[aria-selected="true"] { color: var(--heading); border-color: var(--cjd-blau); }
+  :root[data-theme="dark"] .reiter button[aria-selected="true"] { border-color: var(--blau-300); }
+  .zeile { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: end; }
+  .steuer { margin-bottom: var(--space-4); }
+  .block { background: var(--surface); border-top: 4px solid var(--cjd-blau); padding: var(--space-4); }
+  .block + .block { margin-top: var(--space-4); }
+  .block > h2 + * { margin-top: var(--space-3); }
+  .block .zeile { margin-top: var(--space-3); }
+  details > summary { cursor: pointer; font-weight: 700; color: var(--link); padding: var(--space-2) 0; }
+  ol.schritte { padding-left: 1.3rem; margin: var(--space-3) 0 0; max-width: 46rem; }
+  ol.schritte li + li { margin-top: var(--space-2); }
+
+  .liste { list-style: none; margin: var(--space-3) 0 0; padding: 0; columns: 15rem; column-gap: var(--space-4); }
+  .liste li { break-inside: avoid; display: flex; align-items: center; gap: var(--space-1); border-bottom: 1px solid var(--border); }
+  .liste label { flex: 1; margin: 0; font-weight: 400; font-size: 1rem; padding: .45rem 0; display: flex; gap: var(--space-2); align-items: center; cursor: pointer; }
+  .liste .fehlt { color: var(--text-leise); text-decoration: line-through; }
+  input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--cjd-blau); flex: none; }
+  .weg { font: 700 1rem/1 var(--font-sans); width: 2.2rem; height: 2.2rem; background: none; border: 0; color: var(--text-leise); cursor: pointer; }
+  .weg:hover { color: var(--text); }
+  .regeln { list-style: none; padding: 0; margin: var(--space-3) 0 0; }
+  .regeln li { display: flex; align-items: center; gap: var(--space-2); }
+
+  .name { font: 600 1.05em/1.25 var(--font-sans); color: var(--text); background: none; border: 0; border-radius: var(--radius-sm); padding: .35em .5em; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+  .name:hover { background: var(--surface-tint); }
+  .name.gewaehlt, .tisch.gewaehlt { background: var(--cjd-gruen) !important; color: var(--on-gruen) !important; }
+  .gruppen { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-3); }
+  .gruppe { background: var(--surface); border-top: 4px solid var(--cjd-blau); padding: var(--space-3); }
+  .gruppe ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+  .gruppe .name { width: 100%; }
+
+  .raum { overflow-x: auto; }
+  .raster { display: grid; gap: 6px; min-width: max-content; }
+  .tafel { background: var(--cjd-blau); color: var(--on-blau); font-weight: 700; text-align: center; padding: .35rem; margin: 0 auto; width: 50%; min-width: 9rem; }
+  .tafel.oben-t { margin-bottom: var(--space-3); } .tafel.unten-t { margin-top: var(--space-3); }
+  .platz { min-width: 5.6rem; min-height: 3.6rem; }
+  .tisch { position: relative; width: 100%; height: 100%; min-height: 3.6rem; font: 600 .95rem/1.2 var(--font-sans); color: var(--text); background: var(--surface); border: 2px solid var(--cjd-blau); border-radius: var(--radius-sm); padding: .3rem; cursor: pointer; overflow-wrap: anywhere; }
+  .tisch.leer { border-color: var(--border); }
+  .tisch.fest { border-width: 4px; }
+  .tisch.luecke { background: transparent; border: 1px dashed var(--feld-rand); }
+  .rest { margin-top: var(--space-3); }
+
+  .ziehung { background: var(--surface); border-top: 4px solid var(--cjd-blau); min-height: 15rem; display: grid; place-items: center; text-align: center; padding: var(--space-4); }
+  .ziehung strong { font-size: clamp(2.5rem, 9vw, 7rem); font-weight: 800; line-height: 1.1; color: var(--heading); overflow-wrap: anywhere; }
+
+  .meldung { background: var(--wahl); border-left: 6px solid var(--cjd-gruen); padding: var(--space-2) var(--space-3); margin: var(--space-3) 0; }
+  .nur-beamer { display: none; }
+  body.beamer .seitenkopf, body.beamer .oben, body.beamer .reiter, body.beamer .steuer, body.beamer .meldung, body.beamer .rest { display: none !important; }
+  body.beamer .nur-beamer { display: inline-flex; position: fixed; right: var(--space-3); bottom: var(--space-3); }
+  body.beamer main { max-width: none; padding: var(--space-4); }
+  body.beamer .gruppe { font-size: clamp(1.1rem, 1.7vw, 1.9rem); }
+  body.beamer .gruppen { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+  body.beamer .raster { min-width: 0; }
+  body.beamer .platz { min-width: 0; min-height: 10vh; }
+  body.beamer .tisch { font-size: clamp(.8rem, 1.5vw, 1.8rem); }
+  body.beamer .ziehung { min-height: 85vh; }
+
+  @media (max-width: 560px) { main { padding: var(--space-4) var(--space-3); } .seitenkopf { padding: var(--space-3); } .oben__klasse { flex-wrap: wrap; } }
+  @media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    :root { --text: #000; --surface: #fff; --bg: #fff; }
+    .seitenkopf, .oben, .reiter, .steuer, .meldung, .nur-beamer { display: none !important; }
+    main { padding: 0; max-width: none; } body { background: #fff; }
+    .gruppe, .platz { break-inside: avoid; }
+    .raster { min-width: 0; } .platz { min-width: 0; } .tisch { color: #000; background: #fff; }
+    .tafel { color: #000; background: #fff; border: 2px solid #000; }
+    .druckkopf { display: block !important; }
+  }
+  .druckkopf { display: none; font-weight: 700; margin: 0 0 var(--space-3); }
+</style>
+</head>
+<body>
+<header class="kopfleiste seitenkopf">
+  <a class="kopfleiste__marke" href="../" aria-label="Zur Übersicht aller Werkzeuge">
+    <span class="kopfleiste__absender"><strong>Werkzeuge für den Unterricht</strong></span>
+  </a>
+  <nav class="kopfleiste__nav" aria-label="Seite">
+    <a href="../">← Alle Werkzeuge</a>
+    <button class="knopf knopf--klein" id="n-hell" type="button"></button>
+  </nav>
+</header>
+<main id="app"></main>
+<button class="knopf nur-beamer" id="beamer-aus" type="button">Beamer-Ansicht beenden</button>
+<script src="kern.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

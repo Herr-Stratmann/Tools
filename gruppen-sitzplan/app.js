@@ -1,0 +1,286 @@
+/* Oberfläche. Alle Daten liegen nur im localStorage dieses Browsers. */
+(function () {
+  'use strict';
+  const K = window.Kern, SCHLUESSEL = 'gruppen-sitzplan', THEMA = 'tools-thema';
+  const app = document.getElementById('app');
+  const REITER = [['klasse', 'Klasse'], ['gruppen', 'Gruppen'], ['sitzplan', 'Sitzplan'], ['auswahl', 'Zufallsauswahl']];
+
+  function el(tag, attrs, ...kinder) {
+    const n = document.createElement(tag);
+    for (const a in attrs || {}) {
+      const w = attrs[a];
+      if (w === false || w == null) continue;
+      if (a === 'text') n.textContent = w;
+      else if (a === 'wert') n.value = w;
+      else if (a.startsWith('on')) n.addEventListener(a.slice(2), w);
+      else n.setAttribute(a, w === true ? '' : w);
+    }
+    n.append(...kinder.flat().filter(k => k != null && k !== false));
+    return n;
+  }
+  const knopf = (text, onclick, art = '', mehr = {}) => el('button', { type: 'button', class: 'knopf ' + art, onclick, ...mehr }, text);
+
+  /* ---------- Zustand ---------- */
+  let S = { klassen: [], aktiv: '', reiter: 'klasse' };
+  let wahl = null, raumBearbeiten = false, meldung = '', vorschau = null, speicherFehler = false;
+  try { const g = JSON.parse(localStorage.getItem(SCHLUESSEL)); if (g && Array.isArray(g.klassen)) S = g; } catch (e) { /* leer anfangen */ }
+  function sichern() {
+    try { localStorage.setItem(SCHLUESSEL, JSON.stringify(S)); speicherFehler = false; } catch (e) { speicherFehler = true; }
+  }
+  const klasse = () => S.klassen.find(k => k.id === S.aktiv) || S.klassen[0];
+  const fehlend = k => k.fehlt.tag === K.tagHeute() ? k.fehlt.ids : [];
+  const anwesend = k => { const f = fehlend(k); return k.sus.filter(s => !f.includes(s.id)).map(s => s.id); };
+  function tu(fn) { return (...a) => { meldung = ''; fn(...a); sichern(); zeichnen(); }; }
+  const regelHinweis = n => n ? (n === 1 ? 'Eine Regel ließ' : n + ' Regeln ließen') + ' sich nicht einhalten.' : '';
+
+  /* ---------- Einlesen ---------- */
+  function uebernehmen(liste) {
+    const texte = [];
+    for (const neu of liste) {
+      let k = S.klassen.find(x => x.name === neu.name);
+      const frisch = !k;
+      if (!k) { k = K.neueKlasse(neu.name); S.klassen.push(k); }
+      const r = K.abgleichen(k, neu.sus);
+      if (frisch) k.raum = K.raumVorlage('zweier', k.sus.length);
+      k.stand = new Date().toLocaleDateString('de-DE');
+      texte.push(frisch ? `${k.name}: ${k.sus.length} Namen` : `${k.name}: ${r.dazu} neu, ${r.weg} entfernt`);
+      S.aktiv = k.id;
+    }
+    S.klassen.sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
+    vorschau = null; S.reiter = 'klasse'; wahl = null;
+    meldung = 'Übernommen. ' + texte.join(' · ');
+    sichern(); zeichnen();
+  }
+  function pruefen(liste) {
+    liste = liste.filter(k => k.sus.length);
+    if (!liste.length) { meldung = 'Darin habe ich keine Namen gefunden.'; vorschau = null; }
+    else { vorschau = liste; meldung = ''; }
+    zeichnen();
+  }
+  async function dateiLesen(datei) {
+    const b = await datei.arrayBuffer();
+    let t;
+    try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { t = new TextDecoder('windows-1252').decode(b); }
+    pruefen(K.csvLesen(t, datei.name.replace(/\.[^.]+$/, '')));
+  }
+  function herunterladen(name, inhalt, typ) {
+    const u = URL.createObjectURL(new Blob([inhalt], { type: typ }));
+    const a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+  }
+
+  function importBlock() {
+    if (vorschau) {
+      const kaesten = vorschau.map(k => el('input', { type: 'checkbox', checked: true }));
+      return el('section', { class: 'block' }, el('h2', { text: 'Was soll übernommen werden?' }),
+        el('p', { class: 'hilfe', text: 'Gibt es die Klasse schon, wird nur die Namensliste erneuert. Sitzplan und Regeln bleiben erhalten.' }),
+        el('ul', { class: 'liste' }, vorschau.map((k, i) => el('li', {}, el('label', {}, kaesten[i], `${k.name} (${k.sus.length})`)))),
+        el('div', { class: 'zeile' },
+          knopf('Übernehmen', () => { const l = vorschau.filter((_, i) => kaesten[i].checked); if (l.length) uebernehmen(l); }, 'knopf--primaer'),
+          knopf('Abbrechen', () => { vorschau = null; zeichnen(); })));
+    }
+    const datei = el('input', { type: 'file', accept: '.csv,.txt,text/csv,text/plain', hidden: true, 'aria-label': 'CSV-Datei', onchange: e => e.target.files[0] && dateiLesen(e.target.files[0]) });
+    const name = el('input', { type: 'text', id: 'neu-name', placeholder: 'z. B. 8b Erdkunde' });
+    const namen = el('textarea', { id: 'neu-liste', placeholder: 'Ein Name pro Zeile' });
+    return el('section', { class: 'block' }, el('h2', { text: 'Namen einlesen' }),
+      el('ol', { class: 'schritte' },
+        el('li', { text: 'In WebUntis im Browser „Stammdaten“ und dann „Schüler*innen“ öffnen.' }),
+        el('li', { text: 'Klasse und „Aktuelles Schuljahr“ wählen, dann unten „Berichte“ und „CSV“.' }),
+        el('li', { text: 'Die gespeicherte Datei hier auswählen.' })),
+      el('p', { class: 'hilfe', text: 'Ob dieser Menüpunkt erscheint, hängt von den Rechten ab, die deine Schule vergeben hat. Übernommen werden nur Name, Klasse und Untis-Nummer.' }),
+      el('div', { class: 'zeile' }, datei, knopf('CSV-Datei auswählen', () => datei.click(), 'knopf--primaer')),
+      el('details', {}, el('summary', { text: 'Namen eintippen oder einfügen' }),
+        el('label', { for: 'neu-name', text: 'Klasse' }), name,
+        el('label', { for: 'neu-liste', text: 'Namen', style: 'margin-top:1rem' }), namen,
+        el('div', { class: 'zeile' }, knopf('Liste prüfen', () => pruefen(K.csvLesen(namen.value, K.sauber(name.value) || 'Neue Klasse'))))));
+  }
+
+  /* ---------- Klasse ---------- */
+  function klasseAnsicht(k, namen) {
+    const f = fehlend(k), art = el('select', { 'aria-label': 'Art der Regel' }, el('option', { value: 'getrennt', text: 'nicht zusammen mit' }), el('option', { value: 'zusammen', text: 'zusammen mit' }));
+    const auswahl = l => el('select', { 'aria-label': l }, k.sus.map(s => el('option', { value: s.id, text: namen[s.id] })));
+    const a = auswahl('Erste Person'), b = auswahl('Zweite Person'); if (k.sus[1]) b.value = k.sus[1].id;
+    return [
+      el('section', { class: 'block' }, el('h2', { text: `${k.name}: ${f.length ? `${k.sus.length - f.length} von ${k.sus.length}` : k.sus.length} da` }),
+        el('p', { class: 'hilfe', text: 'Häkchen entfernen, wenn heute jemand fehlt. Morgen sind wieder alle angehakt.' + (k.stand ? ' Liste vom ' + k.stand + '.' : '') }),
+        el('ul', { class: 'liste' }, k.sus.map(s => el('li', {},
+          el('label', { class: f.includes(s.id) ? 'fehlt' : '' },
+            el('input', { type: 'checkbox', checked: !f.includes(s.id), onchange: tu(e => { const ids = f.filter(i => i !== s.id); if (!e.target.checked) ids.push(s.id); k.fehlt = { tag: K.tagHeute(), ids }; }) }),
+            K.sauber(s.nach + (s.nach && s.vor ? ', ' : '') + s.vor)),
+          el('button', { type: 'button', class: 'weg', 'aria-label': `${s.vor} ${s.nach} aus der Liste entfernen`, onclick: tu(() => { k.sus = k.sus.filter(x => x !== s); K.aufraeumen(k); }) }, '×'))))),
+      el('section', { class: 'block' }, el('details', {}, el('summary', { text: `Regeln für Gruppen und Sitzplan (${k.regeln.length})` }),
+        el('p', { class: 'hilfe', text: 'Nicht am Beamer öffnen. Im Sitzplan heißt „nicht zusammen“: nicht direkt nebeneinander, voreinander oder schräg.' }),
+        el('ul', { class: 'regeln' }, k.regeln.map(r => el('li', {}, `${namen[r.a]} ${r.art === 'zusammen' ? 'zusammen mit' : 'nicht zusammen mit'} ${namen[r.b]}`,
+          el('button', { type: 'button', class: 'weg', 'aria-label': 'Regel löschen', onclick: tu(() => { k.regeln = k.regeln.filter(x => x !== r); }) }, '×')))),
+        el('div', { class: 'zeile' }, el('div', {}, a), el('div', {}, art), el('div', {}, b), knopf('Regel hinzufügen', tu(() => {
+          if (a.value === b.value) { meldung = 'Bitte zwei verschiedene Personen wählen.'; return; }
+          k.regeln = k.regeln.filter(r => !([r.a, r.b].includes(a.value) && [r.a, r.b].includes(b.value)));
+          k.regeln.push({ art: art.value, a: a.value, b: b.value });
+        }))))),
+      importBlock(),
+      el('section', { class: 'block' }, el('h2', { text: 'Daten auf diesem Gerät' }),
+        el('p', { class: 'hilfe', text: 'Mit der Sicherung nimmst du Klassen, Sitzpläne und Regeln auf ein anderes Gerät mit. Die Dateien enthalten Namen, also bitte entsprechend aufbewahren.' }),
+        el('div', { class: 'zeile' },
+          knopf('Namen als CSV', () => herunterladen('klassen.csv', K.csvSchreiben(S.klassen), 'text/csv')),
+          knopf('Sicherung speichern', () => herunterladen('gruppen-sitzplan-sicherung.json', JSON.stringify(S), 'application/json')),
+          sicherungLaden(),
+          loeschKnopf(`${k.name} löschen`, () => { S.klassen = S.klassen.filter(x => x !== k); S.aktiv = ''; }),
+          loeschKnopf('Alles löschen', () => { S = { klassen: [], aktiv: '', reiter: 'klasse' }; })))
+    ];
+  }
+  function loeschKnopf(text, fn) {
+    let scharf = false;
+    return knopf(text, function () { if (!scharf) { scharf = true; this.textContent = 'Wirklich löschen?'; return; } tu(fn)(); });
+  }
+  function sicherungLaden() {
+    const d = el('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Sicherungsdatei', onchange: async e => {
+      try {
+        const g = JSON.parse(await e.target.files[0].text());
+        if (!Array.isArray(g.klassen) || !g.klassen.every(k => k.id && Array.isArray(k.sus) && k.raum && Array.isArray(k.raum.tische))) throw 0;
+        // Klassen aus der Sicherung ersetzen gleichnamige, alle anderen bleiben.
+        S.klassen = S.klassen.filter(k => !g.klassen.some(n => n.name === k.name || n.id === k.id))
+          .concat(g.klassen.map(n => Object.assign(K.neueKlasse(n.name), n)));
+        S.aktiv = g.aktiv; meldung = 'Sicherung geladen.'; sichern();
+      } catch (x) { meldung = 'Das ist keine Sicherung dieses Werkzeugs.'; }
+      zeichnen();
+    } });
+    return el('span', {}, d, knopf('Sicherung laden', () => d.click()));
+  }
+
+  /* ---------- Gruppen ---------- */
+  function gruppenAnsicht(k, namen) {
+    const g = k.gruppen, da = anwesend(k), feld = g.art === 'zahl' ? 'zahl' : 'groesse';
+    const bilden = tu(() => {
+      const n = g.art === 'zahl' ? g.zahl : Math.max(1, Math.round(da.length / g.groesse));
+      const r = K.gruppenBilden(da, k.regeln, n); g.ergebnis = r.gruppen; wahl = null; meldung = regelHinweis(r.verletzt);
+    });
+    const antippen = (gi, id) => tu(() => {
+      if (!wahl) { if (id) wahl = { gi, id }; return; }
+      const von = g.ergebnis[wahl.gi], nach = g.ergebnis[gi];
+      if (id !== wahl.id) {
+        if (id) { const i = von.indexOf(wahl.id), j = nach.indexOf(id); von[i] = id; nach[j] = wahl.id; }
+        else { von.splice(von.indexOf(wahl.id), 1); nach.push(wahl.id); }
+      }
+      wahl = null;
+    });
+    const zugeteilt = g.ergebnis.flat(), neuDa = zugeteilt.length ? da.filter(i => !zugeteilt.includes(i)).length : 0;
+    return [
+      el('div', { class: 'steuer' }, el('div', { class: 'zeile' },
+        el('div', {}, el('label', { for: 'g-art', text: 'Aufteilen nach' }), el('select', { id: 'g-art', wert: null, onchange: tu(e => { g.art = e.target.value; }) },
+          el('option', { value: 'zahl', text: 'Anzahl der Gruppen', selected: g.art === 'zahl' }), el('option', { value: 'groesse', text: 'Personen pro Gruppe', selected: g.art === 'groesse' }))),
+        el('div', {}, el('label', { for: 'g-n', text: 'Wert' }), el('input', { id: 'g-n', type: 'number', min: 1, max: 40, value: g[feld], onchange: tu(e => { g[feld] = Math.max(1, Math.min(40, parseInt(e.target.value, 10) || 1)); }) })),
+        knopf(zugeteilt.length ? 'Neu mischen' : 'Gruppen bilden', bilden, 'knopf--primaer', { disabled: !da.length }),
+        zugeteilt.length ? [knopf('Beamer', beamer), knopf('Drucken', () => print()), knopf('Als Text kopieren', async () => {
+          const t = g.ergebnis.map((x, i) => `Gruppe ${i + 1}: ${x.map(id => namen[id]).join(', ')}`).join('\n');
+          try { await navigator.clipboard.writeText(t); meldung = 'Kopiert.'; } catch (e) { meldung = 'Kopieren hat der Browser nicht erlaubt.'; } zeichnen();
+        })] : null),
+      el('p', { class: 'hilfe', text: zugeteilt.length ? 'Zum Tauschen zwei Namen nacheinander antippen. Zum Verschieben erst den Namen, dann die Überschrift der Gruppe.' + (neuDa ? ` ${neuDa} noch ohne Gruppe.` : '') : `${da.length} sind da.` })),
+      el('div', { class: 'gruppen' }, g.ergebnis.map((x, i) => el('section', { class: 'gruppe' },
+        el('h2', {}, el('button', { type: 'button', class: 'name', style: 'color:inherit', onclick: antippen(i, null) }, `Gruppe ${i + 1}`)),
+        el('ul', {}, x.map(id => el('li', {}, el('button', { type: 'button', class: 'name' + (wahl && wahl.id === id ? ' gewaehlt' : ''), 'aria-pressed': String(!!wahl && wahl.id === id), onclick: antippen(i, id) }, namen[id])))))))
+    ];
+  }
+
+  /* ---------- Sitzplan ---------- */
+  function sitzplanAnsicht(k, namen) {
+    const r = k.raum, tische = new Set(r.tische), da = anwesend(k), sitzt = new Set(Object.values(k.plan)), ohne = k.sus.filter(s => !sitzt.has(s.id));
+    const setzen = tu(() => {
+      const e = K.plaetzeVerteilen(k, k.sus.map(s => s.id)); k.plan = e.plan; k.fest = e.fest; wahl = null;
+      meldung = [e.ohne ? `Es fehlen ${e.ohne} Plätze.` : '', regelHinweis(e.verletzt)].filter(Boolean).join(' ');
+    });
+    const tippen = p => tu(() => {
+      if (raumBearbeiten) {
+        if (tische.has(p)) { r.tische = r.tische.filter(x => x !== p); delete k.plan[p]; k.fest = k.fest.filter(x => x !== p); } else r.tische.push(p);
+        return;
+      }
+      if (!wahl) { if (k.plan[p]) wahl = { p, id: k.plan[p] }; return; }
+      if (wahl.p !== p) {
+        const hier = k.plan[p]; k.plan[p] = wahl.id;
+        if (wahl.p) { if (hier) k.plan[wahl.p] = hier; else delete k.plan[wahl.p]; }
+        k.fest = k.fest.filter(x => k.plan[x]);
+      }
+      wahl = null;
+    });
+    const groesse = (dz, ds) => tu(() => {
+      r.z = Math.max(1, Math.min(14, r.z + dz)); r.s = Math.max(1, Math.min(16, r.s + ds));
+      const drin = p => { const [z, s] = K.ort(p); return z < r.z && s < r.s; };
+      r.tische = r.tische.filter(drin); for (const p in k.plan) if (!drin(p)) delete k.plan[p]; k.fest = k.fest.filter(drin);
+    });
+    const dreh = k.blick === 'lehrkraft', zellen = [];
+    for (let z = 0; z < r.z; z++) for (let s = 0; s < r.s; s++) {
+      const p = z + ',' + s, id = k.plan[p], fest = k.fest.includes(p);
+      zellen.push(el('div', { class: 'platz' }, !tische.has(p) ? (raumBearbeiten ? el('button', { type: 'button', class: 'tisch luecke', 'aria-label': `Reihe ${z + 1}, Platz ${s + 1}: Tisch hinzufügen`, onclick: tippen(p) }, '+') : null)
+        : el('button', { type: 'button', class: 'tisch' + (id ? '' : ' leer') + (fest ? ' fest' : '') + (wahl && wahl.p === p ? ' gewaehlt' : ''), 'data-platz': p,
+            'aria-label': `Reihe ${z + 1}, Platz ${s + 1}: ${id ? namen[id] + (fest ? ', fest' : '') : 'frei'}`, onclick: tippen(p) }, id ? namen[id] : '')));
+    }
+    if (dreh) zellen.reverse();
+    const tafel = el('div', { class: 'tafel ' + (dreh ? 'unten-t' : 'oben-t'), text: 'Tafel' });
+    const vorlage = art => tu(() => { k.raum = K.raumVorlage(art, k.sus.length); k.plan = {}; k.fest = []; wahl = null; });
+    return [
+      el('div', { class: 'steuer' }, el('div', { class: 'zeile' },
+        knopf(sitzt.size ? 'Neu mischen' : 'Plätze verteilen', setzen, 'knopf--primaer', { disabled: !k.sus.length }),
+        knopf(dreh ? 'Blick zur Tafel' : 'Blick vom Pult', tu(() => { k.blick = dreh ? 'klasse' : 'lehrkraft'; })),
+        knopf(raumBearbeiten ? 'Raum fertig' : 'Raum ändern', tu(() => { raumBearbeiten = !raumBearbeiten; wahl = null; })),
+        sitzt.size ? [knopf('Beamer', beamer), knopf('Drucken', () => print())] : null,
+        wahl && wahl.p ? [knopf(k.fest.includes(wahl.p) ? 'Platz lösen' : 'Platz festhalten', tu(() => { k.fest = k.fest.includes(wahl.p) ? k.fest.filter(x => x !== wahl.p) : k.fest.concat(wahl.p); wahl = null; }), 'knopf--akzent'),
+          knopf('Vom Platz nehmen', tu(() => { delete k.plan[wahl.p]; k.fest = k.fest.filter(x => x !== wahl.p); wahl = null; }))] : null),
+      raumBearbeiten ? el('div', { class: 'zeile', style: 'margin-top:1rem' },
+        knopf('Zweiertische', vorlage('zweier'), 'knopf--klein'), knopf('U-Form', vorlage('u'), 'knopf--klein'), knopf('Gruppentische', vorlage('inseln'), 'knopf--klein'),
+        knopf('Reihe +', groesse(1, 0), 'knopf--klein'), knopf('Reihe −', groesse(-1, 0), 'knopf--klein'), knopf('Spalte +', groesse(0, 1), 'knopf--klein'), knopf('Spalte −', groesse(0, -1), 'knopf--klein')) : null,
+      el('p', { class: 'hilfe', text: raumBearbeiten ? `Felder antippen, um Tische hinzuzufügen oder zu entfernen. ${r.tische.length} Plätze für ${k.sus.length} Personen. Eine Vorlage leert den Plan.`
+        : 'Zwei Plätze nacheinander antippen, um zu tauschen. Einen Namen antippen, um ihn festzuhalten: Er bleibt beim Mischen sitzen.' })),
+      el('div', { class: 'raum' }, dreh ? null : tafel, el('div', { class: 'raster', style: `grid-template-columns:repeat(${r.s},minmax(0,1fr))` }, zellen), dreh ? tafel : null),
+      ohne.length && sitzt.size ? el('div', { class: 'rest' }, el('h3', { text: 'Ohne Platz' }), ohne.map(s => el('button', { type: 'button', class: 'name' + (wahl && wahl.id === s.id ? ' gewaehlt' : ''), onclick: tu(() => { wahl = { p: null, id: s.id }; }) }, namen[s.id]))) : null
+    ];
+  }
+
+  /* ---------- Zufallsauswahl ---------- */
+  function auswahlAnsicht(k, namen) {
+    const da = anwesend(k), offen = da.filter(i => !k.gezogen.includes(i));
+    const ziehen = tu(() => {
+      let topf = offen;
+      if (!topf.length) { k.gezogen = []; topf = da.length > 1 ? da.filter(i => i !== k.aktuell) : da; }
+      k.aktuell = topf[K.zufall(topf.length)]; k.gezogen.push(k.aktuell);
+    });
+    return [
+      el('div', { class: 'ziehung', 'aria-live': 'polite' }, el('strong', { text: k.aktuell ? namen[k.aktuell] : '?' })),
+      el('div', { class: 'zeile', style: 'margin-top:1rem' }, knopf('Name ziehen', ziehen, 'knopf--primaer', { disabled: !da.length }),
+        el('span', { class: 'steuer zeile', style: 'margin:0' }, knopf('Von vorn', tu(() => { k.gezogen = []; k.aktuell = ''; })), knopf('Beamer', beamer))),
+      el('p', { class: 'hilfe steuer', text: offen.length ? `Noch ${offen.length} von ${da.length} im Topf. Niemand kommt doppelt dran, bevor alle dran waren.` : 'Alle waren dran. Beim nächsten Ziehen beginnt eine neue Runde.' })
+    ];
+  }
+
+  /* ---------- Rahmen ---------- */
+  function beamer() {
+    wahl = null; meldung = ''; zeichnen(); document.body.classList.add('beamer');
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  }
+  function beamerAus() { document.body.classList.remove('beamer'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  document.getElementById('beamer-aus').addEventListener('click', beamerAus);
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) beamerAus(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.body.classList.contains('beamer')) beamerAus(); else if (wahl) { wahl = null; zeichnen(); } } });
+
+  function zeichnen() {
+    const k = klasse(); if (k) S.aktiv = k.id;
+    const hinweis = speicherFehler ? 'Der Browser speichert nicht. Beim Schließen der Seite gehen die Änderungen verloren.' : meldung;
+    const teile = [el('div', { class: 'oben' },
+      el('div', {}, el('h1', { text: 'Gruppen und Sitzplan' }), el('p', { class: 'hilfe', text: 'Die Namen bleiben in diesem Browser und werden nicht übertragen.' })),
+      S.klassen.length ? el('div', { class: 'oben__klasse' }, el('div', {}, el('label', { for: 'klasse', text: 'Klasse oder Kurs' }),
+        el('select', { id: 'klasse', onchange: tu(e => { S.aktiv = e.target.value; wahl = null; raumBearbeiten = false; }) }, S.klassen.map(x => el('option', { value: x.id, text: x.name, selected: x === k }))))) : null)];
+    if (k) teile.push(el('div', { class: 'reiter', role: 'tablist' }, REITER.map(([id, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.reiter === id), onclick: tu(() => { S.reiter = id; wahl = null; raumBearbeiten = false; }) }, t))));
+    if (hinweis) teile.push(el('p', { class: 'meldung', role: 'status', text: hinweis }));
+    if (!k) teile.push(el('div', { style: 'margin-top:2rem' }, importBlock(), el('div', { class: 'zeile', style: 'margin-top:1rem' }, sicherungLaden())));
+    else {
+      const namen = K.anzeigen(k.sus);
+      teile.push(el('p', { class: 'druckkopf', text: `${k.name}, ${new Date().toLocaleDateString('de-DE')}` }));
+      teile.push(...{ klasse: klasseAnsicht, gruppen: gruppenAnsicht, sitzplan: sitzplanAnsicht, auswahl: auswahlAnsicht }[S.reiter](k, namen).filter(Boolean));
+    }
+    const y = scrollY; app.replaceChildren(...teile); scrollTo(0, y);
+  }
+
+  const themaKnopf = document.getElementById('n-hell');
+  const dunkel = () => document.documentElement.dataset.theme === 'dark';
+  const themaText = () => { themaKnopf.textContent = dunkel() ? 'Hell' : 'Dunkel'; };
+  themaKnopf.addEventListener('click', () => { const t = dunkel() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEMA, t); } catch (e) { /* egal */ } themaText(); });
+  themaText(); zeichnen();
+})();

@@ -5,6 +5,7 @@ Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkra
 | Kategorie | Werkzeug | Pfad |
 |---|---|---|
 | Allgemein | Klausur-Uhr (Beta) | `klausur-uhr/` |
+| Allgemein | Gruppen und Sitzplan (Beta) | `gruppen-sitzplan/` |
 | Allgemein | Oberstufenreform NRW: Orientierung für das Kollegium (Entwurf) | `allgemein/oberstufenreform-nrw/` |
 | Erdkunde | – | |
 | Spanisch | – | |
@@ -15,6 +16,7 @@ Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkra
 - `assets/cjd.css` – gemeinsame Basis: Farben, Schrift, Kopfleiste, Knöpfe
 - `assets/fonts/` – Open Sans (SIL Open Font License, siehe `OFL.txt`)
 - `klausur-uhr/` – Klausur-Uhr, `SPEC.md` beschreibt Verhalten und Abweichungen von der Vorlage
+- `gruppen-sitzplan/` – `kern.js` rechnet (CSV, Verteilen), `app.js` zeichnet. Keine echten Namen ins Repository legen, die Tests nutzen erfundene.
 - `tests/` – Tests mit Playwright
 
 ## Neues Werkzeug ergänzen

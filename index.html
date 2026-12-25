@@ -105,13 +105,13 @@
 
 <header class="titel">
   <h1>Werkzeuge für den Unterricht</h1>
-  <p class="titel__lead">Kleine Helfer für Klassenraum und Beamer. Sie laufen direkt im Browser, brauchen kein Konto und schicken keine Daten an einen Server.</p>
+  <p class="titel__lead">Kleine Helfer für Klassenraum und Beamer. Sie laufen direkt im Browser, brauchen kein Konto und speichern Eingaben nur auf deinem Gerät. Ausnahmen stehen unten beim Datenschutz.</p>
   <p class="titel__urheber">Erstellt von <strong>Herrn Stratmann</strong>, Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Gymnasium Versmold.</p>
 </header>
 
 <nav class="faecher" aria-label="Fächer">
   <ul>
-    <li><a href="#allgemein">Allgemein <span class="anzahl">2 Werkzeuge</span></a></li>
+    <li><a href="#allgemein">Allgemein <span class="anzahl">3 Werkzeuge</span></a></li>
     <li><a href="#erdkunde">Erdkunde</a></li>
     <li><a href="#spanisch">Spanisch</a></li>
   </ul>
@@ -149,6 +149,20 @@
       </li>
       <li class="werkzeug" style="grid-template-columns:minmax(0,1fr)">
         <div class="werkzeug__text">
+          <h3><a href="gruppen-sitzplan/">Gruppen und Sitzplan</a><span class="status">Beta</span></h3>
+          <p>Gruppen einteilen oder per QR-Code selbst bilden lassen, Sitzpläne mischen und Namen ziehen. Die Klassenliste kommt aus einer CSV-Datei von WebUntis oder Teams. Regeln legen fest, wer zusammen oder getrennt sein soll, und einzelne Plätze lassen sich festhalten.</p>
+          <ul class="werkzeug__merkmale">
+            <li>für den Beamer</li>
+            <li>zum Ausdrucken</li>
+            <li>Klassenlisten bleiben im Browser</li>
+          </ul>
+          <div class="werkzeug__aktion">
+            <a class="knopf knopf--primaer" href="gruppen-sitzplan/">Gruppen und Sitzplan öffnen</a>
+          </div>
+        </div>
+      </li>
+      <li class="werkzeug" style="grid-template-columns:minmax(0,1fr)">
+        <div class="werkzeug__text">
           <h3><a href="allgemein/oberstufenreform-nrw/">Oberstufenreform NRW: Orientierung für das Kollegium</a><span class="status">Entwurf</span></h3>
           <p>Was ändert sich mit der neuen APO-GOSt und den neuen Kernlehrplänen ab 2027/28? Zeitplan und To-dos nach Rolle, Klausur-Finder, GKL-Werkstatt mit Geographie-Beispielen, Projektkurs, Präsentationsprüfung und SiLP-Checkliste. Jede Aussage mit Fundstelle.</p>
           <ul class="werkzeug__merkmale">
@@ -179,7 +193,7 @@
   <div class="fuss__innen">
     <div>
       <h2>Datenschutz</h2>
-      <p>Alle Werkzeuge arbeiten nur in deinem Browser. Eingaben bleiben auf diesem Gerät (im lokalen Speicher des Browsers) und werden nicht übertragen. Bitte trotzdem keine Namen von Schülerinnen und Schülern eintragen.</p>
+      <p>Alle Werkzeuge arbeiten nur in deinem Browser. Eingaben bleiben auf diesem Gerät (im lokalen Speicher des Browsers) und werden nicht übertragen. Ausnahme: Tragen sich Gruppen per QR-Code selbst ein, laufen die Namen verschlüsselt über den Dienst ntfy.sh, der dabei die IP-Adressen der Handys sieht. Wird der Teams-Import genutzt, fragt der Browser direkt bei Microsoft an. Namen von Schülerinnen und Schülern gehören nur in das Werkzeug „Gruppen und Sitzplan“ und nur auf Geräte, die dafür dienstlich zugelassen sind. Dort lassen sie sich mit „Alles löschen“ entfernen.</p>
     </div>
     <div>
       <h2>Ersteller</h2>

@@ -122,6 +122,46 @@ await test('Neuladen behält alles, schmal kein Querscrollen der Seite', async (
   await page.setViewportSize({ width: 390, height: 844 });
   for (const r of ['Klasse', 'Gruppen', 'Sitzplan', 'Zufallsauswahl']) { await reiter(r); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), r); await bild('gs-mobil-' + r); }
 });
+await test('Rest: eine mehr oder eine weniger', async () => {
+  const r = await page.evaluate(() => [['mehr', 26], ['weniger', 26], ['mehr', 24], ['weniger', 3]].map(([w, n]) => Kern.gruppenBilden(Array.from({ length: n }, (_, i) => 's' + i), [], Kern.anzahlGruppen(n, 4, w)).gruppen.map(g => g.length).sort().join('')));
+  assert.deepEqual(r, ['444455', '3344444', '444444', '3']);
+});
+await test('Gemischt, andere Partner und Sperren zugleich (30-mal, zügig)', async () => {
+  const r = await page.evaluate(() => {
+    const ids = Array.from({ length: 26 }, (_, i) => 's' + i), geschlecht = Object.fromEntries(ids.map((s, i) => [s, i < 11 ? 'w' : i < 24 ? 'm' : 'd'])), regeln = [{ art: 'getrennt', a: 's0', b: 's12' }, { art: 'getrennt', a: 's13', b: 's14' }];
+    let letzte = Kern.gruppenBilden(ids, regeln, 6).gruppen, t = 0, wieder = 0;
+    for (let i = 0; i < 30; i++) {
+      const s = performance.now(), e = Kern.gruppenBilden(ids, regeln, 6, { geschlecht, frueher: [{ gruppen: letzte, gewicht: 3 }] }); t = Math.max(t, performance.now() - s); wieder += e.wieder;
+      if (e.verletzt) return 'Sperre'; if (new Set(e.gruppen.flat()).size !== 26) return 'Anzahl';
+      for (const g of e.gruppen) { const w = g.filter(x => geschlecht[x] === 'w').length; if (w < 1 || w > 3) return 'Mischung ' + w; }
+      letzte = e.gruppen;
+    }
+    return { schnell: t < 1500, wieder };
+  });
+  assert.deepEqual(r, { schnell: true, wieder: 0 });
+});
+await test('Oberfläche: Geschlecht, fehlt heute, gemischt, letztes Mal, Regeln bleiben verborgen', async () => {
+  await page.setViewportSize({ width: 1280, height: 900 }); await reiter('Klasse'); await klick('Geschlecht angeben'); await klick('Ben Bach: männlich'); await klick('Cem Celik: männlich'); await klick('Dilara Demir: weiblich'); await bild('gs-geschlecht'); await klick('Fertig');
+  await page.getByText('Weitere Einstellungen').click(); await page.getByLabel('Erste Person').selectOption({ label: 'Cem' }); await page.getByLabel('Zweite Person').selectOption({ label: 'Dilara' }); await klick('Regel hinzufügen'); assert.equal((await lage()).regeln.length, 1);
+  await reiter('Gruppen'); assert.ok(!/regel|sperre|nicht zusammen/i.test(await page.locator('#app').innerText()));
+  await page.getByLabel('Aufteilen nach').selectOption('groesse'); await page.getByLabel('Wenn es nicht aufgeht').selectOption('weniger'); await page.getByLabel('Nach Geschlecht gemischt').check();
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('gruppen-sitzplan')); s.klassen.find(k => k.id === s.aktiv).gruppen.tag = '20200101'; localStorage.setItem('gruppen-sitzplan', JSON.stringify(s)); }); await page.reload();
+  const vorher = (await lage()).gruppen.ergebnis; await klick('Neu mischen'); let k = await lage();
+  assert.deepEqual(k.gruppen.letzte, vorher); assert.equal(k.gruppen.ergebnis.length, 6);
+  await page.getByText('Fehlt heute (1)').click(); await page.locator('details').getByRole('button', { name: 'Cem', exact: true }).click(); k = await lage();
+  assert.ok(!k.gruppen.ergebnis.flat().includes(k.sus.find(s => s.vor === 'Cem').id)); await page.getByText('Fehlt heute (2)').waitFor(); await bild('gs-einteilung');
+});
+await test('Lerngruppe als Link: Standard nur Namen, auf Wunsch alles, Beschädigtes wird abgelehnt', async () => {
+  await reiter('Klasse'); const c = await browser.newContext({ locale: 'de-DE' }), p = await c.newPage(); p.on('pageerror', e => fehlerImBrowser.push(e.message));
+  const link = mit => page.evaluate(async m => { const s = JSON.parse(localStorage.getItem('gruppen-sitzplan')); return Kern.packen(Kern.lerngruppe(s.klassen.find(k => k.id === s.aktiv), m)); }, mit);
+  const klar = await page.evaluate(async t => JSON.stringify(await Kern.auspacken(t)), await link({})); assert.ok(!/"r"|"z"|"w"|"m"|"\d{3}"/.test(klar));
+  const voll = await link({ sitzplan: true, geschlecht: true, regeln: true }); console.log('    Länge des Links: ' + voll.length);
+  await p.goto(SEITE + '#lerngruppe=' + voll); await p.getByRole('button', { name: 'Übernehmen' }).click(); assert.ok(!p.url().includes('lerngruppe'));
+  const da = async q => q.evaluate(() => { const s = JSON.parse(localStorage.getItem('gruppen-sitzplan')), k = s.klassen.find(k => k.id === s.aktiv), n = Object.fromEntries(k.sus.map(s => [s.id, s.vor + s.nach])); return { n: k.name, s: k.sus.map(s => [s.vor, s.nach, s.g || '']), r: k.regeln.map(r => [r.art, n[r.a], n[r.b]]), p: Object.entries(k.plan).map(([a, b]) => a + n[b]).sort(), f: k.fest, raum: k.raum }; });
+  assert.deepEqual(await da(p), await da(page));
+  await p.evaluate(() => { location.hash = 'lerngruppe=1.kaputt'; }); await p.getByText('unvollständig oder beschädigt').waitFor(); assert.equal((await da(p)).s.length, 25);
+  assert.equal(await p.evaluate(() => Kern.lerngruppeLesen({ v: 1, s: [[1, 2]] })), null); await c.close();
+});
 await test('Teams: Anmeldung, Auswahl, Übernahme ohne Lehrkräfte, Sitzplan bleibt, kein Token gespeichert', async () => {
   const c = await browser.newContext({ locale: 'de-DE' }), p = (c.setDefaultTimeout(8000), await c.newPage()), H = 'https://werkzeug.test', fremd = [];
   p.on('pageerror', e => fehlerImBrowser.push(e.message));

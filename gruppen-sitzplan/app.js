@@ -22,7 +22,7 @@
 
   /* ---------- Zustand ---------- */
   let S = { klassen: [], aktiv: '', reiter: 'klasse' };
-  let wahl = null, raumBearbeiten = false, meldung = '', vorschau = null, teams = null, laedt = false, speicherFehler = false;
+  let wahl = null, raumBearbeiten = false, meldung = '', vorschau = null, teams = null, laedt = false, regelnOffen = false, geschlechtOffen = false, fehltOffen = false, teilen = null, speicherFehler = false;
   try { const g = JSON.parse(localStorage.getItem(SCHLUESSEL)); if (g && Array.isArray(g.klassen)) S = g; } catch (e) { /* leer anfangen */ }
   function sichern() {
     try { localStorage.setItem(SCHLUESSEL, JSON.stringify(S)); speicherFehler = false; } catch (e) { speicherFehler = true; }
@@ -34,7 +34,8 @@
   // Eingabefelder nur merken: Neu zeichnen würde dem nächsten Feld den Fokus und dem nächsten Knopf den Klick nehmen.
   const merke = fn => e => { fn(e.target); sichern(); };
   const zahl = (n, min, max) => { const w = Math.max(min, Math.min(max, parseInt(n.value, 10) || min)); n.value = w; return w; };
-  const regelHinweis = n => n ? (n === 1 ? 'Eine Regel ließ' : n + ' Regeln ließen') + ' sich nicht einhalten.' : '';
+  // Bewusst ohne Einzelheiten, weil die Klasse mitlesen könnte.
+  const regelHinweis = (k, n) => { k.regelbruch = n; return n ? 'Bitte bei Gelegenheit unter „Klasse“ nachsehen.' : ''; };
 
   /* ---------- Einlesen ---------- */
   function uebernehmen(liste) {
@@ -45,6 +46,7 @@
       if (!k) { k = K.neueKlasse(neu.name); S.klassen.push(k); }
       const r = K.abgleichen(k, neu.sus);
       if (frisch) k.raum = K.raumVorlage('zweier', k.sus.length);
+      if (neu.extra) K.extraUebernehmen(k, neu);
       k.stand = new Date().toLocaleDateString('de-DE');
       texte.push(frisch ? `${k.name}: ${k.sus.length} Namen` : `${k.name}: ${r.dazu} neu, ${r.weg} entfernt`);
       S.aktiv = k.id;
@@ -106,7 +108,7 @@
     if (vorschau) {
       const kaesten = vorschau.map(k => el('input', { type: 'checkbox', checked: true }));
       return el('section', { class: 'block' }, el('h2', { text: 'Was soll übernommen werden?' }),
-        el('p', { class: 'hilfe', text: 'Gibt es die Klasse schon, wird nur die Namensliste erneuert. Sitzplan und Regeln bleiben erhalten.' }),
+        el('p', { class: 'hilfe', text: 'Gibt es die Klasse schon, wird nur die Namensliste erneuert. Sitzplan und Regeln bleiben erhalten.' + (vorschau.some(k => k.extra && (k.extra.sitzplan || k.extra.regeln)) ? ' Diese Lerngruppe bringt eigene mit, sie ersetzen dann deine.' : '') }),
         el('ul', { class: 'liste' }, vorschau.map((k, i) => el('li', {}, el('label', {}, kaesten[i], `${k.name} (${k.sus.length})`)))),
         el('div', { class: 'zeile' },
           knopf('Übernehmen', () => { const l = vorschau.filter((_, i) => kaesten[i].checked); if (l.length) uebernehmen(l); }, 'knopf--primaer'),
@@ -122,7 +124,7 @@
         el('li', { text: 'In WebUntis im Browser „Stammdaten“ und dann „Schüler*innen“ öffnen.' }),
         el('li', { text: 'Klasse und „Aktuelles Schuljahr“ wählen, dann unten „Berichte“ und „CSV“.' }),
         el('li', { text: 'Die gespeicherte Datei hier auswählen. Der Export aus „Noten“ in einem Kursteam geht auch, als CSV.' })),
-      el('p', { class: 'hilfe', text: 'Ob dieser Menüpunkt erscheint, hängt von den Rechten ab, die deine Schule vergeben hat. Übernommen werden nur Name, Klasse und Untis-Nummer.' }),
+      el('p', { class: 'hilfe', text: 'Ob dieser Menüpunkt erscheint, hängt von den Rechten ab, die deine Schule vergeben hat. Übernommen werden nur Name, Klasse, Untis-Nummer und, falls vorhanden, das Geschlecht.' }),
       el('div', { class: 'zeile' }, datei, knopf('CSV-Datei auswählen', () => datei.click(), 'knopf--primaer')),
       el('details', {}, el('summary', { text: 'Namen eintippen oder einfügen' }),
         el('label', { for: 'neu-name', text: 'Klasse' }), name,
@@ -136,15 +138,18 @@
     const auswahl = l => el('select', { 'aria-label': l }, k.sus.map(s => el('option', { value: s.id, text: namen[s.id] })));
     const a = auswahl('Erste Person'), b = auswahl('Zweite Person'); if (k.sus[1]) b.value = k.sus[1].id;
     return [
-      el('section', { class: 'block' }, el('h2', { text: `${k.name}: ${f.length ? `${k.sus.length - f.length} von ${k.sus.length}` : k.sus.length} da` }),
+      el('section', { class: 'block' }, el('div', { class: 'zeile', style: 'float:right;margin:0' }, knopf(geschlechtOffen ? 'Fertig' : 'Geschlecht angeben', tu(() => { geschlechtOffen = !geschlechtOffen; }), 'knopf--klein')), el('h2', { text: `${k.name}: ${f.length ? `${k.sus.length - f.length} von ${k.sus.length}` : k.sus.length} da` }),
         el('p', { class: 'hilfe', text: 'Häkchen entfernen, wenn heute jemand fehlt. Morgen sind wieder alle angehakt.' + (k.stand ? ' Liste vom ' + k.stand + '.' : '') }),
         el('ul', { class: 'liste' }, k.sus.map(s => el('li', {},
           el('label', { class: f.includes(s.id) ? 'fehlt' : '' },
-            el('input', { type: 'checkbox', checked: !f.includes(s.id), onchange: tu(e => { const ids = f.filter(i => i !== s.id); if (!e.target.checked) ids.push(s.id); k.fehlt = { tag: K.tagHeute(), ids }; }) }),
+            el('input', { type: 'checkbox', checked: !f.includes(s.id), onchange: tu(e => K.setzeFehlt(k, s.id, !e.target.checked)) }),
             K.sauber(s.nach + (s.nach && s.vor ? ', ' : '') + s.vor)),
+          geschlechtOffen ? [['w', 'weiblich'], ['m', 'männlich'], ['d', 'divers']].map(([g, t]) => el('button', { type: 'button', class: 'wahl', 'aria-pressed': String(s.g === g), 'aria-label': `${s.vor} ${s.nach}: ${t}`, onclick: tu(() => { if (s.g === g) delete s.g; else s.g = g; }) }, g)) :
           el('button', { type: 'button', class: 'weg', 'aria-label': `${s.vor} ${s.nach} aus der Liste entfernen`, onclick: tu(() => { k.sus = k.sus.filter(x => x !== s); K.aufraeumen(k); }) }, '×'))))),
-      el('section', { class: 'block' }, el('details', {}, el('summary', { text: `Regeln für Gruppen und Sitzplan (${k.regeln.length})` }),
-        el('p', { class: 'hilfe', text: 'Nicht am Beamer öffnen. Im Sitzplan heißt „nicht zusammen“: nicht direkt nebeneinander, voreinander oder schräg.' }),
+      el('section', { class: 'block' }, el('details', { open: regelnOffen, ontoggle: e => { regelnOffen = e.target.open; } }, el('summary', { text: 'Weitere Einstellungen' }),
+        el('h3', { text: 'Wer nicht zusammen soll' }),
+        el('p', { class: 'hilfe', text: 'Dieser Bereich ist beim Öffnen der Seite immer zugeklappt, und nirgends sonst steht, dass es Regeln gibt. Im Sitzplan heißt „nicht zusammen“: nicht direkt nebeneinander, voreinander oder schräg.' }),
+        k.regelbruch ? el('p', { class: 'meldung', text: `Bei der letzten Einteilung ${k.regelbruch === 1 ? 'ließ sich eine Regel' : `ließen sich ${k.regelbruch} Regeln`} nicht einhalten.` }) : null,
         el('ul', { class: 'regeln' }, k.regeln.map(r => el('li', {}, `${namen[r.a]} ${r.art === 'zusammen' ? 'zusammen mit' : 'nicht zusammen mit'} ${namen[r.b]}`,
           el('button', { type: 'button', class: 'weg', 'aria-label': 'Regel löschen', onclick: tu(() => { k.regeln = k.regeln.filter(x => x !== r); }) }, '×')))),
         el('div', { class: 'zeile' }, el('div', {}, a), el('div', {}, art), el('div', {}, b), knopf('Regel hinzufügen', tu(() => {
@@ -152,7 +157,7 @@
           k.regeln = k.regeln.filter(r => !([r.a, r.b].includes(a.value) && [r.a, r.b].includes(b.value)));
           k.regeln.push({ art: art.value, a: a.value, b: b.value });
         }))))),
-      importBlock(),
+      teilenBlock(k), importBlock(),
       el('section', { class: 'block' }, el('h2', { text: 'Daten auf diesem Gerät' }),
         el('p', { class: 'hilfe', text: 'Mit der Sicherung nimmst du Klassen, Sitzpläne und Regeln auf ein anderes Gerät mit. Die Dateien enthalten Namen, also bitte entsprechend aufbewahren.' }),
         el('div', { class: 'zeile' },
@@ -163,24 +168,47 @@
           loeschKnopf('Alles löschen', () => { if (rundeKlasse()) rundeAbschliessen(rundeKlasse()); S = { klassen: [], aktiv: '', reiter: 'klasse' }; })))
     ];
   }
+  function teilenBlock(k) {
+    if (!teilen) teilen = { sitzplan: false, geschlecht: false, regeln: false };
+    const haken = (n, t) => el('li', {}, el('label', {}, el('input', { type: 'checkbox', checked: teilen[n], onchange: e => { teilen[n] = e.target.checked; } }), t));
+    return el('section', { class: 'block' }, el('h2', { text: 'Lerngruppe weitergeben' }),
+      el('p', { class: 'hilfe', text: 'Für dein zweites Gerät oder eine Vertretung. Die Namen stecken im Link selbst: Wer ihn hat, kann sie lesen. Bitte nur über dienstliche Wege verschicken.' }),
+      el('ul', { class: 'liste' }, haken('sitzplan', 'mit Sitzplan'), haken('geschlecht', 'mit Geschlecht'), haken('regeln', 'mit Regeln, wer nicht zusammen soll')),
+      el('div', { class: 'zeile' },
+        knopf('Link kopieren', async () => {
+          const u = location.href.split('#')[0] + '#lerngruppe=' + await K.packen(K.lerngruppe(k, teilen));
+          try { await navigator.clipboard.writeText(u); meldung = 'Link kopiert. Beim Öffnen fragt die Seite, ob die Lerngruppe übernommen werden soll.'; } catch (e) { meldung = 'Kopieren hat der Browser nicht erlaubt.'; }
+          zeichnen();
+        }, 'knopf--primaer', { disabled: !k.sus.length }),
+        knopf('Als Datei speichern', () => herunterladen(`lerngruppe-${k.name.replace(/[^\wäöüÄÖÜß-]+/g, '-')}.json`, JSON.stringify(K.lerngruppe(k, teilen)), 'application/json'), '', { disabled: !k.sus.length })));
+  }
+  async function linkLesen() {
+    const p = new URLSearchParams(location.hash.slice(1)).get('lerngruppe'); if (!p) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    let l = null; try { l = K.lerngruppeLesen(await K.auspacken(p)); } catch (e) { /* unten gemeldet */ }
+    S.reiter = 'klasse'; if (l) pruefen([l]); else { meldung = 'Der Link zur Lerngruppe ist unvollständig oder beschädigt.'; zeichnen(); }
+    if (l) scrollTo(0, 0);
+  }
+  addEventListener('hashchange', linkLesen);
   function loeschKnopf(text, fn) {
     let scharf = false;
     return knopf(text, function () { if (!scharf) { scharf = true; this.textContent = 'Wirklich löschen?'; return; } tu(fn)(); });
   }
   function sicherungLaden() {
-    const d = el('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Sicherungsdatei', onchange: async e => {
+    const d = el('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Sicherung oder Lerngruppe', onchange: async e => {
       try {
-        const g = JSON.parse(await e.target.files[0].text());
+        const g = JSON.parse(await e.target.files[0].text()), l = K.lerngruppeLesen(g);
+        if (l) { pruefen([l]); return; }
         if (!Array.isArray(g.klassen) || !g.klassen.every(k => k.id && Array.isArray(k.sus) && k.raum && Array.isArray(k.raum.tische))) throw 0;
         if (rundeKlasse()) rundeAbschliessen(rundeKlasse());
         // Klassen aus der Sicherung ersetzen gleichnamige, alle anderen bleiben.
         S.klassen = S.klassen.filter(k => !g.klassen.some(n => n.name === k.name || n.id === k.id))
           .concat(g.klassen.map(n => Object.assign(K.neueKlasse(n.name), n)));
         S.aktiv = g.aktiv; meldung = 'Sicherung geladen.'; sichern();
-      } catch (x) { meldung = 'Das ist keine Sicherung dieses Werkzeugs.'; }
+      } catch (x) { meldung = 'Das ist keine Sicherung und keine Lerngruppe aus diesem Werkzeug.'; }
       zeichnen();
     } });
-    return el('span', {}, d, knopf('Sicherung laden', () => d.click()));
+    return el('span', {}, d, knopf('Datei laden', () => d.click()));
   }
 
   /* ---------- Gruppen selbst bilden ---------- */
@@ -209,7 +237,8 @@
     delete k.runde; k.gruppen.ergebnis = k.gruppen.ergebnis.filter(g => g.length); wahl = null;
   }
   async function rundeStarten(k) {
-    const r = await Runde.neu(); k.runde = r; k.gruppen.ergebnis = []; wahl = null; meldung = ''; sichern(); zeichnen(); verbinden();
+    const r = await Runde.neu(); k.runde = r; const g = k.gruppen, heute = K.tagHeute();
+    if (g.tag !== heute && g.ergebnis.some(x => x.length)) g.letzte = g.ergebnis; g.tag = heute; g.timerEnde = 0; g.ergebnis = []; wahl = null; meldung = ''; sichern(); zeichnen(); verbinden();
   }
   function rundeBlock(k, da, zugeteilt) {
     const g = k.gruppen, r = k.runde, voll = g.ergebnis.filter(x => x.length).length, drin = da.filter(i => zugeteilt.includes(i)).length;
@@ -237,9 +266,15 @@
     const g = k.gruppen, da = anwesend(k), feld = { zahl: 'zahl', groesse: 'groesse', selbst: 'wunsch' }[g.art], selbst = g.art === 'selbst', min = selbst ? 0 : 1;
     const zugeteilt = g.ergebnis.flat(), ohne = zugeteilt.length || k.runde ? da.filter(i => !zugeteilt.includes(i)) : [];
     namen = { ...namen }; for (const id of zugeteilt) if (id.startsWith('gast:')) namen[id] = id.split(':').slice(2).join(':');
+    const anzahl = selbst ? 0 : g.art === 'zahl' ? Math.min(g.zahl, da.length) : K.anzahlGruppen(da.length, g.groesse, g.rest);
+    const ohneAngabe = k.sus.filter(s => !s.g).length;
+    const ergibt = () => { const kl = Math.floor(da.length / anzahl), gr = da.length % anzahl, t = (n, p) => `${n} ${n === 1 ? 'Gruppe' : 'Gruppen'} mit ${p} ${p === 1 ? 'Person' : 'Personen'}`; return `${da.length} sind da. Das ergibt ${[anzahl - gr ? t(anzahl - gr, kl) : '', gr ? t(gr, kl + 1) : ''].filter(Boolean).join(' und ')}.`; };
     const bilden = tu(() => {
-      const n = g.art === 'zahl' ? g.zahl : Math.max(1, Math.round(da.length / g.groesse));
-      const r = K.gruppenBilden(da, k.regeln, n); g.ergebnis = r.gruppen; wahl = null; meldung = regelHinweis(r.verletzt);
+      // „Letztes Mal“ sind die Gruppen des letzten früheren Tages. Beim Neumischen am selben Tag werden auch die gerade gezeigten Paare vermieden.
+      const heute = K.tagHeute(); if (g.tag !== heute && g.ergebnis.some(x => x.length)) g.letzte = g.ergebnis;
+      const r = K.gruppenBilden(da, k.regeln, anzahl, { geschlecht: g.gemischt ? Object.fromEntries(k.sus.map(s => [s.id, s.g])) : null, frueher: g.andere !== false ? [{ gruppen: g.letzte || [], gewicht: 3 }, { gruppen: g.ergebnis, gewicht: 1 }] : [] });
+      g.ergebnis = r.gruppen; g.tag = heute; g.timerEnde = 0; wahl = null;
+      meldung = [r.wieder ? (r.wieder === 1 ? 'Ein Paar war' : r.wieder + ' Paare waren') + ' zuletzt schon zusammen, anders ging es nicht auf.' : '', regelHinweis(k, r.verletzt)].filter(Boolean).join(' ');
     });
     const raus = id => { g.ergebnis = g.ergebnis.map(x => x.filter(y => y !== id)); };
     const antippen = (gi, id) => tu(() => {
@@ -258,10 +293,18 @@
       k.runde ? rundeBlock(k, da, zugeteilt) : el('div', { class: 'steuer' }, el('div', { class: 'zeile' },
         el('div', {}, el('label', { for: 'g-art', text: 'Aufteilen nach' }), el('select', { id: 'g-art', onchange: tu(e => { g.art = e.target.value; }) },
           [['zahl', 'Anzahl der Gruppen'], ['groesse', 'Personen pro Gruppe'], ['selbst', 'Klasse findet sich selbst']].map(([w, t]) => el('option', { value: w, text: t, selected: g.art === w })))),
-        el('div', {}, el('label', { for: 'g-n', text: selbst ? 'Wunschgröße (0 = egal)' : 'Wert' }), el('input', { id: 'g-n', type: 'number', min, max: selbst ? 12 : 40, value: g[feld] || min, onchange: merke(n => { g[feld] = zahl(n, min, selbst ? 12 : 40); }) })),
+        el('div', {}, el('label', { for: 'g-n', text: selbst ? 'Wunschgröße (0 = egal)' : 'Wert' }), el('input', { id: 'g-n', type: 'number', min, max: selbst ? 12 : 40, value: g[feld] || min, onchange: merke(n => { g[feld] = zahl(n, min, selbst ? 12 : 40); if (!selbst) setTimeout(liveZeichnen, 300); }) })),
+        g.art === 'groesse' ? el('div', {}, el('label', { for: 'g-rest', text: 'Wenn es nicht aufgeht' }), el('select', { id: 'g-rest', onchange: tu(e => { g.rest = e.target.value; }) }, el('option', { value: 'mehr', text: 'lieber eine Person mehr', selected: g.rest !== 'weniger' }), el('option', { value: 'weniger', text: 'lieber eine Person weniger', selected: g.rest === 'weniger' }))) : null,
         selbst ? text('g-einladung', 'Auftrag auf den Handys (freiwillig)', g.einladung, w => { g.einladung = w; }, 'z. B. Findet euch zu viert für die Präsentation') : null,
         selbst ? knopf('QR-Code zeigen', () => rundeStarten(k), 'knopf--primaer', { disabled: !Runde.moeglich() || !!rundeKlasse() })
           : knopf(zugeteilt.length ? 'Neu mischen' : 'Gruppen bilden', bilden, 'knopf--primaer', { disabled: !da.length })),
+      selbst ? null : el('ul', { class: 'optionen' },
+        el('li', {}, el('label', {}, el('input', { type: 'checkbox', checked: g.andere !== false, onchange: tu(e => { g.andere = e.target.checked; }) }), 'Andere Partner als beim letzten Mal')),
+        el('li', {}, el('label', {}, el('input', { type: 'checkbox', checked: !!g.gemischt, onchange: tu(e => { g.gemischt = e.target.checked; }) }), 'Nach Geschlecht gemischt'))),
+      !selbst && g.gemischt && ohneAngabe ? el('p', { class: 'hilfe', text: `Bei ${ohneAngabe} fehlt die Angabe. Sie werden frei verteilt. Eintragen kannst du sie unter „Klasse“.` }) : null,
+      !selbst && da.length ? el('p', { class: 'hilfe', text: ergibt() }) : null,
+      el('details', { open: fehltOffen, ontoggle: e => { fehltOffen = e.target.open; } }, el('summary', { text: `Fehlt heute (${fehlend(k).length})` }),
+        el('div', {}, k.sus.map(s => el('button', { type: 'button', class: 'wahl', 'aria-pressed': String(fehlend(k).includes(s.id)), onclick: tu(() => K.setzeFehlt(k, s.id, !fehlend(k).includes(s.id))) }, namen[s.id])))),
       selbst ? el('p', { class: 'hilfe', text: !Runde.moeglich() ? 'Das geht nur auf der veröffentlichten Seite.' : rundeKlasse() ? `In ${rundeKlasse().name} läuft noch eine Runde.`
         : `Eine Person je Gruppe scannt den Code und tippt die Namen ein. Vorhandene Gruppen werden ersetzt. Die Namen laufen verschlüsselt über ${Runde.dienst()}, dort sind nur die IP-Adressen der Handys sichtbar.` }) : null),
       zugeteilt.length ? el('div', { class: 'steuer' }, el('div', { class: 'zeile' },
@@ -279,7 +322,7 @@
           const kleinste = g.ergebnis.reduce((a, b) => b.length < a.length ? b : a); kleinste.push(id); wahl = { id };
         })),
         wahl ? knopf('Aus Gruppe streichen', tu(() => { raus(wahl.id); wahl = null; }), 'knopf--akzent') : null),
-      el('p', { class: 'hilfe', text: 'Zum Tauschen zwei Namen nacheinander antippen. Zum Verschieben erst den Namen, dann die Überschrift der Gruppe.' })) : k.runde || selbst ? null : el('p', { class: 'hilfe', text: `${da.length} sind da.` }),
+      el('p', { class: 'hilfe', text: 'Zum Tauschen zwei Namen nacheinander antippen. Zum Verschieben erst den Namen, dann die Überschrift der Gruppe.' })) : null,
       ohne.length ? el('div', { class: 'rest', style: 'margin-bottom:1rem' }, el('h3', { text: `Noch in keiner Gruppe (${ohne.length})` }), ohne.map(id => nameKnopf(id, tu(() => { wahl = wahl && wahl.id === id ? null : { id }; })))) : null,
       zugeteilt.length && !k.runde ? arbeitZeile(g) : null,
       el('div', { class: 'gruppen' }, g.ergebnis.map((x, i) => el('section', { class: 'gruppe' },
@@ -293,7 +336,7 @@
     const r = k.raum, tische = new Set(r.tische), da = anwesend(k), sitzt = new Set(Object.values(k.plan)), ohne = k.sus.filter(s => !sitzt.has(s.id));
     const setzen = tu(() => {
       const e = K.plaetzeVerteilen(k, k.sus.map(s => s.id)); k.plan = e.plan; k.fest = e.fest; wahl = null;
-      meldung = [e.ohne ? `Es fehlen ${e.ohne} Plätze.` : '', regelHinweis(e.verletzt)].filter(Boolean).join(' ');
+      meldung = [e.ohne ? `Es fehlen ${e.ohne} Plätze.` : '', regelHinweis(k, e.verletzt)].filter(Boolean).join(' ');
     });
     const tippen = p => tu(() => {
       if (raumBearbeiten) {
@@ -374,7 +417,8 @@
       el('div', {}, el('h1', { text: 'Gruppen und Sitzplan' }), el('p', { class: 'hilfe', text: 'Die Klassenlisten bleiben in diesem Browser.' })),
       S.klassen.length ? el('div', { class: 'oben__klasse' }, el('div', {}, el('label', { for: 'klasse', text: 'Klasse oder Kurs' }),
         el('select', { id: 'klasse', onchange: tu(e => { S.aktiv = e.target.value; wahl = null; raumBearbeiten = false; }) }, S.klassen.map(x => el('option', { value: x.id, text: x.name, selected: x === k }))))) : null)];
-    if (k) teile.push(el('div', { class: 'reiter', role: 'tablist' }, REITER.map(([id, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.reiter === id), onclick: tu(() => { S.reiter = id; wahl = null; raumBearbeiten = false; }) }, t))));
+    if (k && vorschau) { teile.push(importBlock()); app.replaceChildren(...teile); return; }
+    if (k) teile.push(el('div', { class: 'reiter', role: 'tablist' }, REITER.map(([id, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.reiter === id), onclick: tu(() => { S.reiter = id; wahl = null; raumBearbeiten = false; regelnOffen = false; geschlechtOffen = false; fehltOffen = false; }) }, t))));
     if (hinweis) teile.push(el('p', { class: 'meldung', role: 'status', text: hinweis }));
     if (!k) teile.push(el('div', { style: 'margin-top:2rem' }, importBlock(), el('div', { class: 'zeile', style: 'margin-top:1rem' }, sicherungLaden())));
     else {
@@ -389,7 +433,7 @@
   const dunkel = () => document.documentElement.dataset.theme === 'dark';
   const themaText = () => { themaKnopf.textContent = dunkel() ? 'Hell' : 'Dunkel'; };
   themaKnopf.addEventListener('click', () => { const t = dunkel() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEMA, t); } catch (e) { /* egal */ } themaText(); });
-  themaText(); zeichnen(); verbinden();
+  themaText(); zeichnen(); verbinden(); linkLesen();
   if (Teams.bereit() && location.hash.includes('state=')) {
     S.reiter = 'klasse';
     mitTeams(async () => { if (await Teams.rueckkehr()) teams = await Teams.liste(); });

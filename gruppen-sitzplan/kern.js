@@ -12,6 +12,7 @@
     klasse: ['klasse', 'klassename', 'kurs', 'class'],
     austritt: ['exitdate', 'austrittsdatum', 'austritt'],
     id: ['untisid', 'id'],
+    g: ['geschlecht', 'gender'],
     mail: ['email', 'emailadresse', 'emailaddress', 'addressemail'] // nur zum Erkennen doppelter Zeilen, wird nicht gespeichert
   };
   function zerlegen(text, trenner) {
@@ -31,6 +32,7 @@
     if (feld !== '' || zeile.length) { zeile.push(feld); zeilen.push(zeile); }
     return zeilen.filter(z => z.some(f => f.trim()));
   }
+  const geschlecht = t => ({ w: 'w', f: 'w', weiblich: 'w', female: 'w', m: 'm', männlich: 'm', male: 'm', d: 'd', divers: 'd' })[sauber(t).toLowerCase()] || '';
   function datum(t) {
     t = sauber(t); let m;
     if ((m = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec(t))) return m[1] + m[2] + m[3];
@@ -39,7 +41,7 @@
   }
   const tagHeute = (d = new Date()) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
 
-  // Liefert [{ name, sus: [{ uid?, vor, nach }] }]. Übernommen werden nur Name, Vorname, Klasse und die Untis-Nummer.
+  // Liefert [{ name, sus: [{ uid?, vor, nach }] }]. Übernommen werden nur Name, Vorname, Klasse, Geschlecht und die Untis-Nummer.
   function csvLesen(text, ersatzname, heute = tagHeute()) {
     text = String(text || '').replace(/^\ufeff/, '');
     const erste = text.split(/\r?\n/).find(z => z.trim()) || '';
@@ -53,11 +55,11 @@
     const klassen = new Map(), gesehen = new Set();
     for (const z of mitKopf ? zeilen.slice(1) : zeilen) {
       const wert = f => sp[f] >= 0 ? sauber(z[sp[f]]) : '';
-      let vor, nach, klasse = '', uid = '';
+      let vor, nach, klasse = '', uid = '', g = '';
       if (mitKopf) {
         const aus = datum(wert('austritt'));
         if (aus && aus < heute) continue;
-        vor = wert('vor'); nach = wert('nach'); klasse = wert('klasse'); uid = wert('id');
+        vor = wert('vor'); nach = wert('nach'); klasse = wert('klasse'); uid = wert('id'); g = geschlecht(wert('g'));
       } else if (z.length >= 2) { nach = sauber(z[0]); vor = sauber(z[1]); }        // „Nachname, Vorname“
       else { const t = sauber(z[0]).split(' '); nach = t.length > 1 ? t.pop() : ''; vor = t.join(' '); } // „Vorname Nachname“
       if (!vor && !nach) continue;
@@ -66,15 +68,15 @@
       const mail = mitKopf ? wert('mail').toLowerCase() : '';
       if (mail) { const m = klasse + '\n' + mail; if (gesehen.has(m)) continue; gesehen.add(m); }
       if (!klassen.has(klasse)) klassen.set(klasse, []);
-      const s = { vor, nach }; if (uid) s.uid = uid;
+      const s = { vor, nach }; if (uid) s.uid = uid; if (g) s.g = g;
       klassen.get(klasse).push(s);
     }
     return [...klassen].map(([name, sus]) => ({ name, sus }));
   }
   function csvSchreiben(klassen) {
     const f = t => /[";\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
-    const z = [['Klasse', 'Nachname', 'Vorname', 'Untis-ID']];
-    for (const k of klassen) for (const s of k.sus) z.push([k.name, s.nach, s.vor, s.uid || '']);
+    const z = [['Klasse', 'Nachname', 'Vorname', 'Untis-ID', 'Geschlecht']];
+    for (const k of klassen) for (const s of k.sus) z.push([k.name, s.nach, s.vor, s.uid || '', s.g || '']);
     return '\ufeff' + z.map(r => r.map(x => f(String(x))).join(';')).join('\r\n') + '\r\n';
   }
 
@@ -82,7 +84,7 @@
   const sortieren = sus => sus.sort((a, b) => a.nach.localeCompare(b.nach, 'de') || a.vor.localeCompare(b.vor, 'de'));
   const neueKlasse = name => ({
     id: neueId('k'), name, sus: [], fehlt: { tag: '', ids: [] }, regeln: [],
-    gruppen: { art: 'zahl', zahl: 6, groesse: 4, ergebnis: [] },
+    gruppen: { art: 'zahl', zahl: 6, groesse: 4, ergebnis: [], rest: 'mehr', gemischt: false, andere: true, tag: '', letzte: [] },
     raum: raumVorlage('zweier', 32), plan: {}, fest: [], blick: 'klasse', gezogen: [], aktuell: ''
   });
   // Neue Liste übernehmen, ohne Sitzplan und Regeln der Gebliebenen zu verlieren.
@@ -98,6 +100,7 @@
       if (!a) dazu++;
       const s = { id: a ? a.id : neueId('s'), vor: sauber(n.vor), nach: sauber(n.nach) };
       const uid = n.uid ? String(n.uid) : a && a.uid; if (uid) s.uid = uid;
+      const g = geschlecht(n.g) || (a && a.g); if (g) s.g = g;
       return s;
     }));
     aufraeumen(k);
@@ -110,6 +113,7 @@
     k.fest = k.fest.filter(p => k.plan[p]);
     k.fehlt.ids = k.fehlt.ids.filter(i => da.has(i));
     k.gezogen = k.gezogen.filter(i => da.has(i));
+    k.gruppen.letzte = (k.gruppen.letzte || []).map(g => g.filter(i => da.has(i)));
     k.gruppen.ergebnis = k.gruppen.ergebnis.map(g => g.filter(i => da.has(i) || i.startsWith('gast:')));
     if (!da.has(k.aktuell)) k.aktuell = '';
   }
@@ -179,18 +183,83 @@
     }
     return { belegung: bestes, verletzt: bestK };
   }
-  function gruppenBilden(ids, regeln, anzahl) {
-    if (!ids.length) return { gruppen: [], verletzt: 0 };
+  // Gruppengröße k: Geht es nicht auf, haben einige Gruppen eine Person mehr oder eine weniger.
+  const anzahlGruppen = (n, k, rest) => Math.max(1, rest === 'weniger' ? Math.ceil(n / k) : Math.floor(n / k));
+  // opt.geschlecht: { id: 'w' | 'm' | 'd' } für gemischte Gruppen, opt.frueher: [{ gruppen, gewicht }], deren Paare möglichst nicht wieder zusammenkommen.
+  function gruppenBilden(ids, regeln, anzahl, opt = {}) {
+    if (!ids.length) return { gruppen: [], verletzt: 0, wieder: 0 };
     anzahl = Math.max(1, Math.min(anzahl, ids.length));
-    const platz = ids.map((_, i) => i % anzahl);
-    const aktiv = regeln.filter(r => ids.includes(r.a) && ids.includes(r.b));
-    const r = optimieren(ids, ids.map((_, i) => i), b => {
-      const g = {}; b.forEach((id, i) => { g[id] = platz[i]; });
-      return aktiv.filter(x => (g[x.a] === g[x.b]) !== (x.art === 'zusammen')).length;
+    const platz = ids.map((_, i) => i % anzahl), groesse = Array(anzahl).fill(0); platz.forEach(p => { groesse[p]++; });
+    const nr = new Map(ids.map((id, i) => [id, i]));
+    const aktiv = regeln.filter(r => nr.has(r.a) && nr.has(r.b));
+    const paare = new Map();
+    for (const f of opt.frueher || []) for (const g of f.gruppen) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (nr.has(g[i]) && nr.has(g[j])) {
+      const s = [g[i], g[j]].sort().join('|'), alt = paare.get(s); paare.set(s, { a: g[i], b: g[j], w: Math.max(f.gewicht, alt ? alt.w : 0) });
+    }
+    const fruehere = [...paare.values()], arten = [];
+    for (const a of ['w', 'm']) {
+      const drin = opt.geschlecht ? ids.filter(i => opt.geschlecht[i] === a) : [];
+      if (drin.length) arten.push({ drin, soll: groesse.map(s => drin.length * s / ids.length) });
+    }
+    const regelbruch = g => aktiv.filter(x => (g[x.a] === g[x.b]) !== (x.art === 'zusammen')).length;
+    const lage = b => { const g = {}; b.forEach((id, i) => { g[id] = platz[i]; }); return g; };
+    const e = optimieren(ids, ids.map((_, i) => i), b => {
+      const g = lage(b); let k = 1000 * regelbruch(g);
+      for (const a of arten) { const z = Array(anzahl).fill(0); for (const i of a.drin) z[g[i]]++; z.forEach((n, i) => { k += 20 * Math.max(0, Math.floor(a.soll[i]) - n, n - Math.ceil(a.soll[i])); }); }
+      for (const p of fruehere) if (g[p.a] === g[p.b]) k += p.w;
+      return k;
     });
-    const gruppen = Array.from({ length: anzahl }, () => []);
-    r.belegung.forEach((id, i) => gruppen[platz[i]].push(id));
-    return { gruppen, verletzt: r.verletzt };
+    const gruppen = Array.from({ length: anzahl }, () => []), g = lage(e.belegung);
+    e.belegung.forEach((id, i) => gruppen[platz[i]].push(id));
+    return { gruppen, verletzt: regelbruch(g), wieder: fruehere.filter(p => g[p.a] === g[p.b]).length };
+  }
+  function setzeFehlt(k, id, weg) {
+    const heute = tagHeute(), ids = (k.fehlt.tag === heute ? k.fehlt.ids : []).filter(i => i !== id);
+    if (weg) { ids.push(id); k.gruppen.ergebnis = k.gruppen.ergebnis.map(g => g.filter(i => i !== id)); }
+    k.fehlt = { tag: heute, ids };
+  }
+
+  /* ---------- Lerngruppe weitergeben ---------- */
+  const b64 = b => { let s = ''; for (const x of new Uint8Array(b)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const vonB64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const strom = async (b, s) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+  function lerngruppe(k, mit) {
+    const nr = Object.fromEntries(k.sus.map((s, i) => [s.id, i])), d = { v: 1, n: k.name, s: k.sus.map(s => mit.geschlecht && s.g ? [s.vor, s.nach, s.g] : [s.vor, s.nach]) };
+    if (mit.sitzplan) d.z = { r: k.raum, p: Object.entries(k.plan).map(([p, i]) => [p, nr[i]]), f: k.fest };
+    if (mit.regeln) d.r = k.regeln.map(r => [r.art, nr[r.a], nr[r.b]]);
+    return d;
+  }
+  async function packen(d) {
+    const roh = new TextEncoder().encode(JSON.stringify(d));
+    return global.CompressionStream ? '1.' + b64(await strom(roh, new CompressionStream('deflate'))) : '0.' + b64(roh);
+  }
+  async function auspacken(t) {
+    if (t.length > 20000) throw new Error('zu lang');
+    let b = vonB64(t.slice(2)); if (t.startsWith('1.')) b = await strom(b, new DecompressionStream('deflate'));
+    return JSON.parse(new TextDecoder().decode(b));
+  }
+  // Fremde Daten streng prüfen. Ergebnis hat die Form der CSV-Vorschau, „extra“ kommt nach dem Abgleich dazu.
+  function lerngruppeLesen(d) {
+    if (!d || d.v !== 1 || !Array.isArray(d.s) || !d.s.length || d.s.length > 200) return null;
+    const kurz = (x, n = 60) => typeof x === 'string' ? sauber(x).slice(0, n) : '';
+    const sus = d.s.map(x => { const s = Array.isArray(x) ? { vor: kurz(x[0]), nach: kurz(x[1]) } : {}, g = Array.isArray(x) ? geschlecht(kurz(x[2])) : ''; if (g) s.g = g; return s; });
+    if (sus.some(s => !s.vor && !s.nach)) return null;
+    const nr = i => Number.isInteger(i) && i >= 0 && i < sus.length, extra = {};
+    if (Array.isArray(d.r)) extra.regeln = d.r.filter(r => Array.isArray(r) && ['getrennt', 'zusammen'].includes(r[0]) && nr(r[1]) && nr(r[2]) && r[1] !== r[2]);
+    const z = d.z;
+    if (z && z.r && Number.isInteger(z.r.z) && Number.isInteger(z.r.s) && z.r.z > 0 && z.r.z <= 40 && z.r.s > 0 && z.r.s <= 16 && Array.isArray(z.r.tische) && Array.isArray(z.p) && Array.isArray(z.f)) {
+      const da = p => typeof p === 'string' && /^\d{1,2},\d{1,2}$/.test(p) && ort(p)[0] < z.r.z && ort(p)[1] < z.r.s, tische = [...new Set(z.r.tische.filter(da))], belegt = new Set();
+      const p = z.p.filter(x => Array.isArray(x) && tische.includes(x[0]) && nr(x[1]) && !belegt.has(x[1]) && belegt.add(x[1]));
+      extra.sitzplan = { raum: { z: z.r.z, s: z.r.s, tische }, p, fest: z.f.filter(x => p.some(y => y[0] === x)) };
+    }
+    return { name: kurz(d.n) || 'Lerngruppe', sus, extra };
+  }
+  function extraUebernehmen(k, neu) {
+    // Reihenfolge der Datei auf die Kennungen der Klasse abbilden, auch bei gleichen Namen.
+    const frei = k.sus.slice(), id = neu.sus.map(n => { const i = frei.findIndex(s => s.vor === n.vor && s.nach === n.nach); return i < 0 ? null : frei.splice(i, 1)[0].id; });
+    const e = neu.extra || {};
+    if (e.regeln) k.regeln = e.regeln.map(([art, a, b]) => ({ art, a: id[a], b: id[b] })).filter(r => r.a && r.b);
+    if (e.sitzplan) { k.raum = e.sitzplan.raum; k.plan = {}; for (const [p, i] of e.sitzplan.p) if (id[i]) k.plan[p] = id[i]; k.fest = e.sitzplan.fest.filter(p => k.plan[p]); }
   }
   const ort = p => p.split(',').map(Number);
   function raumVorlage(art, n) {
@@ -230,5 +299,5 @@
     return { plan, fest, verletzt: r.verletzt, ohne: offen.length - freie.length };
   }
 
-  global.Kern = { neueId, sauber, csvLesen, csvSchreiben, tagHeute, neueKlasse, abgleichen, aufraeumen, anzeigen, finde, eintragen, mischen, zufall, gruppenBilden, raumVorlage, plaetzeVerteilen, ort };
+  global.Kern = { neueId, sauber, csvLesen, csvSchreiben, tagHeute, neueKlasse, abgleichen, aufraeumen, anzeigen, finde, eintragen, mischen, zufall, gruppenBilden, anzahlGruppen, setzeFehlt, lerngruppe, packen, auspacken, lerngruppeLesen, extraUebernehmen, raumVorlage, plaetzeVerteilen, ort };
 })(window);

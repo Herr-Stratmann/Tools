@@ -2,6 +2,7 @@
    clientId: „Anwendungs-ID (Client)“ der App-Registrierung, tenant: „Verzeichnis-ID (Mandant)“ der Schule.
    Solange clientId leer ist, blendet die Seite den Teams-Import aus. */
 window.KONFIG = { clientId: '', tenant: '',
-  // Vermittlung für „Gruppen selbst bilden“: ein ntfy-Server. Er bekommt nur verschlüsselte Nachrichten, sieht aber IP-Adressen.
-  // Für einen eigenen Server der Schule hier dessen Adresse eintragen.
-  live: 'https://ntfy.sh' };
+  // „Gruppen selbst bilden“ läuft ohne Server: Das Handy zeigt am Ende einen QR-Code, die Lehrkraft liest ihn mit der Kamera ein.
+  // Steht hier die Adresse eines eigenen ntfy-Servers der Schule, kommen die Einträge stattdessen von selbst an.
+  // Er bekommt nur verschlüsselte Nachrichten, sieht aber IP-Adressen. Das öffentliche ntfy.sh lehnt das Senden ab (geprüft am 25.12.2026).
+  live: '' };

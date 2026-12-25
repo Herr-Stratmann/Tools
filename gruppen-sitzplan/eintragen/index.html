@@ -20,6 +20,7 @@
   .knopf { min-height: 3.2rem; font-size: 1.0625rem; white-space: normal; }
   #meldung { margin: var(--space-4) 0 0; padding: var(--space-3); background: var(--weiss); border-left: 6px solid var(--cjd-blau); font-weight: 700; }
   #meldung.gut { border-color: var(--cjd-gruen); background: var(--gruen-10); }
+  #code svg { display: block; width: 100%; height: auto; margin-top: var(--space-3); background: #fff; }
   .daten { margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--border); font-size: .875rem; color: var(--text-leise); }
 </style>
 </head>
@@ -36,10 +37,12 @@
     </div>
   </form>
   <p id="meldung" role="status" hidden></p>
+  <div id="code"></div>
   <p class="daten" id="daten" hidden></p>
 </main>
 <script src="../konfig.js"></script>
 <script src="../runde.js"></script>
+<script src="../../assets/qr.js"></script>
 <script>
 (async function () {
   'use strict';
@@ -63,10 +66,12 @@
   for (let i = 0; i < Math.max(r.n || 3, ich.n.length); i++) feld(ich.n[i]);
   if (r.a) { $('auftrag').textContent = r.a; $('auftrag').hidden = false; }
   $('groesse').textContent = (r.n ? 'Gewünscht sind ' + r.n + ' Personen. ' : '') + 'Eine Person trägt alle ein. Vorname, Spitzname oder Kürzel reicht, bitte keine vollen Namen.';
-  $('daten').textContent = 'Datenschutz: Die Namen gehen verschlüsselt an das Gerät eurer Lehrkraft. Der Vermittlungsdienst ' + Runde.dienst() + ' kann sie nicht lesen, sieht aber eure IP-Adresse. Er löscht die verschlüsselten Nachrichten nach 12 Stunden, Sicherungskopien und Protokolle später.';
+  $('daten').textContent = !Runde.live() ? 'Datenschutz: Die Namen werden nicht über das Internet verschickt. Sie stecken nur in dem Code auf eurem Bildschirm und werden vergessen, wenn ihr diese Seite schließt.' : 'Datenschutz: Die Namen gehen verschlüsselt an das Gerät eurer Lehrkraft. Der Vermittlungsdienst ' + Runde.dienst() + ' kann sie nicht lesen, sieht aber eure IP-Adresse. Er löscht die verschlüsselten Nachrichten nach 12 Stunden, Sicherungskopien und Protokolle später.';
   $('daten').hidden = false; $('formular').hidden = false;
-  if (ich.v) $('senden').textContent = 'Änderung senden';
+  if (!Runde.live()) $('senden').textContent = 'Code anzeigen';
+  else if (ich.v) $('senden').textContent = 'Änderung senden';
   $('mehr').addEventListener('click', () => { const i = feld(); if (i) i.focus(); });
+  $('felder').addEventListener('input', () => { if (!Runde.live() && $('code').firstChild) { $('code').replaceChildren(); melden('Geändert. Bitte den Code neu anzeigen und noch einmal einlesen lassen.'); } });
   $('formular').addEventListener('submit', async e => {
     e.preventDefault();
     const namen = [...$('felder').querySelectorAll('input')].map(i => i.value.replace(/\s+/g, ' ').trim()).filter(Boolean);
@@ -76,8 +81,10 @@
     try {
       if (await Runde.beendet(r)) return schluss();
       const neu = { g: ich.g, v: ich.v + 1, n: namen };
-      await Runde.senden(r, neu); ich = neu;
+      if (Runde.live()) await Runde.senden(r, neu);
+      ich = neu;
       try { sessionStorage.setItem(merker, JSON.stringify(ich)); } catch (x) { /* dann ohne Merken */ }
+      if (!Runde.live()) { melden('Fertig. Haltet diesen Code in die Kamera eurer Lehrkraft.', true); $('code').replaceChildren(QR.svg(Runde.code(r, neu))); document.activeElement.blur(); $('code').scrollIntoView({ block: 'center' }); return; }
       $('senden').textContent = 'Änderung senden'; melden('Angekommen. Ihr könnt die Namen noch ändern, solange die Runde läuft.', true);
     } catch (x) { melden(x instanceof TypeError ? 'Keine Verbindung. Bitte das Internet prüfen und noch einmal senden.' : x.message); }
     finally { $('senden').disabled = false; }

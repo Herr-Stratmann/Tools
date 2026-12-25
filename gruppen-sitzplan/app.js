@@ -228,11 +228,46 @@
   async function verbinden() {
     const k = rundeKlasse(); if (!k || trennen) return;
     if (!Runde.moeglich() || Runde.abgelaufen(k.runde)) { rundeAbschliessen(k); sichern(); zeichnen(); return; }
+    if (!Runde.live()) return;
     const r = k.runde; trennen = () => {};
     const zu = await Runde.hoeren(r, m => { if (k.runde === r && K.eintragen(k, m)) { sichern(); liveZeichnen(); } }, an => { if (verbunden !== an) { verbunden = an; liveZeichnen(); } });
     if (k.runde === r) trennen = zu; else zu();
   }
+  /* Kamera: läuft außerhalb von #app, damit sie beim Neuzeichnen nicht stehen bleibt. */
+  const scanner = document.getElementById('scanner'), scanBild = document.getElementById('scan-bild'), scanText = document.getElementById('scan-text');
+  let kamera = null, scanLauf = 0;
+  const jsqrLaden = () => window.jsQR ? Promise.resolve() : new Promise((ja, nein) => { document.head.append(el('script', { src: '../assets/jsQR.js', onload: ja, onerror: nein })); });
+  function scanAus() { scanLauf++; if (kamera) kamera.getTracks().forEach(t => t.stop()); kamera = null; scanBild.srcObject = null; scanner.hidden = true; }
+  document.getElementById('scan-aus').addEventListener('click', scanAus);
+  async function scanAn(k) {
+    scanAus(); const lauf = scanLauf, r = k.runde; scanner.hidden = false; scanText.textContent = 'Kamera wird gestartet …';
+    try {
+      await jsqrLaden();
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } } });
+      if (lauf !== scanLauf) { s.getTracks().forEach(t => t.stop()); return; }
+      kamera = s; scanBild.srcObject = s; await scanBild.play();
+    } catch (e) { if (lauf === scanLauf) scanText.textContent = e && e.name === 'NotAllowedError' ? 'Die Kamera ist nicht erlaubt. Bitte in den Einstellungen des Browsers für diese Seite freigeben.' : 'Es wurde keine Kamera gefunden.'; return; }
+    scanText.textContent = 'Handy mit dem Code der Gruppe vor die Kamera halten.';
+    const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); let zuletzt = '';
+    const schritt = () => {
+      if (lauf !== scanLauf) return; if (k.runde !== r) { scanAus(); return; }
+      if (scanBild.videoWidth) {
+        const f = Math.min(1, 900 / scanBild.videoWidth); c.width = Math.round(scanBild.videoWidth * f); c.height = Math.round(scanBild.videoHeight * f); g.drawImage(scanBild, 0, 0, c.width, c.height);
+        const q = window.jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        if (q && q.data && q.data !== zuletzt) {
+          zuletzt = q.data; const m = Runde.ausCode(r, q.data);
+          if (!m) scanText.textContent = 'Das ist kein Gruppencode.';
+          else if (m.fremd) scanText.textContent = 'Dieser Code gehört zu einer anderen Runde. Bitte den aktuellen QR-Code scannen.';
+          else if (K.eintragen(k, m)) { scanText.textContent = `Gruppe ${r.herkunft.indexOf(m.g) + 1} eingelesen. Nächste bitte.`; sichern(); liveZeichnen(); }
+          else scanText.textContent = 'Diese Gruppe ist schon eingelesen.';
+        }
+      }
+      setTimeout(schritt, 120);
+    };
+    schritt();
+  }
   function rundeAbschliessen(k) {
+    scanAus();
     if (trennen) trennen(); trennen = null; verbunden = false;
     delete k.runde; k.gruppen.ergebnis = k.gruppen.ergebnis.filter(g => g.length); wahl = null;
   }
@@ -248,9 +283,9 @@
         el('p', { text: (g.wunsch ? `${g.wunsch} Personen je Gruppe. ` : '') + 'Eine Person je Gruppe scannt den Code und trägt alle ein.' }),
         el('p', { class: 'runde__stand', role: 'status', text: `${voll === 1 ? '1 Gruppe' : voll + ' Gruppen'}, ${drin} von ${da.length} eingetragen` }),
         el('div', { class: 'steuer' },
-          el('p', { class: 'hilfe', text: verbunden ? 'Verbunden. Neue Einträge erscheinen von selbst.' : 'Verbindung wird aufgebaut …' }),
+          el('p', { class: 'hilfe', text: !Runde.live() ? 'Wenn eine Gruppe fertig ist, zeigt ihr Handy einen Code. Lies ihn mit der Kamera dieses Geräts ein.' : verbunden ? 'Verbunden. Neue Einträge erscheinen von selbst.' : 'Verbindung wird aufgebaut …' }),
           r.doppelt.length ? el('p', { class: 'hilfe', text: 'Mehrfach eingetragen, bleibt in der ersten Gruppe: ' + [...new Set(r.doppelt.map(d => d.t))].join(', ') }) : null,
-          el('div', { class: 'zeile', style: 'margin-top:1rem' }, knopf('Runde beenden', () => { Runde.senden(r, { ende: r.ende }).catch(() => {}); tu(() => rundeAbschliessen(k))(); }, 'knopf--primaer'), knopf('Beamer', beamer)))));
+          el('div', { class: 'zeile', style: 'margin-top:1rem' }, Runde.live() ? null : knopf('Codes einlesen', () => scanAn(k), 'knopf--primaer'), knopf('Runde beenden', () => { if (Runde.live()) Runde.senden(r, { ende: r.ende }).catch(() => {}); tu(() => rundeAbschliessen(k))(); }, Runde.live() ? 'knopf--primaer' : ''), knopf('Beamer', beamer)))));
   }
 
   /* ---------- Auftrag und Timer ---------- */
@@ -306,7 +341,7 @@
       el('details', { open: fehltOffen, ontoggle: e => { fehltOffen = e.target.open; } }, el('summary', { text: `Fehlt heute (${fehlend(k).length})` }),
         el('div', {}, k.sus.map(s => el('button', { type: 'button', class: 'wahl', 'aria-pressed': String(fehlend(k).includes(s.id)), onclick: tu(() => K.setzeFehlt(k, s.id, !fehlend(k).includes(s.id))) }, namen[s.id])))),
       selbst ? el('p', { class: 'hilfe', text: !Runde.moeglich() ? 'Das geht nur auf der veröffentlichten Seite.' : rundeKlasse() ? `In ${rundeKlasse().name} läuft noch eine Runde.`
-        : `Eine Person je Gruppe scannt den Code und tippt die Namen ein. Vorhandene Gruppen werden ersetzt. Die Namen laufen verschlüsselt über ${Runde.dienst()}, dort sind nur die IP-Adressen der Handys sichtbar.` }) : null),
+        : `Eine Person je Gruppe scannt den Code und tippt die Namen ein. ${Runde.live() ? `Die Namen laufen verschlüsselt über ${Runde.dienst()}, dort sind nur die IP-Adressen der Handys sichtbar.` : 'Danach zeigt das Handy einen Code, den du mit der Kamera dieses Geräts einliest. Es werden keine Namen verschickt.'} Vorhandene Gruppen werden ersetzt.` }) : null),
       zugeteilt.length ? el('div', { class: 'steuer' }, el('div', { class: 'zeile' },
         text('g-auftrag', 'Arbeitsauftrag für den Beamer', g.auftrag, w => { g.auftrag = w; const z = document.getElementById('arbeit-text'); if (z) z.textContent = w; }, 'z. B. Bearbeitet M1 und M2'),
         el('div', {}, el('label', { for: 'g-min', text: 'Minuten' }), el('input', { id: 'g-min', type: 'number', min: 1, max: 180, value: g.minuten || 10, onchange: merke(n => { g.minuten = zahl(n, 1, 180); }) })),
@@ -416,7 +451,7 @@
     const teile = [el('div', { class: 'oben' },
       el('div', {}, el('h1', { text: 'Gruppen und Sitzplan' }), el('p', { class: 'hilfe', text: 'Die Klassenlisten bleiben in diesem Browser.' })),
       S.klassen.length ? el('div', { class: 'oben__klasse' }, el('div', {}, el('label', { for: 'klasse', text: 'Klasse oder Kurs' }),
-        el('select', { id: 'klasse', onchange: tu(e => { S.aktiv = e.target.value; wahl = null; raumBearbeiten = false; }) }, S.klassen.map(x => el('option', { value: x.id, text: x.name, selected: x === k }))))) : null)];
+        el('select', { id: 'klasse', onchange: tu(e => { S.aktiv = e.target.value; scanAus(); wahl = null; raumBearbeiten = false; }) }, S.klassen.map(x => el('option', { value: x.id, text: x.name, selected: x === k }))))) : null)];
     if (k && vorschau) { teile.push(importBlock()); app.replaceChildren(...teile); return; }
     if (k) teile.push(el('div', { class: 'reiter', role: 'tablist' }, REITER.map(([id, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.reiter === id), onclick: tu(() => { S.reiter = id; wahl = null; raumBearbeiten = false; regelnOffen = false; geschlechtOffen = false; fehltOffen = false; }) }, t))));
     if (hinweis) teile.push(el('p', { class: 'meldung', role: 'status', text: hinweis }));

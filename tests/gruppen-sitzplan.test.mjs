@@ -53,6 +53,10 @@ await test('CSV: Anführungszeichen, Windows-Zeichensatz, ohne Kopfzeile, eigene
   await einlesen(Buffer.from('Nachname;Vorname\nGrün;Jörg', 'latin1'), '10c.csv');
   await page.getByText('10c (1)').waitFor(); await klick('Abbrechen');
 });
+await test('Notenexport aus Teams: jede Person nur einmal, Namensvettern bleiben, keine E-Mail gespeichert', async () => {
+  const r = await page.evaluate(() => Kern.csvLesen('First Name,Last Name,Email Address,Assignment,Points\nEva,Beispiel,e1@x.test,A,1\nEva,Beispiel,E1@x.test,B,2\nEva,Beispiel,e2@x.test,A,3', '8m'));
+  assert.deepEqual(r, [{ name: '8m', sus: [{ vor: 'Eva', nach: 'Beispiel' }, { vor: 'Eva', nach: 'Beispiel' }] }]);
+});
 await test('Doppelte Vornamen werden unterscheidbar', async () => {
   const n = await page.evaluate(() => Object.values(Kern.anzeigen([{ id: 1, vor: 'Ben', nach: 'Birke' }, { id: 2, vor: 'Ben', nach: 'Bach' }, { id: 3, vor: 'Ida', nach: 'Igel' }])));
   assert.deepEqual(n, ['Ben Bi.', 'Ben Ba.', 'Ida']);

@@ -11,7 +11,8 @@
     vor: ['vorname', 'forename', 'rufname', 'firstname'],
     klasse: ['klasse', 'klassename', 'kurs', 'class'],
     austritt: ['exitdate', 'austrittsdatum', 'austritt'],
-    id: ['untisid', 'id']
+    id: ['untisid', 'id'],
+    mail: ['email', 'emailadresse', 'emailaddress', 'addressemail'] // nur zum Erkennen doppelter Zeilen, wird nicht gespeichert
   };
   function zerlegen(text, trenner) {
     const zeilen = []; let zeile = [], feld = '', inQ = false;
@@ -49,7 +50,7 @@
     const sp = {};
     for (const f in SPALTEN) { const n = SPALTEN[f].find(n => kopf.includes(n)); sp[f] = n ? kopf.indexOf(n) : -1; }
     const mitKopf = sp.vor >= 0 && sp.nach >= 0;
-    const klassen = new Map();
+    const klassen = new Map(), gesehen = new Set();
     for (const z of mitKopf ? zeilen.slice(1) : zeilen) {
       const wert = f => sp[f] >= 0 ? sauber(z[sp[f]]) : '';
       let vor, nach, klasse = '', uid = '';
@@ -61,6 +62,9 @@
       else { const t = sauber(z[0]).split(' '); nach = t.length > 1 ? t.pop() : ''; vor = t.join(' '); } // „Vorname Nachname“
       if (!vor && !nach) continue;
       klasse = klasse || ersatzname || 'Neue Klasse';
+      // Der Notenexport aus Teams kann dieselbe Person mehrfach nennen, einmal je Aufgabe.
+      const mail = mitKopf ? wert('mail').toLowerCase() : '';
+      if (mail) { const m = klasse + '\n' + mail; if (gesehen.has(m)) continue; gesehen.add(m); }
       if (!klassen.has(klasse)) klassen.set(klasse, []);
       const s = { vor, nach }; if (uid) s.uid = uid;
       klassen.get(klasse).push(s);

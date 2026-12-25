@@ -22,7 +22,7 @@
 
   /* ---------- Zustand ---------- */
   let S = { klassen: [], aktiv: '', reiter: 'klasse' };
-  let wahl = null, raumBearbeiten = false, meldung = '', vorschau = null, speicherFehler = false;
+  let wahl = null, raumBearbeiten = false, meldung = '', vorschau = null, teams = null, laedt = false, speicherFehler = false;
   try { const g = JSON.parse(localStorage.getItem(SCHLUESSEL)); if (g && Array.isArray(g.klassen)) S = g; } catch (e) { /* leer anfangen */ }
   function sichern() {
     try { localStorage.setItem(SCHLUESSEL, JSON.stringify(S)); speicherFehler = false; } catch (e) { speicherFehler = true; }
@@ -69,7 +69,37 @@
     setTimeout(() => URL.revokeObjectURL(u), 5000);
   }
 
+  /* ---------- Teams ---------- */
+  async function mitTeams(fn) {
+    laedt = true; meldung = ''; zeichnen();
+    try { await fn(); } catch (e) { meldung = e instanceof TypeError ? 'Microsoft ist gerade nicht erreichbar.' : e.message; }
+    laedt = false; zeichnen();
+  }
+  const teamsHolen = () => mitTeams(async () => { if (Teams.angemeldet()) teams = await Teams.liste(); else await Teams.anmelden(); });
+  function teamsBlock() {
+    if (laedt) return el('section', { class: 'block', role: 'status' }, el('h2', { text: 'Teams werden abgefragt …' }));
+    const jahr = Teams.schuljahr(), aktuell = teams.filter(t => t.jahr === jahr), rest = teams.filter(t => t.jahr !== jahr);
+    const kaesten = new Map(teams.map(t => [t, el('input', { type: 'checkbox' })]));
+    const ul = l => el('ul', { class: 'liste' }, l.map(t => el('li', {}, el('label', {}, kaesten.get(t), (t.jahr && t.jahr !== jahr ? t.jahr + ' ' : '') + t.name))));
+    return el('section', { class: 'block' }, el('h2', { text: 'Welche Teams sollen übernommen werden?' }),
+      el('p', { class: 'hilfe', text: 'Besitzer der Teams, also Lehrkräfte, werden nicht übernommen. Gibt es die Klasse schon, wird nur die Namensliste erneuert.' }),
+      aktuell.length ? ul(aktuell) : null,
+      rest.length ? el('details', { open: !aktuell.length }, el('summary', { text: `Weitere Teams (${rest.length})` }), ul(rest)) : null,
+      el('div', { class: 'zeile' },
+        knopf('Übernehmen', () => {
+          const l = teams.filter(t => kaesten.get(t).checked); if (!l.length) return;
+          mitTeams(async () => {
+            const klassen = []; for (const t of l) klassen.push(await Teams.mitglieder(t));
+            const voll = klassen.filter(k => k.sus.length);
+            if (!voll.length) throw new Error('In diesen Teams sind keine Schülerinnen und Schüler.');
+            teams = null; uebernehmen(voll);
+          });
+        }, 'knopf--primaer'),
+        knopf('Abbrechen', () => { teams = null; zeichnen(); })));
+  }
+
   function importBlock() {
+    if (laedt || teams) return teamsBlock();
     if (vorschau) {
       const kaesten = vorschau.map(k => el('input', { type: 'checkbox', checked: true }));
       return el('section', { class: 'block' }, el('h2', { text: 'Was soll übernommen werden?' }),
@@ -83,10 +113,12 @@
     const name = el('input', { type: 'text', id: 'neu-name', placeholder: 'z. B. 8b Erdkunde' });
     const namen = el('textarea', { id: 'neu-liste', placeholder: 'Ein Name pro Zeile' });
     return el('section', { class: 'block' }, el('h2', { text: 'Namen einlesen' }),
+      Teams.bereit() ? el('div', { class: 'zeile' }, knopf('Aus Teams holen', teamsHolen, 'knopf--primaer')) : null,
+      el('h3', { text: 'Aus WebUntis', style: 'margin-top:1.5rem' }),
       el('ol', { class: 'schritte' },
         el('li', { text: 'In WebUntis im Browser „Stammdaten“ und dann „Schüler*innen“ öffnen.' }),
         el('li', { text: 'Klasse und „Aktuelles Schuljahr“ wählen, dann unten „Berichte“ und „CSV“.' }),
-        el('li', { text: 'Die gespeicherte Datei hier auswählen.' })),
+        el('li', { text: 'Die gespeicherte Datei hier auswählen. Der Export aus „Noten“ in einem Kursteam geht auch, als CSV.' })),
       el('p', { class: 'hilfe', text: 'Ob dieser Menüpunkt erscheint, hängt von den Rechten ab, die deine Schule vergeben hat. Übernommen werden nur Name, Klasse und Untis-Nummer.' }),
       el('div', { class: 'zeile' }, datei, knopf('CSV-Datei auswählen', () => datei.click(), 'knopf--primaer')),
       el('details', {}, el('summary', { text: 'Namen eintippen oder einfügen' }),
@@ -264,7 +296,7 @@
     const k = klasse(); if (k) S.aktiv = k.id;
     const hinweis = speicherFehler ? 'Der Browser speichert nicht. Beim Schließen der Seite gehen die Änderungen verloren.' : meldung;
     const teile = [el('div', { class: 'oben' },
-      el('div', {}, el('h1', { text: 'Gruppen und Sitzplan' }), el('p', { class: 'hilfe', text: 'Die Namen bleiben in diesem Browser und werden nicht übertragen.' })),
+      el('div', {}, el('h1', { text: 'Gruppen und Sitzplan' }), el('p', { class: 'hilfe', text: 'Die Namen bleiben in diesem Browser und werden nirgendwohin übertragen.' })),
       S.klassen.length ? el('div', { class: 'oben__klasse' }, el('div', {}, el('label', { for: 'klasse', text: 'Klasse oder Kurs' }),
         el('select', { id: 'klasse', onchange: tu(e => { S.aktiv = e.target.value; wahl = null; raumBearbeiten = false; }) }, S.klassen.map(x => el('option', { value: x.id, text: x.name, selected: x === k }))))) : null)];
     if (k) teile.push(el('div', { class: 'reiter', role: 'tablist' }, REITER.map(([id, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.reiter === id), onclick: tu(() => { S.reiter = id; wahl = null; raumBearbeiten = false; }) }, t))));
@@ -283,4 +315,8 @@
   const themaText = () => { themaKnopf.textContent = dunkel() ? 'Hell' : 'Dunkel'; };
   themaKnopf.addEventListener('click', () => { const t = dunkel() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEMA, t); } catch (e) { /* egal */ } themaText(); });
   themaText(); zeichnen();
+  if (Teams.bereit() && location.hash.includes('state=')) {
+    S.reiter = 'klasse';
+    mitTeams(async () => { if (await Teams.rueckkehr()) teams = await Teams.liste(); });
+  }
 })();

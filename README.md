@@ -1,6 +1,6 @@
 # Werkzeuge für den Unterricht
 
-Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Gymnasium Versmold). Das Design ist an den [CJD Designguide](https://www.cjd-designguide.de) angelehnt. Seite und Werkzeuge wurden mit Claude, einem KI-Modell von Anthropic, ko-konstruiert. Alles läuft clientseitig: kein Server, kein Konto, keine externen Anfragen (die Schrift liegt im Repository).
+Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Gymnasium Versmold). Das Design ist an den [CJD Designguide](https://www.cjd-designguide.de) angelehnt. Seite und Werkzeuge wurden mit Claude, einem KI-Modell von Anthropic, ko-konstruiert. Alles läuft clientseitig: kein Server, kein Konto, keine externen Anfragen (die Schrift liegt im Repository). Einzige Ausnahme: der Teams-Import in „Gruppen und Sitzplan“ fragt nach einem Klick bei Microsoft an.
 
 | Kategorie | Werkzeug | Pfad |
 |---|---|---|
@@ -16,7 +16,7 @@ Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkra
 - `assets/cjd.css` – gemeinsame Basis: Farben, Schrift, Kopfleiste, Knöpfe
 - `assets/fonts/` – Open Sans (SIL Open Font License, siehe `OFL.txt`)
 - `klausur-uhr/` – Klausur-Uhr, `SPEC.md` beschreibt Verhalten und Abweichungen von der Vorlage
-- `gruppen-sitzplan/` – `kern.js` rechnet (CSV, Verteilen), `app.js` zeichnet. Keine echten Namen ins Repository legen, die Tests nutzen erfundene.
+- `gruppen-sitzplan/` – `kern.js` rechnet (CSV, Verteilen), `app.js` zeichnet, `teams.js` holt auf Wunsch Namen aus Microsoft Teams (Einrichtung: `EINRICHTUNG.md`, Werte in `konfig.js`). Keine echten Namen ins Repository legen, die Tests nutzen erfundene.
 - `tests/` – Tests mit Playwright
 
 ## Neues Werkzeug ergänzen

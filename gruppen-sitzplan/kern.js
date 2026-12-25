@@ -90,10 +90,11 @@
     const alt = k.sus.slice(), nimm = p => { const i = alt.findIndex(p); return i < 0 ? null : alt.splice(i, 1)[0]; };
     let dazu = 0;
     const gleich = (a, b) => sauber(a.vor).toLowerCase() === sauber(b.vor).toLowerCase() && sauber(a.nach).toLowerCase() === sauber(b.nach).toLowerCase();
+    const quelle = u => String(u).startsWith('ms:'); // Microsoft- und Untis-Nummern sind nicht vergleichbar, dann zählt der Name
     // Erst alle Treffer über die Untis-Nummer, dann über den Namen.
     const treffer = neu.map(n => n.uid ? nimm(a => a.uid === String(n.uid)) : null);
     k.sus = sortieren(neu.map((n, i) => {
-      const a = treffer[i] || nimm(a => gleich(a, n) && !(a.uid && n.uid));
+      const a = treffer[i] || nimm(a => gleich(a, n) && !(a.uid && n.uid && quelle(a.uid) === quelle(n.uid)));
       if (!a) dazu++;
       const s = { id: a ? a.id : neueId('s'), vor: sauber(n.vor), nach: sauber(n.nach) };
       const uid = n.uid ? String(n.uid) : a && a.uid; if (uid) s.uid = uid;

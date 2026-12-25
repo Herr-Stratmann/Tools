@@ -17,7 +17,7 @@ async function test(name, fn) {
 }
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'de-DE' });
-const page = await ctx.newPage();
+const page = await ctx.newPage(); ctx.setDefaultTimeout(8000);
 page.on('pageerror', e => fehlerImBrowser.push(e.message));
 page.on('request', r => { if (!r.url().startsWith('file:') && !r.url().startsWith('blob:')) fehlerImBrowser.push('Anfrage nach außen: ' + r.url()); });
 const klick = t => page.getByRole('button', { name: t, exact: true }).click();
@@ -121,6 +121,51 @@ await test('Neuladen behält alles, schmal kein Querscrollen der Seite', async (
   await page.reload(); assert.equal((await lage()).sus.length, 25);
   await page.setViewportSize({ width: 390, height: 844 });
   for (const r of ['Klasse', 'Gruppen', 'Sitzplan', 'Zufallsauswahl']) { await reiter(r); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), r); await bild('gs-mobil-' + r); }
+});
+await test('Teams: Anmeldung, Auswahl, Übernahme ohne Lehrkräfte, Sitzplan bleibt, kein Token gespeichert', async () => {
+  const c = await browser.newContext({ locale: 'de-DE' }), p = (c.setDefaultTimeout(8000), await c.newPage()), H = 'https://werkzeug.test', fremd = [];
+  p.on('pageerror', e => fehlerImBrowser.push(e.message));
+  const jahr = (d => { const j = d.getFullYear() % 100 - (d.getMonth() < 7 ? 1 : 0); return `${j}-${j + 1}`; })(new Date());
+  const kopf = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  let probe = '', verboten = false;
+  await c.route('**/*', async r => {
+    const u = new URL(r.request().url()), json = (j, status = 200) => r.fulfill({ status, headers: kopf, json: j });
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: kopf });
+    if (u.origin === H) {
+      if (u.pathname.endsWith('/konfig.js')) return r.fulfill({ contentType: 'text/javascript', body: "window.KONFIG={clientId:'app',tenant:'schule'}" });
+      const f = path.join(wurzel, u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname);
+      return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404 });
+    }
+    if (u.host === 'login.microsoftonline.com' && u.pathname === '/schule/oauth2/v2.0/authorize') {
+      probe = u.searchParams.get('code_challenge');
+      // Umleitung per Skript, weil Playwright nach einer 302 nicht mehr abfängt
+      return r.fulfill({ contentType: 'text/html', body: '<script>location.replace(' + JSON.stringify(u.searchParams.get('redirect_uri') + '#' + (verboten ? 'error=access_denied&error_description=AADSTS65001' : 'code=c1') + '&state=' + u.searchParams.get('state')) + ')</script>' });
+    }
+    if (u.host === 'login.microsoftonline.com') {
+      const v = new URLSearchParams(r.request().postData()).get('code_verifier');
+      const { createHash } = await import('node:crypto');
+      return createHash('sha256').update(v).digest('base64url') === probe ? json({ access_token: 'GEHEIM' }) : json({ error: 'invalid_grant' }, 400);
+    }
+    if (u.host !== 'graph.microsoft.com') { fremd.push(u.href); return r.abort(); }
+    if (u.pathname === '/v1.0/me/joinedTeams') return json({ value: [{ id: 't1', displayName: jahr + '_8m_Erdkunde' }, { id: 't2', displayName: '19-20_EF_Spanisch-GK' }] });
+    if (u.pathname === '/v1.0/teams/t1/members') return u.searchParams.has('s2') ? json({ value: [{ userId: 'u3', displayName: 'Igel, Ida', roles: [] }] })
+      : json({ value: [{ userId: 'u1', displayName: 'Lehr Kraft', roles: ['owner'] }, { userId: 'u2', displayName: 'Ana Maria Demir', roles: [] }], '@odata.nextLink': 'https://graph.microsoft.com/v1.0/teams/t1/members?s2=1' });
+    if (u.pathname === '/v1.0/$batch') return json({ responses: [{ id: '0', status: 200, body: { id: 'u2', givenName: 'Ana', surname: 'Maria Demir' } }, { id: '1', status: 404, body: {} }] });
+    fremd.push(u.href); return json({}, 404);
+  });
+  const k = async () => p.evaluate(() => JSON.parse(localStorage.getItem('gruppen-sitzplan')).klassen[0]);
+  const holen = async () => { await p.getByRole('button', { name: 'Aus Teams holen' }).click(); };
+  await p.goto(H + '/gruppen-sitzplan/'); await holen(); await p.getByLabel('8m Erdkunde').check(); await p.getByRole('button', { name: 'Übernehmen' }).click();
+  await p.getByText('8m Erdkunde: 2 Namen').waitFor();
+  assert.deepEqual((await k()).sus.map(s => [s.vor, s.nach]), [['Ida', 'Igel'], ['Ana', 'Maria Demir']]);
+  assert.ok(!p.url().includes('code='));
+  assert.ok(!(await p.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage))).includes('GEHEIM'));
+  await p.getByRole('tab', { name: 'Sitzplan' }).click(); await p.getByRole('button', { name: 'Plätze verteilen' }).click(); const plan = (await k()).plan;
+  await p.getByRole('tab', { name: 'Klasse' }).click();
+  await p.locator('input[aria-label="CSV-Datei"]').setInputFiles({ name: 'u.csv', mimeType: 'text/csv', buffer: Buffer.from('longName;foreName;klasse.name;id\nIgel;Ida;8m Erdkunde;7\nMaria Demir;Ana;8m Erdkunde;8') });
+  await p.getByRole('button', { name: 'Übernehmen' }).click(); assert.deepEqual((await k()).plan, plan);
+  verboten = true; await p.reload(); await holen(); await p.getByText('fehlt noch die Freigabe').waitFor();
+  assert.deepEqual(fremd, []); await c.close();
 });
 await test('Keine Skriptfehler und keine Anfragen nach außen', async () => assert.deepEqual(fehlerImBrowser, []));
 await browser.close();

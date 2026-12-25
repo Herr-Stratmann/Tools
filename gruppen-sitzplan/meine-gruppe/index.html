@@ -30,11 +30,16 @@
   const app = document.getElementById('app'), MERKER = 'meine-gruppe'; let d = null, ich = '';
   const el = (tag, text, klasse) => { const n = document.createElement(tag); if (text) n.textContent = text; if (klasse) n.className = klasse; return n; };
   const merken = t => { try { sessionStorage.setItem(MERKER, t); } catch (e) { /* dann ohne */ } };
+  // Eigenen Namen je Kurs auf diesem Gerät merken: Beim nächsten Auslosen erscheint die Gruppe sofort nach dem Scannen.
+  const NAME = 'meine-gruppe-name', namen = () => { try { return JSON.parse(localStorage.getItem(NAME)) || {}; } catch (e) { return {}; } };
+  function nameMerken(n) { try { const m = namen(); if (n) m[d.kurs] = n; else delete m[d.kurs]; localStorage.setItem(NAME, JSON.stringify(m)); } catch (e) { /* dann ohne */ } }
   function laden() {
     let t = location.hash.slice(1);
     // Namen nicht in Adresszeile und Verlauf stehen lassen. Zum Neuladen bleiben sie nur in diesem Tab.
     if (t) { history.replaceState(null, '', location.pathname); merken(t); } else { try { t = sessionStorage.getItem(MERKER) || ''; } catch (e) { t = ''; } }
-    d = Kern.einteilungLesen(t); ich = ''; zeigen();
+    d = Kern.einteilungLesen(t); ich = '';
+    if (d) { const n = namen()[d.kurs], i = d.gruppen.findIndex(g => g.includes(n)); if (n && i >= 0) ich = { n, i }; }
+    zeigen();
   }
   function zeigen() {
     if (!d) return app.replaceChildren(el('h1', 'Meine Gruppe'), el('p', 'Bitte scannt den QR-Code am Beamer noch einmal.', 'auftrag'));
@@ -42,13 +47,13 @@
     if (!ich) {
       const ul = el('ul', '', 'namen');
       d.gruppen.flatMap((g, i) => g.map(n => ({ n, i }))).sort((a, b) => a.n.localeCompare(b.n, 'de')).forEach(p => {
-        const li = el('li'), b = el('button', p.n, 'knopf'); b.type = 'button'; b.addEventListener('click', () => { ich = p; zeigen(); scrollTo(0, 0); }); li.append(b); ul.append(li);
+        const li = el('li'), b = el('button', p.n, 'knopf'); b.type = 'button'; b.addEventListener('click', () => { ich = p; nameMerken(p.n); zeigen(); scrollTo(0, 0); }); li.append(b); ul.append(li);
       });
       return app.replaceChildren(kurs, el('h1', 'Wer bist du?'), ul, el('p', 'Dein Name fehlt? Dann sag deiner Lehrkraft Bescheid.', 'hilfe'));
     }
     const ul = el('ul', '', 'gruppe'); d.gruppen[ich.i].forEach(n => { const li = el('li'); li.append(n === ich.n ? el('strong', n + ' (du)') : n); ul.append(li); });
-    const zurueck = el('button', 'Anderer Name', 'knopf'); zurueck.type = 'button'; zurueck.addEventListener('click', () => { ich = ''; zeigen(); });
-    app.replaceChildren(...[kurs, el('h1', 'Gruppe ' + (ich.i + 1), 'gross'), d.auftrag ? el('p', d.auftrag, 'auftrag') : '', ul, zurueck, el('p', 'Hat deine Lehrkraft die Gruppen geändert? Dann scanne den Code noch einmal.', 'hilfe')].filter(Boolean));
+    const zurueck = el('button', 'Ich bin nicht ' + ich.n, 'knopf'); zurueck.type = 'button'; zurueck.addEventListener('click', () => { ich = ''; nameMerken(''); zeigen(); });
+    app.replaceChildren(...[kurs, el('h1', 'Gruppe ' + (ich.i + 1), 'gross'), d.auftrag ? el('p', d.auftrag, 'auftrag') : '', ul, zurueck, el('p', 'Hat deine Lehrkraft die Gruppen geändert? Dann scanne den Code noch einmal. Dieses Gerät merkt sich deinen Namen für das nächste Mal, bis du auf „Ich bin nicht …“ tippst.', 'hilfe')].filter(Boolean));
   }
   addEventListener('hashchange', () => { if (location.hash.length > 1) laden(); });
   laden();

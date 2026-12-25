@@ -104,6 +104,7 @@
   body.beamer .seitenkopf, body.beamer .oben, body.beamer .reiter, body.beamer .steuer, body.beamer .meldung, body.beamer .rest { display: none !important; }
   body.beamer .nur-beamer { display: inline-flex; position: fixed; right: var(--space-3); bottom: var(--space-3); }
   body.beamer main { max-width: none; padding: var(--space-4); }
+  body.beamer .nicht-am-beamer { display: none; }
   body.beamer .gruppe { font-size: clamp(1.1rem, 1.7vw, 1.9rem); }
   body.beamer .gruppen { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
   body.beamer .runde { grid-template-columns: minmax(16rem, 32vw) minmax(0, 1fr); }
@@ -146,11 +147,12 @@
   <p id="scan-text" role="status"></p>
   <button class="knopf knopf--klein" id="scan-aus" type="button">Kamera aus</button>
 </section>
-<script src="konfig.js"></script>
-<script src="kern.js"></script>
-<script src="teams.js"></script>
-<script src="runde.js"></script>
-<script src="../assets/qr.js"></script>
-<script src="app.js"></script>
+<!-- Bei Änderungen an den Skripten v erhöhen, sonst mischen Browser alte und neue Dateien. -->
+<script src="konfig.js?v=3"></script>
+<script src="kern.js?v=3"></script>
+<script src="teams.js?v=3"></script>
+<script src="runde.js?v=3"></script>
+<script src="../assets/qr.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

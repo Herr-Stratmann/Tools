@@ -80,8 +80,8 @@ await test('Neuladen setzt die Runde fort, Fremdes auf dem Kanal schadet nicht',
   assert.equal(await b.evaluate(() => Runde.beendet(Runde.ausLink(location.hash))), false);
 });
 await test('Beamer: Auftrag und Timer sichtbar, Bedienung nicht', async () => {
-  await L.locator('.gruppe').nth(2).locator('li button').click(); await klick('Aus Gruppe streichen'); await klick('Runde beenden'); assert.equal((await namen()).length, 2); assert.equal((await lage()).runde, undefined);
-  await klick('Beamer'); await L.getByText('Bearbeitet M1 und M2').waitFor(); await klick('Timer starten'); await bis(async () => (await L.locator('#zeit').innerText()).startsWith('9:5'), 'Timer läuft'); assert.ok(!(await L.getByLabel('Arbeitsauftrag').isVisible())); await bild(L, 'gsb-beamer');
+  await L.locator('.gruppe').nth(2).locator('li button').click(); await klick('Aus Gruppe streichen'); await klick('Beenden und Gruppen zeigen'); assert.equal((await namen()).length, 2); assert.equal((await lage()).runde, undefined);
+  await klick('Code ausblenden'); await klick('Beamer'); await L.getByText('Bearbeitet M1 und M2').waitFor(); await klick('Timer starten'); await bis(async () => (await L.locator('#zeit').innerText()).startsWith('9:5'), 'Timer läuft'); assert.ok(!(await L.getByLabel('Arbeitsauftrag').isVisible())); await bild(L, 'gsb-beamer');
 });
 await test('Nach dem Ende nimmt die Eintragsseite nichts mehr an', async () => {
   await b.locator('#senden').click(); await b.getByText('Diese Runde ist beendet.').waitFor();
@@ -100,7 +100,20 @@ await test('Ohne Server: Handy zeigt Code, Kamera liest ihn, nichts geht nach au
   assert.deepEqual(await namen(), [['Ada Adler', 'Ben Birke', 'Jörg-Çem'], ['Cem Celik', 'Dilara Demir']]);
   await L.evaluate(s => vorhalten(s), eins); await L.getByText('schon eingelesen').waitFor();
   await eintragen(c, ['Ada', 'Ben Bi', 'Emil']); await L.evaluate(s => vorhalten(s), await c.evaluate(() => new XMLSerializer().serializeToString(document.querySelector('#code svg')))); await bis(async () => (await namen())[0].includes('Emil Eiche'), 'Änderung'); assert.deepEqual((await namen())[0], ['Ada Adler', 'Ben Birke', 'Emil Eiche']);
-  await klick('Runde beenden'); assert.ok(!(await L.locator('#scanner').isVisible())); assert.deepEqual(gesendet.slice(ab).filter(g => !g.startsWith(H) && !g.startsWith('data:')), []);
+  await klick('Beenden und Gruppen zeigen'); assert.ok(!(await L.locator('#scanner').isVisible())); assert.deepEqual(gesendet.slice(ab).filter(g => !g.startsWith(H) && !g.startsWith('data:')), []);
+});
+await test('Meine Gruppe: Code am Beamer, eigene Gruppe auf dem iPad, nichts geht nach außen', async () => {
+  const ab = gesendet.length; await L.locator('#gruppen-code').waitFor(); await klick('Code ausblenden'); await klick('QR-Code für die iPads'); await klick('Beamer'); assert.equal(await L.locator('.gruppe').first().isVisible(), false); await bild(L, 'gsb-meine-beamer');
+  await L.addScriptTag({ path: require.resolve('jsqr') });
+  const lies = () => L.evaluate(async () => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(document.querySelector('#gruppen-code svg'))); await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 900; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, 900, 900); return jsQR(g.getImageData(0, 0, 900, 900).data, 900, 900).data; });
+  const u = await lies(), p = await geraet({ viewport: { width: 810, height: 1080 } }); await p.goto(u); assert.ok(!p.url().includes('#')); await bild(p, 'gsb-meine-wahl');
+  await p.getByRole('button', { name: 'Dilara', exact: true }).click(); await p.getByRole('heading', { name: 'Gruppe 2' }).waitFor(); await p.getByText('Dilara (du)').waitFor(); await p.getByText('Bearbeitet M1 und M2').waitFor(); assert.equal(await p.getByText('Emil').count(), 0); await bild(p, 'gsb-meine-ipad');
+  await p.reload(); await p.getByRole('button', { name: 'Emil', exact: true }).click(); await p.getByRole('heading', { name: 'Gruppe 1' }).waitFor();
+  await klick('Beamer-Ansicht beenden'); await L.locator('.gruppe').getByRole('button', { name: 'Emil', exact: true }).click(); await klick('Gruppe 2'); await p.goto(await lies()); await p.getByRole('button', { name: 'Emil', exact: true }).click(); await p.getByRole('heading', { name: 'Gruppe 2' }).waitFor();
+  const x = await geraet({}); await x.goto(H + '/gruppen-sitzplan/meine-gruppe/#kaputt'); await x.getByText('noch einmal').waitFor();
+  assert.deepEqual(gesendet.slice(ab).filter(g => !g.startsWith(H) && !g.startsWith('data:')), []);
+  // Ganzer Kurs mit 32 Personen: Code bleibt lesbar grob
+  const n = await L.evaluate(() => QR.kodieren('https://herr-stratmann.github.io/Tools/gruppen-sitzplan/meine-gruppe/#' + Kern.einteilungPacken('8m Erdkunde', '25.12.2026', 'Bearbeitet M1 bis M3 und bereitet eine kurze Präsentation vor', Array.from({ length: 8 }, () => ['Maximilian', 'Charlotte B.', 'Ben', 'Friederike']))).length); console.log('    Module bei 32 Personen: ' + n); assert.ok(n <= 105);
 });
 await test('Namen und Schlüssel verlassen kein Gerät im Klartext, keine Skriptfehler', async () => {
   const k = new URLSearchParams(new URL(url).hash.slice(1)).get('k');

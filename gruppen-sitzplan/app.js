@@ -283,9 +283,19 @@
         el('p', { text: (g.wunsch ? `${g.wunsch} Personen je Gruppe. ` : '') + 'Eine Person je Gruppe scannt den Code und trägt alle ein.' }),
         el('p', { class: 'runde__stand', role: 'status', text: `${voll === 1 ? '1 Gruppe' : voll + ' Gruppen'}, ${drin} von ${da.length} eingetragen` }),
         el('div', { class: 'steuer' },
-          el('p', { class: 'hilfe', text: !Runde.live() ? 'Wenn eine Gruppe fertig ist, zeigt ihr Handy einen Code. Lies ihn mit der Kamera dieses Geräts ein.' : verbunden ? 'Verbunden. Neue Einträge erscheinen von selbst.' : 'Verbindung wird aufgebaut …' }),
+          el('p', { class: 'hilfe', text: !Runde.live() ? 'Wenn eine Gruppe fertig ist, zeigt ihr Handy einen Code. Lies ihn mit der Kamera dieses Geräts ein. Am Ende erscheint ein zweiter Code, mit dem alle auf ihrem iPad ihre Gruppe sehen.' : verbunden ? 'Verbunden. Neue Einträge erscheinen von selbst.' : 'Verbindung wird aufgebaut …' }),
           r.doppelt.length ? el('p', { class: 'hilfe', text: 'Mehrfach eingetragen, bleibt in der ersten Gruppe: ' + [...new Set(r.doppelt.map(d => d.t))].join(', ') }) : null,
-          el('div', { class: 'zeile', style: 'margin-top:1rem' }, Runde.live() ? null : knopf('Codes einlesen', () => scanAn(k), 'knopf--primaer'), knopf('Runde beenden', () => { if (Runde.live()) Runde.senden(r, { ende: r.ende }).catch(() => {}); tu(() => rundeAbschliessen(k))(); }, Runde.live() ? 'knopf--primaer' : ''), knopf('Beamer', beamer)))));
+          el('div', { class: 'zeile', style: 'margin-top:1rem' }, Runde.live() ? null : knopf('Codes einlesen', () => scanAn(k), 'knopf--primaer'), knopf('Beenden und Gruppen zeigen', () => { if (Runde.live()) Runde.senden(r, { ende: r.ende }).catch(() => {}); tu(() => { rundeAbschliessen(k); codeFuer = k.id; })(); }, Runde.live() ? 'knopf--primaer' : ''), knopf('Beamer', beamer)))));
+  }
+
+  /* ---------- Meine Gruppe: QR-Code für die Geräte der Klasse ---------- */
+  let codeFuer = '';
+  function codeBlock(k, namen) {
+    const g = k.gruppen, u = location.origin + location.pathname.replace(/[^/]*$/, '') + 'meine-gruppe/#' + K.einteilungPacken(k.name, new Date().toLocaleDateString('de-DE'), g.auftrag, g.ergebnis.map(x => x.map(id => namen[id])));
+    return el('section', { class: 'runde' }, el('div', { id: 'gruppen-code' }, QR.svg(u) || el('p', { text: 'Für einen QR-Code ist die Einteilung zu lang. Bitte den Arbeitsauftrag kürzen.' })),
+      el('div', {}, el('h2', { text: 'In welcher Gruppe bin ich?' }), el('p', { text: 'Scannt den Code und tippt auf euren Namen.' }),
+        el('div', { class: 'steuer' }, el('p', { class: 'hilfe', text: 'Am Beamer siehst du nur den Code, nicht die Listen. Er enthält die Namen und Gruppen, wie sie hier stehen, verschickt wird nichts. Nach einer Änderung muss die Klasse neu scannen.' }),
+          el('div', { class: 'zeile', style: 'margin-top:1rem' }, knopf('Beamer', beamer, 'knopf--primaer'), knopf('Code ausblenden', tu(() => { codeFuer = ''; }))))));
   }
 
   /* ---------- Auftrag und Timer ---------- */
@@ -304,6 +314,7 @@
     const anzahl = selbst ? 0 : g.art === 'zahl' ? Math.min(g.zahl, da.length) : K.anzahlGruppen(da.length, g.groesse, g.rest);
     const ohneAngabe = k.sus.filter(s => !s.g).length;
     const ergibt = () => { const kl = Math.floor(da.length / anzahl), gr = da.length % anzahl, t = (n, p) => `${n} ${n === 1 ? 'Gruppe' : 'Gruppen'} mit ${p} ${p === 1 ? 'Person' : 'Personen'}`; return `${da.length} sind da. Das ergibt ${[anzahl - gr ? t(anzahl - gr, kl) : '', gr ? t(gr, kl + 1) : ''].filter(Boolean).join(' und ')}.`; };
+    const code = codeFuer === k.id && selbst && !k.runde && zugeteilt.length > 0;
     const bilden = tu(() => {
       // „Letztes Mal“ sind die Gruppen des letzten früheren Tages. Beim Neumischen am selben Tag werden auch die gerade gezeigten Paare vermieden.
       const heute = K.tagHeute(); if (g.tag !== heute && g.ergebnis.some(x => x.length)) g.letzte = g.ergebnis;
@@ -343,9 +354,9 @@
       selbst ? el('p', { class: 'hilfe', text: !Runde.moeglich() ? 'Das geht nur auf der veröffentlichten Seite.' : rundeKlasse() ? `In ${rundeKlasse().name} läuft noch eine Runde.`
         : `Eine Person je Gruppe scannt den Code und tippt die Namen ein. ${Runde.live() ? `Die Namen laufen verschlüsselt über ${Runde.dienst()}, dort sind nur die IP-Adressen der Handys sichtbar.` : 'Danach zeigt das Handy einen Code, den du mit der Kamera dieses Geräts einliest. Es werden keine Namen verschickt.'} Vorhandene Gruppen werden ersetzt.` }) : null),
       zugeteilt.length ? el('div', { class: 'steuer' }, el('div', { class: 'zeile' },
-        text('g-auftrag', 'Arbeitsauftrag für den Beamer', g.auftrag, w => { g.auftrag = w; const z = document.getElementById('arbeit-text'); if (z) z.textContent = w; }, 'z. B. Bearbeitet M1 und M2'),
+        text('g-auftrag', 'Arbeitsauftrag für den Beamer', g.auftrag, w => { g.auftrag = w; const z = document.getElementById('arbeit-text'); if (z) z.textContent = w; if (codeFuer) setTimeout(liveZeichnen, 300); }, 'z. B. Bearbeitet M1 und M2'),
         el('div', {}, el('label', { for: 'g-min', text: 'Minuten' }), el('input', { id: 'g-min', type: 'number', min: 1, max: 180, value: g.minuten || 10, onchange: merke(n => { g.minuten = zahl(n, 1, 180); }) })),
-        k.runde ? null : knopf('Beamer', beamer), knopf('Drucken', () => print()), knopf('Als Text kopieren', async () => {
+        k.runde || code ? null : knopf('Beamer', beamer), k.runde || code || !selbst ? null : knopf('QR-Code für die iPads', tu(() => { codeFuer = k.id; }), '', { disabled: !location.protocol.startsWith('http') }), knopf('Drucken', () => print()), knopf('Als Text kopieren', async () => {
           const t = g.ergebnis.map((x, i) => `Gruppe ${i + 1}: ${x.map(id => namen[id]).join(', ')}`).join('\n');
           try { await navigator.clipboard.writeText(t); meldung = 'Kopiert.'; } catch (e) { meldung = 'Kopieren hat der Browser nicht erlaubt.'; } zeichnen();
         })),
@@ -359,8 +370,9 @@
         wahl ? knopf('Aus Gruppe streichen', tu(() => { raus(wahl.id); wahl = null; }), 'knopf--akzent') : null),
       el('p', { class: 'hilfe', text: 'Zum Tauschen zwei Namen nacheinander antippen. Zum Verschieben erst den Namen, dann die Überschrift der Gruppe.' })) : null,
       ohne.length ? el('div', { class: 'rest', style: 'margin-bottom:1rem' }, el('h3', { text: `Noch in keiner Gruppe (${ohne.length})` }), ohne.map(id => nameKnopf(id, tu(() => { wahl = wahl && wahl.id === id ? null : { id }; })))) : null,
+      code ? codeBlock(k, namen) : null,
       zugeteilt.length && !k.runde ? arbeitZeile(g) : null,
-      el('div', { class: 'gruppen' }, g.ergebnis.map((x, i) => el('section', { class: 'gruppe' },
+      el('div', { class: 'gruppen' + (code ? ' nicht-am-beamer' : '') }, g.ergebnis.map((x, i) => el('section', { class: 'gruppe' },
         el('h2', {}, el('button', { type: 'button', class: 'name', style: 'color:inherit', onclick: antippen(i, null) }, `Gruppe ${i + 1}`)),
         el('ul', {}, x.map(id => el('li', {}, nameKnopf(id, antippen(i, id))))))))
     ];

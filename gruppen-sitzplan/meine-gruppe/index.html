@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Meine Gruppe</title>
+<link rel="stylesheet" href="../../assets/cjd.css">
+<style>
+  body { background: var(--blau-50); }
+  main { max-width: 48rem; margin: 0 auto; padding: var(--space-5) var(--space-3) var(--space-6); }
+  .kurs { margin: 0; color: var(--text-leise); }
+  h1 { font-size: clamp(2rem, 7vw, 3rem); font-weight: 800; }
+  h1.gross { font-size: clamp(3.5rem, 16vw, 7rem); line-height: 1.05; }
+  .namen { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-2); }
+  .namen .knopf { width: 100%; min-height: 3.4rem; font-size: 1.125rem; white-space: normal; overflow-wrap: anywhere; }
+  .gruppe { list-style: none; margin: var(--space-4) 0; padding: var(--space-4); background: var(--weiss); border-top: 4px solid var(--cjd-blau); font-size: 1.5rem; }
+  .gruppe li + li { margin-top: var(--space-2); }
+  .auftrag { font-size: 1.375rem; font-weight: 700; margin: var(--space-4) 0; overflow-wrap: anywhere; }
+  .hilfe { font-size: .9375rem; color: var(--text-leise); margin: var(--space-3) 0 0; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script src="../kern.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  const app = document.getElementById('app'), MERKER = 'meine-gruppe'; let d = null, ich = '';
+  const el = (tag, text, klasse) => { const n = document.createElement(tag); if (text) n.textContent = text; if (klasse) n.className = klasse; return n; };
+  const merken = t => { try { sessionStorage.setItem(MERKER, t); } catch (e) { /* dann ohne */ } };
+  function laden() {
+    let t = location.hash.slice(1);
+    // Namen nicht in Adresszeile und Verlauf stehen lassen. Zum Neuladen bleiben sie nur in diesem Tab.
+    if (t) { history.replaceState(null, '', location.pathname); merken(t); } else { try { t = sessionStorage.getItem(MERKER) || ''; } catch (e) { t = ''; } }
+    d = Kern.einteilungLesen(t); ich = ''; zeigen();
+  }
+  function zeigen() {
+    if (!d) return app.replaceChildren(el('h1', 'Meine Gruppe'), el('p', 'Bitte scannt den QR-Code am Beamer noch einmal.', 'auftrag'));
+    const kurs = el('p', d.kurs + ', ' + d.tag, 'kurs');
+    if (!ich) {
+      const ul = el('ul', '', 'namen');
+      d.gruppen.flatMap((g, i) => g.map(n => ({ n, i }))).sort((a, b) => a.n.localeCompare(b.n, 'de')).forEach(p => {
+        const li = el('li'), b = el('button', p.n, 'knopf'); b.type = 'button'; b.addEventListener('click', () => { ich = p; zeigen(); scrollTo(0, 0); }); li.append(b); ul.append(li);
+      });
+      return app.replaceChildren(kurs, el('h1', 'Wer bist du?'), ul, el('p', 'Dein Name fehlt? Dann sag deiner Lehrkraft Bescheid.', 'hilfe'));
+    }
+    const ul = el('ul', '', 'gruppe'); d.gruppen[ich.i].forEach(n => { const li = el('li'); li.append(n === ich.n ? el('strong', n + ' (du)') : n); ul.append(li); });
+    const zurueck = el('button', 'Anderer Name', 'knopf'); zurueck.type = 'button'; zurueck.addEventListener('click', () => { ich = ''; zeigen(); });
+    app.replaceChildren(...[kurs, el('h1', 'Gruppe ' + (ich.i + 1), 'gross'), d.auftrag ? el('p', d.auftrag, 'auftrag') : '', ul, zurueck, el('p', 'Hat deine Lehrkraft die Gruppen geändert? Dann scanne den Code noch einmal.', 'hilfe')].filter(Boolean));
+  }
+  addEventListener('hashchange', () => { if (location.hash.length > 1) laden(); });
+  laden();
+})();
+</script>
+</body>
+</html>

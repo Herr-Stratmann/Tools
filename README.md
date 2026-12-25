@@ -17,7 +17,7 @@ Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkra
 - `assets/fonts/` – Open Sans (SIL Open Font License, siehe `OFL.txt`)
 - `klausur-uhr/` – Klausur-Uhr, `SPEC.md` beschreibt Verhalten und Abweichungen von der Vorlage
 - `assets/jsQR.js` – QR-Codes lesen (jsQR 1.4.0, Apache-2.0, siehe `jsQR-LICENSE.txt`)
-- `gruppen-sitzplan/` – `kern.js` rechnet (CSV, Verteilen), `app.js` zeichnet, `teams.js` holt auf Wunsch Namen aus Microsoft Teams (Einrichtung: `EINRICHTUNG.md`, Werte in `konfig.js`), `runde.js` und `eintragen/` gehören zu „Klasse findet sich selbst“. Keine echten Namen ins Repository legen, die Tests nutzen erfundene.
+- `gruppen-sitzplan/` – `kern.js` rechnet (CSV, Verteilen), `app.js` zeichnet, `teams.js` holt auf Wunsch Namen aus Microsoft Teams (Einrichtung: `EINRICHTUNG.md`, Werte in `konfig.js`), `runde.js` und `eintragen/` gehören zu „Klasse findet sich selbst“, `meine-gruppe/` zeigt nach dem Scannen die eigene Gruppe. Keine echten Namen ins Repository legen, die Tests nutzen erfundene.
 - `tests/` – Tests mit Playwright
 
 ## Neues Werkzeug ergänzen

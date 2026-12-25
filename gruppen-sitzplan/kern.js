@@ -238,6 +238,17 @@
     let b = vonB64(t.slice(2)); if (t.startsWith('1.')) b = await strom(b, new DecompressionStream('deflate'));
     return JSON.parse(new TextDecoder().decode(b));
   }
+  // Einteilung für den QR-Code am Beamer. Knapp gehalten, damit der Code grob bleibt und sich aus der letzten Reihe scannen lässt.
+  // Erste Zeile: Kurs, Tag, Auftrag. Danach je Gruppe eine Zeile, getrennt durch Tabulatoren. Leere Gruppen bleiben, damit die Nummern stimmen.
+  const einteilungPacken = (kurs, tag, auftrag, gruppen) => b64(new TextEncoder().encode([[kurs, tag, auftrag || ''], ...gruppen].map(z => z.map(sauber).join('\t')).join('\n')));
+  function einteilungLesen(t) {
+    try {
+      if (!t || t.length > 6000) return null;
+      const [kopf, ...z] = new TextDecoder('utf-8', { fatal: true }).decode(vonB64(t)).split('\n'), [kurs, tag, auftrag] = kopf.split('\t');
+      const gruppen = z.slice(0, 60).map(x => x.split('\t').map(n => sauber(n).slice(0, 60)).filter(Boolean));
+      return tag && gruppen.flat().length ? { kurs: sauber(kurs).slice(0, 60), tag: sauber(tag).slice(0, 20), auftrag: sauber(auftrag).slice(0, 160), gruppen } : null;
+    } catch (e) { return null; }
+  }
   // Fremde Daten streng prüfen. Ergebnis hat die Form der CSV-Vorschau, „extra“ kommt nach dem Abgleich dazu.
   function lerngruppeLesen(d) {
     if (!d || d.v !== 1 || !Array.isArray(d.s) || !d.s.length || d.s.length > 200) return null;
@@ -299,5 +310,5 @@
     return { plan, fest, verletzt: r.verletzt, ohne: offen.length - freie.length };
   }
 
-  global.Kern = { neueId, sauber, csvLesen, csvSchreiben, tagHeute, neueKlasse, abgleichen, aufraeumen, anzeigen, finde, eintragen, mischen, zufall, gruppenBilden, anzahlGruppen, setzeFehlt, lerngruppe, packen, auspacken, lerngruppeLesen, extraUebernehmen, raumVorlage, plaetzeVerteilen, ort };
+  global.Kern = { neueId, sauber, csvLesen, csvSchreiben, tagHeute, neueKlasse, abgleichen, aufraeumen, anzeigen, finde, eintragen, mischen, zufall, gruppenBilden, anzahlGruppen, setzeFehlt, lerngruppe, einteilungPacken, einteilungLesen, packen, auspacken, lerngruppeLesen, extraUebernehmen, raumVorlage, plaetzeVerteilen, ort };
 })(window);

@@ -68,6 +68,15 @@
   .gruppe ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
   .gruppe .name { width: 100%; }
 
+  .runde { display: grid; grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr); gap: var(--space-4); align-items: start; background: var(--surface); border-top: 4px solid var(--cjd-blau); padding: var(--space-4); margin-bottom: var(--space-4); }
+  .runde svg { display: block; width: 100%; height: auto; }
+  .runde h2 { font-size: 1.75rem; }
+  .runde__stand { font-size: 1.25rem; font-weight: 700; }
+  .arbeit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .arbeit__text { font-size: 1.375rem; font-weight: 700; color: var(--heading); flex: 1 1 20rem; overflow-wrap: anywhere; }
+  .arbeit__zeit { display: flex; align-items: center; gap: var(--space-3); }
+  .arbeit__zeit strong { font-size: 2.25rem; line-height: 1; color: var(--heading); font-variant-numeric: tabular-nums; }
+
   .raum { overflow-x: auto; }
   .raster { display: grid; gap: 6px; min-width: max-content; }
   .tafel { background: var(--cjd-blau); color: var(--on-blau); font-weight: 700; text-align: center; padding: .35rem; margin: 0 auto; width: 50%; min-width: 9rem; }
@@ -89,16 +98,20 @@
   body.beamer main { max-width: none; padding: var(--space-4); }
   body.beamer .gruppe { font-size: clamp(1.1rem, 1.7vw, 1.9rem); }
   body.beamer .gruppen { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+  body.beamer .runde { grid-template-columns: minmax(16rem, 32vw) minmax(0, 1fr); }
+  body.beamer .runde h2 { font-size: clamp(2rem, 4vw, 4rem); } body.beamer .runde p { font-size: clamp(1.1rem, 1.8vw, 2rem); }
+  body.beamer .arbeit__text { font-size: clamp(1.5rem, 2.6vw, 3rem); } body.beamer .arbeit__zeit strong { font-size: clamp(3rem, 6vw, 6rem); }
   body.beamer .raster { min-width: 0; }
   body.beamer .platz { min-width: 0; min-height: 10vh; }
   body.beamer .tisch { font-size: clamp(.8rem, 1.5vw, 1.8rem); }
   body.beamer .ziehung { min-height: 85vh; }
 
+  @media (max-width: 700px) { .runde { grid-template-columns: 1fr; } }
   @media (max-width: 560px) { main { padding: var(--space-4) var(--space-3); } .seitenkopf { padding: var(--space-3); } .oben__klasse { flex-wrap: wrap; } }
   @media print {
     @page { size: A4 landscape; margin: 12mm; }
     :root { --text: #000; --surface: #fff; --bg: #fff; }
-    .seitenkopf, .oben, .reiter, .steuer, .meldung, .nur-beamer { display: none !important; }
+    .seitenkopf, .oben, .reiter, .steuer, .meldung, .nur-beamer, .runde, .arbeit__zeit, .rest { display: none !important; }
     main { padding: 0; max-width: none; } body { background: #fff; }
     .gruppe, .platz { break-inside: avoid; }
     .raster { min-width: 0; } .platz { min-width: 0; } .tisch { color: #000; background: #fff; }
@@ -123,6 +136,8 @@
 <script src="konfig.js"></script>
 <script src="kern.js"></script>
 <script src="teams.js"></script>
+<script src="runde.js"></script>
+<script src="../assets/qr.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Gruppe eintragen</title>
+<link rel="stylesheet" href="../../assets/cjd.css">
+<style>
+  body { background: var(--blau-50); }
+  main { max-width: 32rem; margin: 0 auto; padding: var(--space-5) var(--space-3) var(--space-6); }
+  h1 { font-size: 2rem; font-weight: 800; }
+  .auftrag { font-size: 1.125rem; font-weight: 700; margin: var(--space-3) 0 0; overflow-wrap: anywhere; }
+  .hilfe { font-size: .9375rem; color: var(--text-leise); margin: var(--space-2) 0 0; }
+  form { margin-top: var(--space-4); }
+  label { display: block; font-weight: 700; font-size: .875rem; margin: var(--space-3) 0 var(--space-1); }
+  input { font: inherit; font-size: 1.125rem; width: 100%; min-height: 3rem; padding: .5rem .75rem; border: 1px solid var(--schwarz-50); border-radius: var(--radius-sm); }
+  .knoepfe { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+  .knopf { min-height: 3.2rem; font-size: 1.0625rem; white-space: normal; }
+  #meldung { margin: var(--space-4) 0 0; padding: var(--space-3); background: var(--weiss); border-left: 6px solid var(--cjd-blau); font-weight: 700; }
+  #meldung.gut { border-color: var(--cjd-gruen); background: var(--gruen-10); }
+  .daten { margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--border); font-size: .875rem; color: var(--text-leise); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Eure Gruppe</h1>
+  <p class="auftrag" id="auftrag" hidden></p>
+  <form id="formular" hidden>
+    <p class="hilfe" id="groesse"></p>
+    <div id="felder"></div>
+    <div class="knoepfe">
+      <button class="knopf" type="button" id="mehr">Weitere Person</button>
+      <button class="knopf knopf--primaer" type="submit" id="senden">Gruppe senden</button>
+    </div>
+  </form>
+  <p id="meldung" role="status" hidden></p>
+  <p class="daten" id="daten" hidden></p>
+</main>
+<script src="../konfig.js"></script>
+<script src="../runde.js"></script>
+<script>
+(async function () {
+  'use strict';
+  const $ = id => document.getElementById(id), MAX = 12;
+  const melden = (t, gut) => { $('meldung').textContent = t; $('meldung').className = gut ? 'gut' : ''; $('meldung').hidden = !t; };
+  const r = Runde.ausLink(location.hash);
+  if (!r || !Runde.moeglich()) return melden('Dieser Link ist unvollständig. Bitte scannt den QR-Code noch einmal.');
+  // Eigene Gruppe merken, solange dieser Tab offen ist, damit man sie ändern kann.
+  const merker = 'gruppe-' + r.e; let ich = null;
+  try { ich = JSON.parse(sessionStorage.getItem(merker)); } catch (e) { /* neu anfangen */ }
+  if (!ich || !ich.g) ich = { g: Runde.zufallstext(9), v: 0, n: [] };
+  const schluss = () => { $('formular').hidden = true; melden('Diese Runde ist beendet.'); };
+  if (Runde.abgelaufen(r)) return schluss();
+
+  function feld(wert) {
+    const n = $('felder').children.length + 1; if (n > MAX) return null;
+    const d = document.createElement('div'), l = document.createElement('label'), i = document.createElement('input');
+    l.textContent = 'Person ' + n; l.htmlFor = i.id = 'p' + n; i.maxLength = 40; i.autocomplete = 'off'; i.autocapitalize = 'words'; i.value = wert || '';
+    d.append(l, i); $('felder').append(d); $('mehr').hidden = n >= MAX; return i;
+  }
+  for (let i = 0; i < Math.max(r.n || 3, ich.n.length); i++) feld(ich.n[i]);
+  if (r.a) { $('auftrag').textContent = r.a; $('auftrag').hidden = false; }
+  $('groesse').textContent = (r.n ? 'Gewünscht sind ' + r.n + ' Personen. ' : '') + 'Eine Person trägt alle ein. Vorname, Spitzname oder Kürzel reicht, bitte keine vollen Namen.';
+  $('daten').textContent = 'Datenschutz: Die Namen gehen verschlüsselt an das Gerät eurer Lehrkraft. Der Vermittlungsdienst ' + Runde.dienst() + ' kann sie nicht lesen, sieht aber eure IP-Adresse. Er löscht die verschlüsselten Nachrichten nach 12 Stunden, Sicherungskopien und Protokolle später.';
+  $('daten').hidden = false; $('formular').hidden = false;
+  if (ich.v) $('senden').textContent = 'Änderung senden';
+  $('mehr').addEventListener('click', () => { const i = feld(); if (i) i.focus(); });
+  $('formular').addEventListener('submit', async e => {
+    e.preventDefault();
+    const namen = [...$('felder').querySelectorAll('input')].map(i => i.value.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (!namen.length) return melden('Bitte mindestens einen Namen eintragen.');
+    if (new Set(namen.map(n => n.toLowerCase())).size < namen.length) return melden('Ein Name steht doppelt da. Ergänzt zum Beispiel den ersten Buchstaben des Nachnamens.');
+    $('senden').disabled = true; melden('Wird gesendet …');
+    try {
+      if (await Runde.beendet(r)) return schluss();
+      const neu = { g: ich.g, v: ich.v + 1, n: namen };
+      await Runde.senden(r, neu); ich = neu;
+      try { sessionStorage.setItem(merker, JSON.stringify(ich)); } catch (x) { /* dann ohne Merken */ }
+      $('senden').textContent = 'Änderung senden'; melden('Angekommen. Ihr könnt die Namen noch ändern, solange die Runde läuft.', true);
+    } catch (x) { melden(x instanceof TypeError ? 'Keine Verbindung. Bitte das Internet prüfen und noch einmal senden.' : x.message); }
+    finally { $('senden').disabled = false; }
+  });
+  Runde.beendet(r).then(b => { if (b) schluss(); }).catch(() => {});
+})();
+</script>
+</body>
+</html>

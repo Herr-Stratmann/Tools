@@ -110,7 +110,7 @@
     k.fest = k.fest.filter(p => k.plan[p]);
     k.fehlt.ids = k.fehlt.ids.filter(i => da.has(i));
     k.gezogen = k.gezogen.filter(i => da.has(i));
-    k.gruppen.ergebnis = k.gruppen.ergebnis.map(g => g.filter(i => da.has(i)));
+    k.gruppen.ergebnis = k.gruppen.ergebnis.map(g => g.filter(i => da.has(i) || i.startsWith('gast:')));
     if (!da.has(k.aktuell)) k.aktuell = '';
   }
   // Rufname; bei doppelten Vornamen so viel vom Nachnamen wie nötig.
@@ -124,6 +124,37 @@
       m[s.id] = v + ' ' + s.nach.slice(0, n) + (n < s.nach.length ? '.' : '');
     }
     return m;
+  }
+
+  /* ---------- Gruppen selbst bilden ---------- */
+  const glatt = t => sauber(t).toLowerCase().replace(/[.,]/g, '').trim();
+  // Wen meint der eingetippte Text? Nur eindeutige Treffer zählen.
+  function finde(sus, text) {
+    const t = glatt(text), kurz = anzeigen(sus);
+    if (!t) return null;
+    const treffer = sus.filter(s => {
+      const v = glatt(s.vor), n = glatt(s.nach);
+      return [v, `${v} ${n}`, `${n} ${v}`, `${v} ${n.slice(0, 1)}`, glatt(kurz[s.id])].map(x => x.trim()).includes(t);
+    });
+    return treffer.length === 1 ? treffer[0].id : null;
+  }
+  // Eintrag eines Geräts übernehmen. Es zählt nur, was sich seit dem letzten Eintrag geändert hat, damit Umbauten der Lehrkraft bleiben.
+  function eintragen(k, m) {
+    const r = k.runde, g = k.gruppen;
+    if (!m || typeof m.g !== 'string' || !/^[\w-]{4,40}$/.test(m.g) || !Number.isInteger(m.v) || !Array.isArray(m.n)) return false;
+    const alt = Object.prototype.hasOwnProperty.call(r.stand, m.g) ? r.stand[m.g] : { v: 0, n: [] };
+    if (m.v <= alt.v) return false;
+    const neu = [...new Set(m.n.filter(x => typeof x === 'string').map(x => sauber(x).slice(0, 40)).filter(Boolean))].slice(0, 12);
+    let i = r.herkunft.indexOf(m.g);
+    if (i < 0) { if (g.ergebnis.length >= 40) return false; i = g.ergebnis.push([]) - 1; r.herkunft[i] = m.g; }
+    const id = t => finde(k.sus, t) || `gast:${m.g}:${t}`;
+    for (const t of alt.n) if (!neu.includes(t)) g.ergebnis = g.ergebnis.map((x, j) => finde(k.sus, t) && j !== i ? x : x.filter(y => y !== id(t)));
+    r.doppelt = r.doppelt.filter(d => d.g !== m.g || neu.includes(d.t));
+    for (const t of neu) if (!alt.n.includes(t)) {
+      if (g.ergebnis.some(x => x.includes(id(t)))) { if (!g.ergebnis[i].includes(id(t))) r.doppelt.push({ g: m.g, t }); } else g.ergebnis[i].push(id(t));
+    }
+    r.stand[m.g] = { v: m.v, n: neu };
+    return true;
   }
 
   /* ---------- Verteilen ---------- */
@@ -199,5 +230,5 @@
     return { plan, fest, verletzt: r.verletzt, ohne: offen.length - freie.length };
   }
 
-  global.Kern = { neueId, sauber, csvLesen, csvSchreiben, tagHeute, neueKlasse, abgleichen, aufraeumen, anzeigen, mischen, zufall, gruppenBilden, raumVorlage, plaetzeVerteilen, ort };
+  global.Kern = { neueId, sauber, csvLesen, csvSchreiben, tagHeute, neueKlasse, abgleichen, aufraeumen, anzeigen, finde, eintragen, mischen, zufall, gruppenBilden, raumVorlage, plaetzeVerteilen, ort };
 })(window);

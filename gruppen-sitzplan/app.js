@@ -31,6 +31,9 @@
   const fehlend = k => k.fehlt.tag === K.tagHeute() ? k.fehlt.ids : [];
   const anwesend = k => { const f = fehlend(k); return k.sus.filter(s => !f.includes(s.id)).map(s => s.id); };
   function tu(fn) { return (...a) => { meldung = ''; fn(...a); sichern(); zeichnen(); }; }
+  // Eingabefelder nur merken: Neu zeichnen würde dem nächsten Feld den Fokus und dem nächsten Knopf den Klick nehmen.
+  const merke = fn => e => { fn(e.target); sichern(); };
+  const zahl = (n, min, max) => { const w = Math.max(min, Math.min(max, parseInt(n.value, 10) || min)); n.value = w; return w; };
   const regelHinweis = n => n ? (n === 1 ? 'Eine Regel ließ' : n + ' Regeln ließen') + ' sich nicht einhalten.' : '';
 
   /* ---------- Einlesen ---------- */
@@ -154,10 +157,10 @@
         el('p', { class: 'hilfe', text: 'Mit der Sicherung nimmst du Klassen, Sitzpläne und Regeln auf ein anderes Gerät mit. Die Dateien enthalten Namen, also bitte entsprechend aufbewahren.' }),
         el('div', { class: 'zeile' },
           knopf('Namen als CSV', () => herunterladen('klassen.csv', K.csvSchreiben(S.klassen), 'text/csv')),
-          knopf('Sicherung speichern', () => herunterladen('gruppen-sitzplan-sicherung.json', JSON.stringify(S), 'application/json')),
+          knopf('Sicherung speichern', () => herunterladen('gruppen-sitzplan-sicherung.json', JSON.stringify(S, (n, w) => n === 'runde' ? undefined : w), 'application/json')),
           sicherungLaden(),
-          loeschKnopf(`${k.name} löschen`, () => { S.klassen = S.klassen.filter(x => x !== k); S.aktiv = ''; }),
-          loeschKnopf('Alles löschen', () => { S = { klassen: [], aktiv: '', reiter: 'klasse' }; })))
+          loeschKnopf(`${k.name} löschen`, () => { if (k.runde) rundeAbschliessen(k); S.klassen = S.klassen.filter(x => x !== k); S.aktiv = ''; }),
+          loeschKnopf('Alles löschen', () => { if (rundeKlasse()) rundeAbschliessen(rundeKlasse()); S = { klassen: [], aktiv: '', reiter: 'klasse' }; })))
     ];
   }
   function loeschKnopf(text, fn) {
@@ -169,6 +172,7 @@
       try {
         const g = JSON.parse(await e.target.files[0].text());
         if (!Array.isArray(g.klassen) || !g.klassen.every(k => k.id && Array.isArray(k.sus) && k.raum && Array.isArray(k.raum.tische))) throw 0;
+        if (rundeKlasse()) rundeAbschliessen(rundeKlasse());
         // Klassen aus der Sicherung ersetzen gleichnamige, alle anderen bleiben.
         S.klassen = S.klassen.filter(k => !g.klassen.some(n => n.name === k.name || n.id === k.id))
           .concat(g.klassen.map(n => Object.assign(K.neueKlasse(n.name), n)));
@@ -179,37 +183,108 @@
     return el('span', {}, d, knopf('Sicherung laden', () => d.click()));
   }
 
+  /* ---------- Gruppen selbst bilden ---------- */
+  let trennen = null, verbunden = false;
+  const rundeKlasse = () => S.klassen.find(k => k.runde);
+  // Während jemand tippt oder ein Auswahlfeld offen ist, kurz warten. Danach neu zeichnen und Feld samt Eingabe wiederherstellen.
+  let getippt = 0, warten = 0;
+  app.addEventListener('input', () => { getippt = Date.now(); });
+  function liveZeichnen() {
+    clearTimeout(warten);
+    const a = document.activeElement, feld = a && a.id && app.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) ? a : null;
+    if (feld && (Date.now() - getippt < 1500 || feld.tagName === 'SELECT')) { warten = setTimeout(liveZeichnen, 500); return; }
+    zeichnen();
+    const neu = feld && document.getElementById(feld.id);
+    if (neu) { neu.value = feld.value; neu.focus({ preventScroll: true }); if (neu.type === 'text') neu.setSelectionRange(feld.selectionStart, feld.selectionEnd); }
+  }
+  async function verbinden() {
+    const k = rundeKlasse(); if (!k || trennen) return;
+    if (!Runde.moeglich() || Runde.abgelaufen(k.runde)) { rundeAbschliessen(k); sichern(); zeichnen(); return; }
+    const r = k.runde; trennen = () => {};
+    const zu = await Runde.hoeren(r, m => { if (k.runde === r && K.eintragen(k, m)) { sichern(); liveZeichnen(); } }, an => { if (verbunden !== an) { verbunden = an; liveZeichnen(); } });
+    if (k.runde === r) trennen = zu; else zu();
+  }
+  function rundeAbschliessen(k) {
+    if (trennen) trennen(); trennen = null; verbunden = false;
+    delete k.runde; k.gruppen.ergebnis = k.gruppen.ergebnis.filter(g => g.length); wahl = null;
+  }
+  async function rundeStarten(k) {
+    const r = await Runde.neu(); k.runde = r; k.gruppen.ergebnis = []; wahl = null; meldung = ''; sichern(); zeichnen(); verbinden();
+  }
+  function rundeBlock(k, da, zugeteilt) {
+    const g = k.gruppen, r = k.runde, voll = g.ergebnis.filter(x => x.length).length, drin = da.filter(i => zugeteilt.includes(i)).length;
+    return el('section', { class: 'runde' }, el('div', {}, QR.svg(Runde.link(r, g.wunsch, g.einladung))),
+      el('div', {}, el('h2', { text: 'Findet euch in Gruppen' }),
+        g.einladung ? el('p', { text: g.einladung }) : null,
+        el('p', { text: (g.wunsch ? `${g.wunsch} Personen je Gruppe. ` : '') + 'Eine Person je Gruppe scannt den Code und trägt alle ein.' }),
+        el('p', { class: 'runde__stand', role: 'status', text: `${voll === 1 ? '1 Gruppe' : voll + ' Gruppen'}, ${drin} von ${da.length} eingetragen` }),
+        el('div', { class: 'steuer' },
+          el('p', { class: 'hilfe', text: verbunden ? 'Verbunden. Neue Einträge erscheinen von selbst.' : 'Verbindung wird aufgebaut …' }),
+          r.doppelt.length ? el('p', { class: 'hilfe', text: 'Mehrfach eingetragen, bleibt in der ersten Gruppe: ' + [...new Set(r.doppelt.map(d => d.t))].join(', ') }) : null,
+          el('div', { class: 'zeile', style: 'margin-top:1rem' }, knopf('Runde beenden', () => { Runde.senden(r, { ende: r.ende }).catch(() => {}); tu(() => rundeAbschliessen(k))(); }, 'knopf--primaer'), knopf('Beamer', beamer)))));
+  }
+
+  /* ---------- Auftrag und Timer ---------- */
+  const restText = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function zeitText(g) { return !g.timerEnde ? restText((g.minuten || 10) * 60000) : g.timerEnde <= Date.now() ? 'Zeit ist um' : restText(g.timerEnde - Date.now()); }
+  setInterval(() => { const n = document.getElementById('zeit'), k = klasse(); if (n && k) { const t = zeitText(k.gruppen); if (n.textContent !== t) n.textContent = t; } }, 250);
+  const arbeitZeile = g => el('div', { class: 'arbeit' }, el('div', { class: 'arbeit__text', id: 'arbeit-text', text: g.auftrag || '' }),
+    el('div', { class: 'arbeit__zeit' }, el('strong', { id: 'zeit', role: 'timer', text: zeitText(g) }),
+      knopf(g.timerEnde ? 'Zurücksetzen' : 'Timer starten', tu(() => { g.timerEnde = g.timerEnde ? 0 : Date.now() + (g.minuten || 10) * 60000; }), 'knopf--klein')));
+
   /* ---------- Gruppen ---------- */
   function gruppenAnsicht(k, namen) {
-    const g = k.gruppen, da = anwesend(k), feld = g.art === 'zahl' ? 'zahl' : 'groesse';
+    const g = k.gruppen, da = anwesend(k), feld = { zahl: 'zahl', groesse: 'groesse', selbst: 'wunsch' }[g.art], selbst = g.art === 'selbst', min = selbst ? 0 : 1;
+    const zugeteilt = g.ergebnis.flat(), ohne = zugeteilt.length || k.runde ? da.filter(i => !zugeteilt.includes(i)) : [];
+    namen = { ...namen }; for (const id of zugeteilt) if (id.startsWith('gast:')) namen[id] = id.split(':').slice(2).join(':');
     const bilden = tu(() => {
       const n = g.art === 'zahl' ? g.zahl : Math.max(1, Math.round(da.length / g.groesse));
       const r = K.gruppenBilden(da, k.regeln, n); g.ergebnis = r.gruppen; wahl = null; meldung = regelHinweis(r.verletzt);
     });
+    const raus = id => { g.ergebnis = g.ergebnis.map(x => x.filter(y => y !== id)); };
     const antippen = (gi, id) => tu(() => {
-      if (!wahl) { if (id) wahl = { gi, id }; return; }
-      const von = g.ergebnis[wahl.gi], nach = g.ergebnis[gi];
+      if (!wahl) { if (id) wahl = { id }; return; }
       if (id !== wahl.id) {
-        if (id) { const i = von.indexOf(wahl.id), j = nach.indexOf(id); von[i] = id; nach[j] = wahl.id; }
-        else { von.splice(von.indexOf(wahl.id), 1); nach.push(wahl.id); }
+        const von = g.ergebnis.findIndex(x => x.includes(wahl.id)), nach = g.ergebnis[gi];
+        if (id) { const i = von < 0 ? -1 : g.ergebnis[von].indexOf(wahl.id), j = nach.indexOf(id); if (i >= 0) g.ergebnis[von][i] = id; nach[j] = wahl.id; }
+        else { raus(wahl.id); g.ergebnis[gi].push(wahl.id); }
       }
       wahl = null;
     });
-    const zugeteilt = g.ergebnis.flat(), neuDa = zugeteilt.length ? da.filter(i => !zugeteilt.includes(i)).length : 0;
+    const nameKnopf = (id, fn) => el('button', { type: 'button', class: 'name' + (wahl && wahl.id === id ? ' gewaehlt' : ''), 'aria-pressed': String(!!wahl && wahl.id === id), onclick: fn }, namen[id]);
+    const text = (id, label, wert, setze, platz) => el('div', { style: 'flex:1 1 16rem' }, el('label', { for: id, text: label }), el('input', { id, type: 'text', maxlength: 120, value: wert || '', placeholder: platz, onchange: merke(n => setze(K.sauber(n.value))) }));
+    const extra = el('input', { id: 'g-extra', type: 'text', maxlength: 40, 'aria-label': 'Weiterer Name', placeholder: 'Weiterer Name' });
     return [
-      el('div', { class: 'steuer' }, el('div', { class: 'zeile' },
-        el('div', {}, el('label', { for: 'g-art', text: 'Aufteilen nach' }), el('select', { id: 'g-art', wert: null, onchange: tu(e => { g.art = e.target.value; }) },
-          el('option', { value: 'zahl', text: 'Anzahl der Gruppen', selected: g.art === 'zahl' }), el('option', { value: 'groesse', text: 'Personen pro Gruppe', selected: g.art === 'groesse' }))),
-        el('div', {}, el('label', { for: 'g-n', text: 'Wert' }), el('input', { id: 'g-n', type: 'number', min: 1, max: 40, value: g[feld], onchange: tu(e => { g[feld] = Math.max(1, Math.min(40, parseInt(e.target.value, 10) || 1)); }) })),
-        knopf(zugeteilt.length ? 'Neu mischen' : 'Gruppen bilden', bilden, 'knopf--primaer', { disabled: !da.length }),
-        zugeteilt.length ? [knopf('Beamer', beamer), knopf('Drucken', () => print()), knopf('Als Text kopieren', async () => {
+      k.runde ? rundeBlock(k, da, zugeteilt) : el('div', { class: 'steuer' }, el('div', { class: 'zeile' },
+        el('div', {}, el('label', { for: 'g-art', text: 'Aufteilen nach' }), el('select', { id: 'g-art', onchange: tu(e => { g.art = e.target.value; }) },
+          [['zahl', 'Anzahl der Gruppen'], ['groesse', 'Personen pro Gruppe'], ['selbst', 'Klasse findet sich selbst']].map(([w, t]) => el('option', { value: w, text: t, selected: g.art === w })))),
+        el('div', {}, el('label', { for: 'g-n', text: selbst ? 'Wunschgröße (0 = egal)' : 'Wert' }), el('input', { id: 'g-n', type: 'number', min, max: selbst ? 12 : 40, value: g[feld] || min, onchange: merke(n => { g[feld] = zahl(n, min, selbst ? 12 : 40); }) })),
+        selbst ? text('g-einladung', 'Auftrag auf den Handys (freiwillig)', g.einladung, w => { g.einladung = w; }, 'z. B. Findet euch zu viert für die Präsentation') : null,
+        selbst ? knopf('QR-Code zeigen', () => rundeStarten(k), 'knopf--primaer', { disabled: !Runde.moeglich() || !!rundeKlasse() })
+          : knopf(zugeteilt.length ? 'Neu mischen' : 'Gruppen bilden', bilden, 'knopf--primaer', { disabled: !da.length })),
+      selbst ? el('p', { class: 'hilfe', text: !Runde.moeglich() ? 'Das geht nur auf der veröffentlichten Seite.' : rundeKlasse() ? `In ${rundeKlasse().name} läuft noch eine Runde.`
+        : `Eine Person je Gruppe scannt den Code und tippt die Namen ein. Vorhandene Gruppen werden ersetzt. Die Namen laufen verschlüsselt über ${Runde.dienst()}, dort sind nur die IP-Adressen der Handys sichtbar.` }) : null),
+      zugeteilt.length ? el('div', { class: 'steuer' }, el('div', { class: 'zeile' },
+        text('g-auftrag', 'Arbeitsauftrag für den Beamer', g.auftrag, w => { g.auftrag = w; const z = document.getElementById('arbeit-text'); if (z) z.textContent = w; }, 'z. B. Bearbeitet M1 und M2'),
+        el('div', {}, el('label', { for: 'g-min', text: 'Minuten' }), el('input', { id: 'g-min', type: 'number', min: 1, max: 180, value: g.minuten || 10, onchange: merke(n => { g.minuten = zahl(n, 1, 180); }) })),
+        k.runde ? null : knopf('Beamer', beamer), knopf('Drucken', () => print()), knopf('Als Text kopieren', async () => {
           const t = g.ergebnis.map((x, i) => `Gruppe ${i + 1}: ${x.map(id => namen[id]).join(', ')}`).join('\n');
           try { await navigator.clipboard.writeText(t); meldung = 'Kopiert.'; } catch (e) { meldung = 'Kopieren hat der Browser nicht erlaubt.'; } zeichnen();
-        })] : null),
-      el('p', { class: 'hilfe', text: zugeteilt.length ? 'Zum Tauschen zwei Namen nacheinander antippen. Zum Verschieben erst den Namen, dann die Überschrift der Gruppe.' + (neuDa ? ` ${neuDa} noch ohne Gruppe.` : '') : `${da.length} sind da.` })),
+        })),
+      el('div', { class: 'zeile', style: 'margin-top:1rem' },
+        el('div', {}, extra), knopf('Name ergänzen', tu(() => {
+          const t = K.sauber(extra.value); if (!t) return;
+          const id = K.finde(k.sus, t) || `gast:hand${K.neueId('')}:${t}`;
+          if (zugeteilt.includes(id)) { meldung = t + ' ist schon in einer Gruppe.'; return; }
+          const kleinste = g.ergebnis.reduce((a, b) => b.length < a.length ? b : a); kleinste.push(id); wahl = { id };
+        })),
+        wahl ? knopf('Aus Gruppe streichen', tu(() => { raus(wahl.id); wahl = null; }), 'knopf--akzent') : null),
+      el('p', { class: 'hilfe', text: 'Zum Tauschen zwei Namen nacheinander antippen. Zum Verschieben erst den Namen, dann die Überschrift der Gruppe.' })) : k.runde || selbst ? null : el('p', { class: 'hilfe', text: `${da.length} sind da.` }),
+      ohne.length ? el('div', { class: 'rest', style: 'margin-bottom:1rem' }, el('h3', { text: `Noch in keiner Gruppe (${ohne.length})` }), ohne.map(id => nameKnopf(id, tu(() => { wahl = wahl && wahl.id === id ? null : { id }; })))) : null,
+      zugeteilt.length && !k.runde ? arbeitZeile(g) : null,
       el('div', { class: 'gruppen' }, g.ergebnis.map((x, i) => el('section', { class: 'gruppe' },
         el('h2', {}, el('button', { type: 'button', class: 'name', style: 'color:inherit', onclick: antippen(i, null) }, `Gruppe ${i + 1}`)),
-        el('ul', {}, x.map(id => el('li', {}, el('button', { type: 'button', class: 'name' + (wahl && wahl.id === id ? ' gewaehlt' : ''), 'aria-pressed': String(!!wahl && wahl.id === id), onclick: antippen(i, id) }, namen[id])))))))
+        el('ul', {}, x.map(id => el('li', {}, nameKnopf(id, antippen(i, id))))))))
     ];
   }
 
@@ -296,7 +371,7 @@
     const k = klasse(); if (k) S.aktiv = k.id;
     const hinweis = speicherFehler ? 'Der Browser speichert nicht. Beim Schließen der Seite gehen die Änderungen verloren.' : meldung;
     const teile = [el('div', { class: 'oben' },
-      el('div', {}, el('h1', { text: 'Gruppen und Sitzplan' }), el('p', { class: 'hilfe', text: 'Die Namen bleiben in diesem Browser und werden nirgendwohin übertragen.' })),
+      el('div', {}, el('h1', { text: 'Gruppen und Sitzplan' }), el('p', { class: 'hilfe', text: 'Die Klassenlisten bleiben in diesem Browser.' })),
       S.klassen.length ? el('div', { class: 'oben__klasse' }, el('div', {}, el('label', { for: 'klasse', text: 'Klasse oder Kurs' }),
         el('select', { id: 'klasse', onchange: tu(e => { S.aktiv = e.target.value; wahl = null; raumBearbeiten = false; }) }, S.klassen.map(x => el('option', { value: x.id, text: x.name, selected: x === k }))))) : null)];
     if (k) teile.push(el('div', { class: 'reiter', role: 'tablist' }, REITER.map(([id, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.reiter === id), onclick: tu(() => { S.reiter = id; wahl = null; raumBearbeiten = false; }) }, t))));
@@ -314,7 +389,7 @@
   const dunkel = () => document.documentElement.dataset.theme === 'dark';
   const themaText = () => { themaKnopf.textContent = dunkel() ? 'Hell' : 'Dunkel'; };
   themaKnopf.addEventListener('click', () => { const t = dunkel() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEMA, t); } catch (e) { /* egal */ } themaText(); });
-  themaText(); zeichnen();
+  themaText(); zeichnen(); verbinden();
   if (Teams.bereit() && location.hash.includes('state=')) {
     S.reiter = 'klasse';
     mitTeams(async () => { if (await Teams.rueckkehr()) teams = await Teams.liste(); });

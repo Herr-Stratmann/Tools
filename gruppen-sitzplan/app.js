@@ -1,7 +1,7 @@
 /* Oberfläche. Alle Daten liegen nur im localStorage dieses Browsers. */
 (function () {
   'use strict';
-  const K = window.Kern, SCHLUESSEL = 'gruppen-sitzplan', THEMA = 'tools-thema';
+  const K = window.Kern, Z = window.Zeichen, SCHLUESSEL = 'gruppen-sitzplan', THEMA = 'tools-thema';
   const app = document.getElementById('app');
   const REITER = [['klasse', 'Klasse'], ['gruppen', 'Gruppen'], ['puzzle', 'Gruppenpuzzle'], ['sitzplan', 'Sitzplan'], ['auswahl', 'Zufallsauswahl']];
 
@@ -362,7 +362,7 @@
         text('g-auftrag', 'Arbeitsauftrag für den Beamer', g.auftrag, w => { g.auftrag = w; const z = document.getElementById('arbeit-text'); if (z) z.textContent = w; if (codeFuer) setTimeout(liveZeichnen, 300); }, 'z. B. Bearbeitet M1 und M2'),
         el('div', {}, el('label', { for: 'g-min', text: 'Minuten' }), el('input', { id: 'g-min', type: 'number', min: 1, max: 180, value: g.minuten || 10, onchange: merke(n => { g.minuten = zahl(n, 1, 180); }) })),
         k.runde || code ? null : knopf('Beamer', beamer), k.runde || code ? null : knopf('QR-Code für die iPads', tu(() => { codeFuer = k.id; }), '', { disabled: !location.protocol.startsWith('http') }), knopf('Drucken', () => print()), knopf('Als Text kopieren', async () => {
-          const t = g.ergebnis.map((x, i) => `Gruppe ${i + 1}: ${x.map(id => namen[id]).join(', ')}`).join('\n');
+          const t = g.ergebnis.map((x, i) => `Gruppe ${i + 1} (${Z.farbe(i).name}): ${x.map(id => namen[id]).join(', ')}`).join('\n');
           try { await navigator.clipboard.writeText(t); meldung = 'Kopiert.'; } catch (e) { meldung = 'Kopieren hat der Browser nicht erlaubt.'; } zeichnen();
         })),
       el('div', { class: 'zeile', style: 'margin-top:1rem' },
@@ -377,8 +377,8 @@
       ohne.length ? el('div', { class: 'rest', style: 'margin-bottom:1rem' }, el('h3', { text: `Noch in keiner Gruppe (${ohne.length})` }), ohne.map(id => nameKnopf(id, tu(() => { wahl = wahl && wahl.id === id ? null : { id }; })))) : null,
       code ? codeBlock(k, namen) : null,
       zugeteilt.length && !k.runde ? arbeitZeile(g) : null,
-      gruppenListe(code, g.ergebnis.map((x, i) => el('section', { class: 'gruppe' },
-        el('h2', {}, el('button', { type: 'button', class: 'name', style: 'color:inherit', onclick: antippen(i, null) }, `Gruppe ${i + 1}`)),
+      gruppenListe(code, g.ergebnis.map((x, i) => el('section', { class: 'gruppe', style: 'border-top-color:' + Z.farbe(i).flaeche },
+        el('h2', {}, Z.gruppe(i), el('button', { type: 'button', class: 'name', style: 'color:inherit', onclick: antippen(i, null) }, `Gruppe ${i + 1}`), el('span', { class: 'farbname', text: Z.farbe(i).name })),
         el('ul', {}, x.map(id => el('li', {}, nameKnopf(id, antippen(i, id))))))))
     ];
   }

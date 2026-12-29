@@ -82,7 +82,7 @@ await test('Oberfläche: verteilen, Themen benennen, Phasen und Timer', async ()
   await L.getByText('14 sind da. Das ergibt 3 Stammgruppen mit 4 bis 5 Personen.').waitFor(); await bild(L, 'gp-start');
   for (const [i, t] of ['Klima', 'Boden', 'Wasser', 'Verkehr'].entries()) await L.getByLabel('Thema ' + 'ABCD'[i]).fill(t);
   await klick('Puzzle verteilen'); assert.equal(await L.locator('.gruppen').first().locator('.gruppe').count(), 3); assert.equal(await L.locator('.handeln').count(), 0);
-  await L.locator('.legende').getByText('Verkehr').waitFor(); await bild(L, 'gp-stamm');
+  await L.locator('.legende').getByText('Verkehr').waitFor(); await L.locator('.gruppen').first().scrollIntoViewIfNeeded(); await bild(L, 'gp-stamm', true);
   await klick('Timer starten'); await L.getByText(/^9:5\d$/).waitFor();
   await klick('2. Expertengruppen'); await L.getByRole('heading', { name: 'Experten A' }).waitFor(); await L.locator('#zeit', { hasText: '15:00' }).waitFor(); await L.locator('#arbeit-text', { hasText: 'Klärt offene Fragen' }).waitFor();
   await klick('Beamer'); assert.equal(await L.locator('.phasen').isVisible(), false); await bild(L, 'gp-experten'); await klick('Weiter: Zurück in die Stammgruppen'); await L.locator('#arbeit-text', { hasText: 'Erklärt euch' }).waitFor();
@@ -125,6 +125,18 @@ await test('QR-Code: jedes iPad zeigt Stammgruppe, Thema und Expertengruppe wie 
   const x = await geraet({}); await x.goto(H + '/gruppen-sitzplan/meine-gruppe/#p.kaputt'); await x.getByText('noch einmal').waitFor();
   const m = await L.evaluate(() => { const p = Object.assign(Puzzle.neu(), { themen: ['Klimawandel und Folgen', 'Bodenerosion', 'Wasserknappheit', 'Verkehr der Zukunft'] }), da = Array.from({ length: 32 }, (_, i) => 'p' + i), n = Object.fromEntries(da.map((i, j) => [i, ['Maximilian', 'Charlotte B.', 'Ben', 'Friederike'][j % 4]])); Puzzle.verteilen(p, da, [], {}); return QR.kodieren('https://herr-stratmann.github.io/Tools/gruppen-sitzplan/meine-gruppe/#' + Puzzle.packen('8m Erdkunde', '25.12.2026', p, da, n)).length; });
   console.log('    Module bei 32 Personen: ' + m); assert.ok(m <= 117);
+});
+await test('Farben und Symbole: Schrift lesbar, 40 Gruppen verschieden, Karte und iPad gleich', async () => {
+  const r = await L.evaluate(() => {
+    const hell = h => { const v = (h.length === 4 ? h.replace(/[0-9a-f]/g, '$&$&') : h).slice(1).match(/../g).map(x => parseInt(x, 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    return { kontrast: Zeichen.FARBEN.map(([n, a, b]) => { const [x, y] = [hell(a), hell(b)].sort((p, q) => q - p); return [n, (x + .05) / (y + .05)]; }).filter(x => x[1] < 4.5), namen: new Set(Array.from({ length: 40 }, (_, i) => Zeichen.farbe(i).name)).size, themen: new Set(Array.from({ length: 8 }, (_, t) => Zeichen.FORMEN[t])).size };
+  });
+  assert.deepEqual(r, { kontrast: [], namen: 40, themen: 8 });
+  const p = await geraet({ viewport: { width: 810, height: 1080 } }), h = await L.evaluate(() => Kern.einteilungPacken('8b', '1.1.2027', 'Bearbeitet M1', Array.from({ length: 10 }, (_, i) => ['Ada' + i, 'Ben' + i])));
+  await p.goto(H + '/gruppen-sitzplan/meine-gruppe/#' + h); await p.getByRole('button', { name: 'Ada1', exact: true }).click(); await p.locator('.farbe', { hasText: 'Gelb' }).waitFor(); assert.equal(await p.locator('.farbe').evaluate(n => getComputedStyle(n).backgroundColor), 'rgb(255, 213, 0)');
+  await p.getByRole('button', { name: 'Ich bin nicht Ada1' }).click(); await p.getByRole('button', { name: 'Ada9', exact: true }).click(); await p.locator('.farbe', { hasText: 'Gelb, Blitz' }).waitFor(); await bild(p, 'gf-ipad');
+  await L.getByRole('tab', { name: 'Gruppen', exact: true }).click(); await L.getByLabel('Wert').fill('10'); await L.getByLabel('Wert').press('Tab'); await klick('Gruppen bilden'); assert.equal(await L.locator('.gruppe .farbname').nth(9).innerText(), 'Gelb, Blitz'); await klick('Beamer'); await bild(L, 'gf-gruppen'); await klick('Beamer-Ansicht beenden');
+  await L.getByRole('tab', { name: 'Gruppenpuzzle' }).click(); await klick('QR-Code für die iPads');
 });
 await test('Schmaler Bildschirm: nichts ragt seitlich heraus', async () => {
   await klick('Code ausblenden'); await L.setViewportSize({ width: 390, height: 844 }); assert.deepEqual(await L.evaluate(() => [...document.querySelectorAll('main *')].filter(n => n.getBoundingClientRect().right > innerWidth + 1).map(n => n.tagName + ' ' + (n.id || n.textContent.slice(0, 40)))), []); await bild(L, 'gp-handy', true);

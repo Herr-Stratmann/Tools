@@ -1,7 +1,7 @@
 /* Oberfläche für das Gruppenpuzzle. Die Helfer kommen aus app.js. */
 (function (global) {
   'use strict';
-  const K = global.Kern, P = global.Puzzle, PHASEN = ['Stammgruppen', 'Expertengruppen', 'Zurück in die Stammgruppen'];
+  const K = global.Kern, P = global.Puzzle, Z = global.Zeichen, PHASEN = ['Stammgruppen', 'Expertengruppen', 'Zurück in die Stammgruppen'];
   global.PuzzleAnsicht = function ({ el, knopf, tu, merke, zahl, liveZeichnen, beamer, anwesend, fehlend, regelHinweis, arbeitZeile, melde }) {
     let wahl = '', andere = false, codeAn = false, themenOffen = false, fehltOffen = false, zurueck = [];
     const phase = k => { const p = P.von(k); return p.phasen[p.phase]; };
@@ -83,14 +83,15 @@
 
       /* ---------- Karten ---------- */
       const nameKnopf = id => el('button', { type: 'button', class: 'name' + (wahl === id ? ' gewaehlt' : ''), 'aria-pressed': String(wahl === id), onclick: tippen(id) }, namen[id]);
-      const stammKarten = () => el('div', { class: 'gruppen' }, l.stamm.map((g, s) => g.length ? el('section', { class: 'gruppe' }, el('h2', { text: S(s) }), el('ul', {},
-        g.map(id => el('li', { class: 'person' }, nameKnopf(id), el('span', { class: 'marke', text: marke(id) }))),
-        l.helfer[s].map(id => el('li', { class: 'person' }, el('span', { class: 'zusatz', style: 'flex:1', text: `${namen[id]} aus ${p.leute[id].s + 1} hilft aus` }), el('span', { class: 'marke', text: marke(id) }))),
-        p.lehrkraft.filter(t => !l.kann(s, t).length).map(t => el('li', { class: 'person' }, el('span', { class: 'zusatz', style: 'flex:1', text: 'Lehrkraft erklärt' }), el('span', { class: 'marke', text: P.BUCHSTABE[t] }))),
+      const themaMarke = (t, text) => el('span', { class: 'marke' }, t < 0 ? null : [Z.thema(t), ' '], text);
+      const stammKarten = () => el('div', { class: 'gruppen' }, l.stamm.map((g, s) => g.length ? el('section', { class: 'gruppe', style: 'border-top-color:' + Z.farbe(s).flaeche }, el('h2', {}, Z.gruppe(s), el('span', { text: S(s) }), el('span', { class: 'farbname', text: Z.farbe(s).name })), el('ul', {},
+        g.map(id => el('li', { class: 'person' }, nameKnopf(id), themaMarke(p.leute[id].t, marke(id)))),
+        l.helfer[s].map(id => el('li', { class: 'person' }, el('span', { class: 'zusatz', style: 'flex:1', text: `${namen[id]} aus ${p.leute[id].s + 1} hilft aus` }), themaMarke(p.leute[id].t, marke(id)))),
+        p.lehrkraft.filter(t => !l.kann(s, t).length).map(t => el('li', { class: 'person' }, el('span', { class: 'zusatz', style: 'flex:1', text: 'Lehrkraft erklärt' }), themaMarke(t, P.BUCHSTABE[t]))),
         l.fehlt[s].length ? el('li', { class: 'zusatz steuer', style: 'margin:0', text: `Es fehlt: ${l.fehlt[s].map(t => P.BUCHSTABE[t]).join(', ')}` }) : null)) : null));
-      const expertenKarten = () => el('div', { class: 'gruppen' }, l.experten.flatMap((e, t) => e.map((g, x) => el('section', { class: 'gruppe' }, el('h2', { text: 'Experten ' + P.name(p, l, t, x) }), p.themen[t] ? el('p', { class: 'thema', text: p.themen[t] }) : null,
-        el('ul', {}, g.map(id => el('li', { class: 'person' }, nameKnopf(id), el('span', { class: 'marke', text: 'Stamm ' + (p.leute[id].s + 1) })))))).filter(Boolean)));
-      const legende = p.themen.slice(0, p.n).some(Boolean) ? el('ul', { class: 'legende' }, Array.from({ length: p.n }, (_, t) => el('li', {}, el('strong', { text: P.BUCHSTABE[t] }), p.themen[t] ? ' ' + p.themen[t] : ''))) : null;
+      const expertenKarten = () => el('div', { class: 'gruppen' }, l.experten.flatMap((e, t) => e.map((g, x) => el('section', { class: 'gruppe' }, el('h2', {}, Z.thema(t), el('span', { text: 'Experten ' + P.name(p, l, t, x) })), p.themen[t] ? el('p', { class: 'thema', text: p.themen[t] }) : null,
+        el('ul', {}, g.map(id => el('li', { class: 'person' }, nameKnopf(id), el('span', { class: 'marke marke--stamm', style: `background:${Z.farbe(p.leute[id].s).flaeche};color:${Z.farbe(p.leute[id].s).schrift}` }, Z.nurSymbol(p.leute[id].s), ' Stamm ' + (p.leute[id].s + 1))))))).filter(Boolean)));
+      const legende = p.themen.slice(0, p.n).some(Boolean) ? el('ul', { class: 'legende' }, Array.from({ length: p.n }, (_, t) => el('li', {}, Z.thema(t), ' ', el('strong', { text: P.BUCHSTABE[t] }), p.themen[t] ? ' ' + p.themen[t] : ''))) : null;
 
       const url = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'meine-gruppe/#' + P.packen(k.name, new Date().toLocaleDateString('de-DE'), p, da, namen);
       const code = codeAn ? el('section', { class: 'runde' }, el('div', { id: 'gruppen-code' }, QR.svg(url()) || el('p', { text: 'Für einen QR-Code ist das Puzzle zu groß. Bitte die Themen kürzer benennen.' })),

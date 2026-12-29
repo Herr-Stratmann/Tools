@@ -18,14 +18,19 @@
   .namen .knopf { width: 100%; min-height: 3.4rem; font-size: 1.125rem; white-space: normal; overflow-wrap: anywhere; }
   .gruppe { list-style: none; margin: var(--space-4) 0; padding: var(--space-4); background: var(--weiss); border-top: 4px solid var(--cjd-blau); font-size: 1.5rem; }
   .gruppe li + li { margin-top: var(--space-2); }
+  .farbe { padding: var(--space-4); margin: var(--space-3) 0 var(--space-4); }
+  .farbe h1 { color: inherit; margin: 0; } .farbe p { margin: var(--space-2) 0 0; font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: .4em; }
+  .farbe .zeichen { width: 2.5em; height: 2.5em; }
+  .zeichen--klein { width: 1em; height: 1em; fill: currentColor; vertical-align: -.12em; }
   .auftrag { font-size: 1.375rem; font-weight: 700; margin: var(--space-4) 0; overflow-wrap: anywhere; }
   .hilfe { font-size: .9375rem; color: var(--text-leise); margin: var(--space-3) 0 0; }
 </style>
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
-<script src="../kern.js?v=4"></script>
-<script src="../puzzle.js?v=4"></script>
+<script src="../kern.js?v=5"></script>
+<script src="../zeichen.js?v=5"></script>
+<script src="../puzzle.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -45,14 +50,19 @@
     zeigen();
   }
   const HINWEIS = 'Hat deine Lehrkraft die Gruppen geändert? Dann scanne den Code noch einmal. Dieses Gerät merkt sich deinen Namen für das nächste Mal, bis du auf „Ich bin nicht …“ tippst.';
+  // Große Farbfläche: Das iPad hochhalten, dann finden sich die Gruppen im Raum.
+  function farbFlaeche(titel, i, klasse) {
+    const f = Zeichen.farbe(i), n = el('div', '', 'farbe'), p = el('p', f.name); n.style.background = f.flaeche; n.style.color = f.schrift; p.prepend(Zeichen.nurSymbol(i)); n.append(el('h1', titel, klasse), p); return n;
+  }
+  const mitZeichen = (tag, vor, t, nach, klasse) => { const n = el(tag, vor, klasse); n.append(Zeichen.thema(t), ' ' + nach); return n; };
   function puzzleTeile() {
     const B = Puzzle.BUCHSTABE, g = puzzle.gruppen[ich.i], mein = g.find(p => p.n === ich.n && !p.hilft), marke = p => B[p.t] + (p.x || ''), thema = t => B[t] + (puzzle.themen[t] ? ' ' + puzzle.themen[t] : '');
     const liste = l => { const ul = el('ul', '', 'gruppe'); for (const [n, zusatz] of l) { const li = el('li'); li.append(n === ich.n ? el('strong', n + ' (du)') : n, zusatz ? ', ' + zusatz : ''); ul.append(li); } return ul; };
     const experten = puzzle.gruppen.flat().filter(p => !p.hilft && p.t === mein.t && p.x === mein.x), auch = puzzle.gruppen.flatMap((x, i) => x.some(p => p.hilft && p.n === ich.n) ? [i + 1] : []);
-    return [el('h1', 'Stammgruppe ' + (ich.i + 1), 'stamm'), el('p', mein.t < 0 ? 'Du hörst in der Austauschphase zu.' : 'Dein Thema: ' + thema(mein.t), 'auftrag'),
+    return [farbFlaeche('Stammgruppe ' + (ich.i + 1), ich.i, 'stamm'), mein.t < 0 ? el('p', 'Du hörst in der Austauschphase zu.', 'auftrag') : mitZeichen('p', 'Dein Thema: ', mein.t, thema(mein.t), 'auftrag'),
       liste([...g.map(p => [p.n, p.t < 0 ? 'hört zu' : marke(p) + (p.hilft ? ', hilft aus' : '')]), ...puzzle.lehrkraft.map(t => ['Lehrkraft', B[t]])]),
       ...(auch.length ? [el('p', 'Du erklärst dein Thema auch in Stammgruppe ' + auch.join(' und ') + '.', 'auftrag')] : []),
-      ...(mein.t < 0 ? [] : [el('h1', 'Expertengruppe ' + marke(mein)), liste(experten.map(p => [p.n]))])];
+      ...(mein.t < 0 ? [] : [mitZeichen('h1', '', mein.t, 'Expertengruppe ' + marke(mein)), liste(experten.map(p => [p.n]))])];
   }
   function zeigen() {
     if (!d) return app.replaceChildren(el('h1', 'Meine Gruppe'), el('p', 'Bitte scannt den QR-Code am Beamer noch einmal.', 'auftrag'));
@@ -67,7 +77,7 @@
     const ul = el('ul', '', 'gruppe'); d.gruppen[ich.i].forEach(n => { const li = el('li'); li.append(n === ich.n ? el('strong', n + ' (du)') : n); ul.append(li); });
     const zurueck = el('button', 'Ich bin nicht ' + ich.n, 'knopf'); zurueck.type = 'button'; zurueck.addEventListener('click', () => { ich = ''; nameMerken(''); zeigen(); });
     if (puzzle) return app.replaceChildren(kurs, ...puzzleTeile(), zurueck, el('p', HINWEIS, 'hilfe'));
-    app.replaceChildren(...[kurs, el('h1', 'Gruppe ' + (ich.i + 1), 'gross'), d.auftrag ? el('p', d.auftrag, 'auftrag') : '', ul, zurueck, el('p', HINWEIS, 'hilfe')].filter(Boolean));
+    app.replaceChildren(...[kurs, farbFlaeche('Gruppe ' + (ich.i + 1), ich.i, 'gross'), d.auftrag ? el('p', d.auftrag, 'auftrag') : '', ul, zurueck, el('p', HINWEIS, 'hilfe')].filter(Boolean));
   }
   addEventListener('hashchange', () => { if (location.hash.length > 1) laden(); });
   laden();

@@ -21,7 +21,7 @@ const page = await ctx.newPage(); ctx.setDefaultTimeout(8000);
 page.on('pageerror', e => fehlerImBrowser.push(e.message));
 page.on('request', r => { if (!r.url().startsWith('file:') && !r.url().startsWith('blob:')) fehlerImBrowser.push('Anfrage nach außen: ' + r.url()); });
 const klick = t => page.getByRole('button', { name: t, exact: true }).click();
-const reiter = t => page.getByRole('tab', { name: t }).click();
+const reiter = t => page.getByRole('tab', { name: t, exact: true }).click();
 const lage = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('gruppen-sitzplan')); return s.klassen.find(k => k.id === s.aktiv); });
 const bild = async n => { if (BILDER) { fs.mkdirSync(path.join(wurzel, 'tests/bilder'), { recursive: true }); await page.screenshot({ path: path.join(wurzel, 'tests/bilder', n + '.png') }); } };
 

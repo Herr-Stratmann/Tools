@@ -13,6 +13,7 @@
   .kurs { margin: 0; color: var(--text-leise); }
   h1 { font-size: clamp(2rem, 7vw, 3rem); font-weight: 800; }
   h1.gross { font-size: clamp(3.5rem, 16vw, 7rem); line-height: 1.05; }
+  h1.stamm { font-size: clamp(2.25rem, 10vw, 5rem); line-height: 1.05; }
   .namen { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-2); }
   .namen .knopf { width: 100%; min-height: 3.4rem; font-size: 1.125rem; white-space: normal; overflow-wrap: anywhere; }
   .gruppe { list-style: none; margin: var(--space-4) 0; padding: var(--space-4); background: var(--weiss); border-top: 4px solid var(--cjd-blau); font-size: 1.5rem; }
@@ -23,11 +24,12 @@
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
-<script src="../kern.js?v=3"></script>
+<script src="../kern.js?v=4"></script>
+<script src="../puzzle.js?v=4"></script>
 <script>
 (function () {
   'use strict';
-  const app = document.getElementById('app'), MERKER = 'meine-gruppe'; let d = null, ich = '';
+  const app = document.getElementById('app'), MERKER = 'meine-gruppe'; let d = null, puzzle = null, ich = '';
   const el = (tag, text, klasse) => { const n = document.createElement(tag); if (text) n.textContent = text; if (klasse) n.className = klasse; return n; };
   const merken = t => { try { sessionStorage.setItem(MERKER, t); } catch (e) { /* dann ohne */ } };
   // Eigenen Namen je Kurs auf diesem Gerät merken: Beim nächsten Auslosen erscheint die Gruppe sofort nach dem Scannen.
@@ -37,9 +39,20 @@
     let t = location.hash.slice(1);
     // Namen nicht in Adresszeile und Verlauf stehen lassen. Zum Neuladen bleiben sie nur in diesem Tab.
     if (t) { history.replaceState(null, '', location.pathname); merken(t); } else { try { t = sessionStorage.getItem(MERKER) || ''; } catch (e) { t = ''; } }
-    d = Kern.einteilungLesen(t); ich = '';
+    // Beim Gruppenpuzzle stehen Aushilfen in mehreren Gruppen, zur Auswahl kommt jede Person nur einmal.
+    puzzle = Puzzle.lesen(t); d = puzzle ? { ...puzzle, gruppen: puzzle.gruppen.map(g => g.filter(p => !p.hilft).map(p => p.n)) } : Kern.einteilungLesen(t); ich = '';
     if (d) { const n = namen()[d.kurs], i = d.gruppen.findIndex(g => g.includes(n)); if (n && i >= 0) ich = { n, i }; }
     zeigen();
+  }
+  const HINWEIS = 'Hat deine Lehrkraft die Gruppen geändert? Dann scanne den Code noch einmal. Dieses Gerät merkt sich deinen Namen für das nächste Mal, bis du auf „Ich bin nicht …“ tippst.';
+  function puzzleTeile() {
+    const B = Puzzle.BUCHSTABE, g = puzzle.gruppen[ich.i], mein = g.find(p => p.n === ich.n && !p.hilft), marke = p => B[p.t] + (p.x || ''), thema = t => B[t] + (puzzle.themen[t] ? ' ' + puzzle.themen[t] : '');
+    const liste = l => { const ul = el('ul', '', 'gruppe'); for (const [n, zusatz] of l) { const li = el('li'); li.append(n === ich.n ? el('strong', n + ' (du)') : n, zusatz ? ', ' + zusatz : ''); ul.append(li); } return ul; };
+    const experten = puzzle.gruppen.flat().filter(p => !p.hilft && p.t === mein.t && p.x === mein.x), auch = puzzle.gruppen.flatMap((x, i) => x.some(p => p.hilft && p.n === ich.n) ? [i + 1] : []);
+    return [el('h1', 'Stammgruppe ' + (ich.i + 1), 'stamm'), el('p', mein.t < 0 ? 'Du hörst in der Austauschphase zu.' : 'Dein Thema: ' + thema(mein.t), 'auftrag'),
+      liste([...g.map(p => [p.n, p.t < 0 ? 'hört zu' : marke(p) + (p.hilft ? ', hilft aus' : '')]), ...puzzle.lehrkraft.map(t => ['Lehrkraft', B[t]])]),
+      ...(auch.length ? [el('p', 'Du erklärst dein Thema auch in Stammgruppe ' + auch.join(' und ') + '.', 'auftrag')] : []),
+      ...(mein.t < 0 ? [] : [el('h1', 'Expertengruppe ' + marke(mein)), liste(experten.map(p => [p.n]))])];
   }
   function zeigen() {
     if (!d) return app.replaceChildren(el('h1', 'Meine Gruppe'), el('p', 'Bitte scannt den QR-Code am Beamer noch einmal.', 'auftrag'));
@@ -53,7 +66,8 @@
     }
     const ul = el('ul', '', 'gruppe'); d.gruppen[ich.i].forEach(n => { const li = el('li'); li.append(n === ich.n ? el('strong', n + ' (du)') : n); ul.append(li); });
     const zurueck = el('button', 'Ich bin nicht ' + ich.n, 'knopf'); zurueck.type = 'button'; zurueck.addEventListener('click', () => { ich = ''; nameMerken(''); zeigen(); });
-    app.replaceChildren(...[kurs, el('h1', 'Gruppe ' + (ich.i + 1), 'gross'), d.auftrag ? el('p', d.auftrag, 'auftrag') : '', ul, zurueck, el('p', 'Hat deine Lehrkraft die Gruppen geändert? Dann scanne den Code noch einmal. Dieses Gerät merkt sich deinen Namen für das nächste Mal, bis du auf „Ich bin nicht …“ tippst.', 'hilfe')].filter(Boolean));
+    if (puzzle) return app.replaceChildren(kurs, ...puzzleTeile(), zurueck, el('p', HINWEIS, 'hilfe'));
+    app.replaceChildren(...[kurs, el('h1', 'Gruppe ' + (ich.i + 1), 'gross'), d.auftrag ? el('p', d.auftrag, 'auftrag') : '', ul, zurueck, el('p', HINWEIS, 'hilfe')].filter(Boolean));
   }
   addEventListener('hashchange', () => { if (location.hash.length > 1) laden(); });
   laden();

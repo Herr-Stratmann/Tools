@@ -82,8 +82,23 @@
   #scanner p { margin: var(--space-2) 0; font-weight: 700; min-height: 3.2em; }
   .arbeit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
   .arbeit__text { font-size: 1.375rem; font-weight: 700; color: var(--heading); flex: 1 1 20rem; overflow-wrap: anywhere; }
-  .arbeit__zeit { display: flex; align-items: center; gap: var(--space-3); }
+  .arbeit__zeit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
   .arbeit__zeit strong { font-size: 2.25rem; line-height: 1; color: var(--heading); font-variant-numeric: tabular-nums; }
+
+  .phasen { display: flex; flex-wrap: wrap; gap: 0; margin: var(--space-3) 0; }
+  .phasen button { flex: 1 1 11rem; min-height: 3rem; font: 700 1rem/1.25 var(--font-sans); color: var(--link); background: var(--surface); border: 1px solid var(--feld-rand); margin: 0 -1px -1px 0; padding: .6rem .8rem; cursor: pointer; text-align: left; }
+  .phasen button[aria-pressed="true"] { background: var(--cjd-blau); border-color: var(--cjd-blau); color: var(--on-blau); }
+  .themen { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+  .themen .optionen { margin-top: var(--space-1); } .themen .optionen label { font-size: .875rem; }
+  .legende { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: 0; margin: 0 0 var(--space-3); font-size: 1.0625rem; }
+  .gruppe li.person { display: flex; align-items: center; gap: var(--space-2); }
+  .gruppe li.person .name { flex: 1; min-width: 0; width: auto; }
+  .marke { flex: none; min-width: 2.2em; text-align: center; font-weight: 700; color: var(--heading); border: 1px solid var(--feld-rand); border-radius: var(--radius-sm); padding: .1em .35em; }
+  .gruppe .zusatz { color: var(--text-leise); padding: .35em .5em; }
+  .gruppe .thema { margin: 0; padding: 0 .5em; color: var(--text-leise); overflow-wrap: anywhere; }
+  .handeln { background: var(--surface); border-top: 4px solid var(--cjd-gruen); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); }
+  .handeln ul { margin: var(--space-2) 0 0; padding-left: 1.2rem; } .handeln li + li { margin-top: var(--space-1); } .handeln .zeile { margin-top: var(--space-3); }
+  .nur-druck { display: none; }
 
   .raum { overflow-x: auto; }
   .raster { display: grid; gap: 6px; min-width: max-content; }
@@ -105,6 +120,7 @@
   body.beamer .nur-beamer { display: inline-flex; position: fixed; right: var(--space-3); bottom: var(--space-3); }
   body.beamer main { max-width: none; padding: var(--space-4); }
   body.beamer .nicht-am-beamer { display: none; }
+  body.beamer .legende { font-size: clamp(1.1rem, 1.7vw, 1.9rem); }
   body.beamer .gruppe { font-size: clamp(1.1rem, 1.7vw, 1.9rem); }
   body.beamer .gruppen { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
   body.beamer .runde { grid-template-columns: minmax(16rem, 32vw) minmax(0, 1fr); }
@@ -125,6 +141,7 @@
     .gruppe, .platz { break-inside: avoid; }
     .raster { min-width: 0; } .platz { min-width: 0; } .tisch { color: #000; background: #fff; }
     .tafel { color: #000; background: #fff; border: 2px solid #000; }
+    .nur-druck { display: block; break-before: page; } .nur-druck .gruppen { margin-top: 1rem; }
     .druckkopf { display: block !important; }
   }
   .druckkopf { display: none; font-weight: 700; margin: 0 0 var(--space-3); }
@@ -148,11 +165,13 @@
   <button class="knopf knopf--klein" id="scan-aus" type="button">Kamera aus</button>
 </section>
 <!-- Bei Änderungen an den Skripten v erhöhen, sonst mischen Browser alte und neue Dateien. -->
-<script src="konfig.js?v=3"></script>
-<script src="kern.js?v=3"></script>
-<script src="teams.js?v=3"></script>
-<script src="runde.js?v=3"></script>
-<script src="../assets/qr.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="konfig.js?v=4"></script>
+<script src="kern.js?v=4"></script>
+<script src="teams.js?v=4"></script>
+<script src="runde.js?v=4"></script>
+<script src="../assets/qr.js?v=4"></script>
+<script src="puzzle.js?v=4"></script>
+<script src="puzzle-ansicht.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

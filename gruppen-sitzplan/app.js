@@ -3,7 +3,7 @@
   'use strict';
   const K = window.Kern, SCHLUESSEL = 'gruppen-sitzplan', THEMA = 'tools-thema';
   const app = document.getElementById('app');
-  const REITER = [['klasse', 'Klasse'], ['gruppen', 'Gruppen'], ['sitzplan', 'Sitzplan'], ['auswahl', 'Zufallsauswahl']];
+  const REITER = [['klasse', 'Klasse'], ['gruppen', 'Gruppen'], ['puzzle', 'Gruppenpuzzle'], ['sitzplan', 'Sitzplan'], ['auswahl', 'Zufallsauswahl']];
 
   function el(tag, attrs, ...kinder) {
     const n = document.createElement(tag);
@@ -301,10 +301,10 @@
   /* ---------- Auftrag und Timer ---------- */
   const restText = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function zeitText(g) { return !g.timerEnde ? restText((g.minuten || 10) * 60000) : g.timerEnde <= Date.now() ? 'Zeit ist um' : restText(g.timerEnde - Date.now()); }
-  setInterval(() => { const n = document.getElementById('zeit'), k = klasse(); if (n && k) { const t = zeitText(k.gruppen); if (n.textContent !== t) n.textContent = t; } }, 250);
-  const arbeitZeile = g => el('div', { class: 'arbeit' }, el('div', { class: 'arbeit__text', id: 'arbeit-text', text: g.auftrag || '' }),
+  setInterval(() => { const n = document.getElementById('zeit'), k = klasse(); if (n && k) { const t = zeitText(S.reiter === 'puzzle' ? puzzle.phase(k) : k.gruppen); if (n.textContent !== t) n.textContent = t; } }, 250);
+  const arbeitZeile = (g, mehr) => el('div', { class: 'arbeit' }, el('div', { class: 'arbeit__text', id: 'arbeit-text', text: g.auftrag || '' }),
     el('div', { class: 'arbeit__zeit' }, el('strong', { id: 'zeit', role: 'timer', text: zeitText(g) }),
-      knopf(g.timerEnde ? 'Zurücksetzen' : 'Timer starten', tu(() => { g.timerEnde = g.timerEnde ? 0 : Date.now() + (g.minuten || 10) * 60000; }), 'knopf--klein')));
+      knopf(g.timerEnde ? 'Zurücksetzen' : 'Timer starten', tu(() => { g.timerEnde = g.timerEnde ? 0 : Date.now() + (g.minuten || 10) * 60000; }), 'knopf--klein'), mehr));
 
   /* ---------- Gruppen ---------- */
   // Solange der Code zu sehen ist, bleibt die Liste zu, damit die Auslosung auf den iPads spannend bleibt.
@@ -452,6 +452,9 @@
     ];
   }
 
+  /* ---------- Gruppenpuzzle ---------- */
+  const puzzle = window.PuzzleAnsicht({ el, knopf, tu, merke, zahl, liveZeichnen, beamer: () => beamer(), anwesend, fehlend, regelHinweis, arbeitZeile, melde: t => { meldung = t; } });
+
   /* ---------- Rahmen ---------- */
   function beamer() {
     wahl = null; meldung = ''; zeichnen(); document.body.classList.add('beamer');
@@ -460,7 +463,7 @@
   function beamerAus() { document.body.classList.remove('beamer'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   document.getElementById('beamer-aus').addEventListener('click', beamerAus);
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) beamerAus(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.body.classList.contains('beamer')) beamerAus(); else if (wahl) { wahl = null; zeichnen(); } } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.body.classList.contains('beamer')) beamerAus(); else if (wahl || puzzle.abwaehlen()) { wahl = null; zeichnen(); } } });
 
   function zeichnen() {
     const k = klasse(); if (k) S.aktiv = k.id;
@@ -468,15 +471,15 @@
     const teile = [el('div', { class: 'oben' },
       el('div', {}, el('h1', { text: 'Gruppen und Sitzplan' }), el('p', { class: 'hilfe', text: 'Die Klassenlisten bleiben in diesem Browser.' })),
       S.klassen.length ? el('div', { class: 'oben__klasse' }, el('div', {}, el('label', { for: 'klasse', text: 'Klasse oder Kurs' }),
-        el('select', { id: 'klasse', onchange: tu(e => { S.aktiv = e.target.value; scanAus(); wahl = null; raumBearbeiten = false; }) }, S.klassen.map(x => el('option', { value: x.id, text: x.name, selected: x === k }))))) : null)];
+        el('select', { id: 'klasse', onchange: tu(e => { S.aktiv = e.target.value; scanAus(); puzzle.vergessen(); wahl = null; raumBearbeiten = false; }) }, S.klassen.map(x => el('option', { value: x.id, text: x.name, selected: x === k }))))) : null)];
     if (k && vorschau) { teile.push(importBlock()); app.replaceChildren(...teile); return; }
-    if (k) teile.push(el('div', { class: 'reiter', role: 'tablist' }, REITER.map(([id, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.reiter === id), onclick: tu(() => { S.reiter = id; wahl = null; raumBearbeiten = false; regelnOffen = false; geschlechtOffen = false; fehltOffen = false; }) }, t))));
+    if (k) teile.push(el('div', { class: 'reiter', role: 'tablist' }, REITER.map(([id, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.reiter === id), onclick: tu(() => { S.reiter = id; wahl = null; puzzle.vergessen(); raumBearbeiten = false; regelnOffen = false; geschlechtOffen = false; fehltOffen = false; }) }, t))));
     if (hinweis) teile.push(el('p', { class: 'meldung', role: 'status', text: hinweis }));
     if (!k) teile.push(el('div', { style: 'margin-top:2rem' }, importBlock(), el('div', { class: 'zeile', style: 'margin-top:1rem' }, sicherungLaden())));
     else {
       const namen = K.anzeigen(k.sus);
       teile.push(el('p', { class: 'druckkopf', text: `${k.name}, ${new Date().toLocaleDateString('de-DE')}` }));
-      teile.push(...{ klasse: klasseAnsicht, gruppen: gruppenAnsicht, sitzplan: sitzplanAnsicht, auswahl: auswahlAnsicht }[S.reiter](k, namen).filter(Boolean));
+      teile.push(...{ klasse: klasseAnsicht, gruppen: gruppenAnsicht, puzzle: puzzle.ansicht, sitzplan: sitzplanAnsicht, auswahl: auswahlAnsicht }[S.reiter](k, namen).filter(Boolean));
     }
     const y = scrollY; app.replaceChildren(...teile); scrollTo(0, y);
   }

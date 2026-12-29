@@ -42,7 +42,7 @@ let url, a, b;
 
 await L.goto(H + '/gruppen-sitzplan/');
 await L.locator('input[aria-label="CSV-Datei"]').setInputFiles({ name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('Nachname;Vorname;Klasse\nAdler;Ada;8b\nBirke;Ben;8b\nBach;Ben;8b\nCelik;Cem;8b\nDemir;Dilara;8b\nEiche;Emil;8b\nFalke;Fatma;8b') });
-await klick('Übernehmen'); await L.getByRole('tab', { name: 'Gruppen' }).click();
+await klick('Übernehmen'); await L.getByRole('tab', { name: 'Gruppen', exact: true }).click();
 await test('Runde starten: QR-Code führt zur Eintragsseite mit Auftrag und Wunschgröße', async () => {
   await L.getByLabel('Aufteilen nach').selectOption('selbst'); await L.getByLabel('Wunschgröße').fill('4'); await L.getByLabel('Auftrag auf den Handys').fill('Findet euch für die Präsentation über Städte'); await klick('QR-Code zeigen');
   await L.getByText('Verbunden.').waitFor();

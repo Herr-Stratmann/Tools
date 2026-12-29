@@ -116,6 +116,7 @@
     k.gruppen.letzte = (k.gruppen.letzte || []).map(g => g.filter(i => da.has(i)));
     k.gruppen.ergebnis = k.gruppen.ergebnis.map(g => g.filter(i => da.has(i) || i.startsWith('gast:')));
     if (!da.has(k.aktuell)) k.aktuell = '';
+    if (k.puzzle) for (const i in k.puzzle.leute) if (!da.has(i) && !i.startsWith('gast:')) delete k.puzzle.leute[i];
   }
   // Rufname; bei doppelten Vornamen so viel vom Nachnamen wie nötig.
   function anzeigen(sus) {
@@ -310,5 +311,5 @@
     return { plan, fest, verletzt: r.verletzt, ohne: offen.length - freie.length };
   }
 
-  global.Kern = { neueId, sauber, csvLesen, csvSchreiben, tagHeute, neueKlasse, abgleichen, aufraeumen, anzeigen, finde, eintragen, mischen, zufall, gruppenBilden, anzahlGruppen, setzeFehlt, lerngruppe, einteilungPacken, einteilungLesen, packen, auspacken, lerngruppeLesen, extraUebernehmen, raumVorlage, plaetzeVerteilen, ort };
+  global.Kern = { neueId, sauber, csvLesen, csvSchreiben, tagHeute, neueKlasse, abgleichen, aufraeumen, anzeigen, finde, eintragen, mischen, zufall, gruppenBilden, anzahlGruppen, setzeFehlt, lerngruppe, einteilungPacken, einteilungLesen, b64, vonB64, packen, auspacken, lerngruppeLesen, extraUebernehmen, raumVorlage, plaetzeVerteilen, ort };
 })(window);

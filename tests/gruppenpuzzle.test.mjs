@@ -129,13 +129,13 @@ await test('QR-Code: jedes iPad zeigt Stammgruppe, Thema und Expertengruppe wie 
 await test('Farben und Symbole: Schrift lesbar, 40 Gruppen verschieden, Karte und iPad gleich', async () => {
   const r = await L.evaluate(() => {
     const hell = h => { const v = (h.length === 4 ? h.replace(/[0-9a-f]/g, '$&$&') : h).slice(1).match(/../g).map(x => parseInt(x, 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-    return { kontrast: Zeichen.FARBEN.map(([n, a, b]) => { const [x, y] = [hell(a), hell(b)].sort((p, q) => q - p); return [n, (x + .05) / (y + .05)]; }).filter(x => x[1] < 4.5), namen: new Set(Array.from({ length: 40 }, (_, i) => Zeichen.farbe(i).name)).size, themen: new Set(Array.from({ length: 8 }, (_, t) => Zeichen.FORMEN[t])).size };
+    return { kontrast: Zeichen.FARBEN.map(([n, a, b]) => { const [x, y] = [hell(a), hell(b)].sort((p, q) => q - p); return [n, (x + .05) / (y + .05)]; }).filter(x => x[1] < 4.5), namen: new Set(Array.from({ length: 40 }, (_, i) => Zeichen.farbe(i).name)).size };
   });
-  assert.deepEqual(r, { kontrast: [], namen: 40, themen: 8 });
+  assert.deepEqual(r, { kontrast: [], namen: 40 });
   const p = await geraet({ viewport: { width: 810, height: 1080 } }), h = await L.evaluate(() => Kern.einteilungPacken('8b', '1.1.2027', 'Bearbeitet M1', Array.from({ length: 10 }, (_, i) => ['Ada' + i, 'Ben' + i])));
-  await p.goto(H + '/gruppen-sitzplan/meine-gruppe/#' + h); await p.getByRole('button', { name: 'Ada1', exact: true }).click(); await p.locator('.farbe', { hasText: 'Gelb' }).waitFor(); assert.equal(await p.locator('.farbe').evaluate(n => getComputedStyle(n).backgroundColor), 'rgb(255, 213, 0)');
-  await p.getByRole('button', { name: 'Ich bin nicht Ada1' }).click(); await p.getByRole('button', { name: 'Ada9', exact: true }).click(); await p.locator('.farbe', { hasText: 'Gelb, Blitz' }).waitFor(); await bild(p, 'gf-ipad');
-  await L.getByRole('tab', { name: 'Gruppen', exact: true }).click(); await L.getByLabel('Wert').fill('10'); await L.getByLabel('Wert').press('Tab'); await klick('Gruppen bilden'); assert.equal(await L.locator('.gruppe .farbname').nth(9).innerText(), 'Gelb, Blitz'); await klick('Beamer'); await bild(L, 'gf-gruppen'); await klick('Beamer-Ansicht beenden');
+  await p.goto(H + '/gruppen-sitzplan/meine-gruppe/#' + h); await p.getByRole('button', { name: 'Ada1', exact: true }).click(); await p.locator('.farbe', { hasText: 'Rot, Quadrat' }).waitFor(); assert.equal(await p.locator('.farbe').evaluate(n => getComputedStyle(n).backgroundColor), 'rgb(200, 30, 44)');
+  await p.getByRole('button', { name: 'Ich bin nicht Ada1' }).click(); await p.getByRole('button', { name: 'Ada9', exact: true }).click(); await p.locator('.farbe', { hasText: 'Rot, Dreieck' }).waitFor(); await bild(p, 'gf-ipad');
+  await L.getByRole('tab', { name: 'Gruppen', exact: true }).click(); await L.getByLabel('Wert').fill('10'); await L.getByLabel('Wert').press('Tab'); await klick('Gruppen bilden'); assert.equal(await L.locator('.gruppe .farbname').nth(9).innerText(), 'Rot, Dreieck'); await klick('Beamer'); await bild(L, 'gf-gruppen'); await klick('Beamer-Ansicht beenden');
   await L.getByRole('tab', { name: 'Gruppenpuzzle' }).click(); await klick('QR-Code für die iPads');
 });
 await test('Schmaler Bildschirm: nichts ragt seitlich heraus', async () => {

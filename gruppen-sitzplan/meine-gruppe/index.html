@@ -28,9 +28,11 @@
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
-<script src="../kern.js?v=6"></script>
-<script src="../zeichen.js?v=6"></script>
-<script src="../puzzle.js?v=6"></script>
+<script src="../konfig.js?v=7"></script>
+<script src="../kern.js?v=7"></script>
+<script src="../zeichen.js?v=7"></script>
+<script src="../puzzle.js?v=7"></script>
+<script src="../auslosen.js?v=7"></script>
 <script>
 (function () {
   'use strict';
@@ -44,6 +46,7 @@
     let t = location.hash.slice(1);
     // Namen nicht in Adresszeile und Verlauf stehen lassen. Zum Neuladen bleiben sie nur in diesem Tab.
     if (t) { history.replaceState(null, '', location.pathname); merken(t); } else { try { t = sessionStorage.getItem(MERKER) || ''; } catch (e) { t = ''; } }
+    const los = Auslosen.lesen(t); if (los) return auslosen(los);
     // Beim Gruppenpuzzle stehen Aushilfen in mehreren Gruppen, zur Auswahl kommt jede Person nur einmal.
     puzzle = Puzzle.lesen(t); d = puzzle ? { ...puzzle, gruppen: puzzle.gruppen.map(g => g.filter(p => !p.hilft).map(p => p.n)) } : Kern.einteilungLesen(t); ich = '';
     if (d) { const n = namen()[d.kurs], i = d.gruppen.findIndex(g => g.includes(n)); if (n && i >= 0) ich = { n, i }; }
@@ -53,6 +56,17 @@
   // Große Farbfläche: Das iPad hochhalten, dann finden sich die Gruppen im Raum.
   function farbFlaeche(titel, i, klasse) {
     const f = Zeichen.farbe(i), n = el('div', '', 'farbe'), p = el('p', f.name); n.style.background = f.flaeche; n.style.color = f.schrift; p.prepend(Zeichen.nurSymbol(i)); n.append(el('h1', titel, klasse), p); return n;
+  }
+  // Der Server vergibt den Platz. Beim erneuten Scannen oder Neuladen kommt dieselbe Gruppe.
+  let lauf = 0;
+  async function auslosen(los) {
+    const ich = ++lauf; app.replaceChildren(el('h1', 'Einen Moment …'));
+    let i, fehler = null;
+    // Wenn alle auf einmal scannen, kann das WLAN kurz haken: dreimal versuchen.
+    for (let n = 0; n < 3; n++) { try { i = await Auslosen.meinPlatz(los.r); fehler = null; break; } catch (e) { fehler = e; if (e.grund) break; await new Promise(r => setTimeout(r, 800 * (n + 1))); } }
+    if (ich !== lauf) return;
+    if (fehler) { const b = el('button', 'Noch einmal versuchen', 'knopf knopf--primaer'); b.type = 'button'; b.addEventListener('click', () => auslosen(los)); return app.replaceChildren(...[el('h1', 'Meine Gruppe'), el('p', fehler.message, 'auftrag'), fehler.grund === 'beendet' ? '' : b].filter(Boolean)); }
+    app.replaceChildren(...[farbFlaeche('Gruppe ' + (i + 1), i, 'gross'), los.auftrag ? el('p', los.auftrag, 'auftrag') : '', el('p', 'Haltet das iPad hoch, dann findet ihr euch. Diese Gruppe bleibt, auch wenn du noch einmal scannst.', 'hilfe')].filter(Boolean));
   }
   function puzzleTeile() {
     const B = Puzzle.BUCHSTABE, g = puzzle.gruppen[ich.i], mein = g.find(p => p.n === ich.n && !p.hilft), marke = p => B[p.t] + (p.x || ''), thema = t => B[t] + (puzzle.themen[t] ? ' ' + puzzle.themen[t] : '');

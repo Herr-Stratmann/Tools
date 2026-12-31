@@ -162,10 +162,10 @@
         el('p', { class: 'hilfe', text: 'Mit der Sicherung nimmst du Klassen, Sitzpläne und Regeln auf ein anderes Gerät mit. Die Dateien enthalten Namen, also bitte entsprechend aufbewahren.' }),
         el('div', { class: 'zeile' },
           knopf('Namen als CSV', () => herunterladen('klassen.csv', K.csvSchreiben(S.klassen), 'text/csv')),
-          knopf('Sicherung speichern', () => herunterladen('gruppen-sitzplan-sicherung.json', JSON.stringify(S, (n, w) => n === 'runde' ? undefined : w), 'application/json')),
+          knopf('Sicherung speichern', () => herunterladen('gruppen-sitzplan-sicherung.json', JSON.stringify(S, (n, w) => n === 'runde' || n === 'los' ? undefined : w), 'application/json')),
           sicherungLaden(),
-          loeschKnopf(`${k.name} löschen`, () => { if (k.runde) rundeAbschliessen(k); S.klassen = S.klassen.filter(x => x !== k); S.aktiv = ''; }),
-          loeschKnopf('Alles löschen', () => { if (rundeKlasse()) rundeAbschliessen(rundeKlasse()); S = { klassen: [], aktiv: '', reiter: 'klasse' }; })))
+          loeschKnopf(`${k.name} löschen`, () => { if (k.runde) rundeAbschliessen(k); if (k.los) losBeenden(k); S.klassen = S.klassen.filter(x => x !== k); S.aktiv = ''; }),
+          loeschKnopf('Alles löschen', () => { if (rundeKlasse()) rundeAbschliessen(rundeKlasse()); S.klassen.filter(x => x.los).forEach(losBeenden); S = { klassen: [], aktiv: '', reiter: 'klasse' }; })))
     ];
   }
   function teilenBlock(k) {
@@ -190,9 +190,9 @@
     if (l) scrollTo(0, 0);
   }
   addEventListener('hashchange', linkLesen);
-  function loeschKnopf(text, fn) {
+  function loeschKnopf(text, fn, frage = 'Wirklich löschen?') {
     let scharf = false;
-    return knopf(text, function () { if (!scharf) { scharf = true; this.textContent = 'Wirklich löschen?'; return; } tu(fn)(); });
+    return knopf(text, function () { if (!scharf) { scharf = true; this.textContent = frage; return; } tu(fn)(); });
   }
   function sicherungLaden() {
     const d = el('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Sicherung oder Lerngruppe', onchange: async e => {
@@ -298,6 +298,48 @@
           el('div', { class: 'zeile', style: 'margin-top:1rem' }, knopf('Beamer', beamer, 'knopf--primaer'), knopf('Code ausblenden', tu(() => { codeFuer = ''; }))))));
   }
 
+  /* ---------- Auslosen mit Server: alle scannen, der Server vergibt die Plätze ---------- */
+  let losFehler = '', losTakt = 0, losArbeitet = false, gezogen = -1;
+  async function losHolen() {
+    clearTimeout(losTakt); const k = klasse(), l = k && k.los; if (!l || S.reiter !== 'gruppen') return;
+    if (!document.hidden) {
+      let neu = '';
+      try { const z = (await Auslosen.stand(l)).zahl; if (k.los === l && String(z) !== String(l.zahl)) { l.zahl = z; sichern(); liveZeichnen(); } } catch (e) { neu = e.message; if (e.grund === 'beendet' && k.los === l) { delete k.los; meldung = 'Die Auslosung ist abgelaufen.'; sichern(); zeichnen(); return; } }
+      if (neu !== losFehler) { losFehler = neu; liveZeichnen(); }
+    }
+    clearTimeout(losTakt); losTakt = setTimeout(losHolen, 2000);
+  }
+  async function losStarten(k, anzahl) {
+    if (losArbeitet) return; losArbeitet = true; meldung = '';
+    try {
+      const l = await Auslosen.neu(anzahl), g = k.gruppen;
+      // Wer in welcher Gruppe ist, weiß danach nur die Klasse. Die alte Einteilung würde verwirren.
+      if (g.tag !== K.tagHeute() && g.ergebnis.some(x => x.length)) g.letzte = g.ergebnis; g.ergebnis = []; g.timerEnde = 0; k.los = l; codeFuer = ''; losFehler = ''; gezogen = -1; wahl = null;
+    } catch (e) { meldung = e.message; }
+    losArbeitet = false; sichern(); zeichnen(); losHolen();
+  }
+  function losBeenden(k) { const l = k.los; delete k.los; gezogen = -1; losFehler = ''; clearTimeout(losTakt); if (l) Auslosen.ende(l).catch(() => {}); }
+  function losAnsicht(k) {
+    const g = k.gruppen, l = k.los, da = anwesend(k).length, drin = l.zahl.reduce((a, b) => a + b, 0), p = n => n === 1 ? '1 Person' : n + ' Personen';
+    return [
+      el('section', { class: 'runde' }, el('div', { id: 'gruppen-code' }, QR.svg(Auslosen.link(l, g.auftrag))),
+        el('div', {}, el('h2', { text: 'Scannt den Code' }), el('p', { text: 'Auf eurem iPad erscheint sofort eure Gruppe.' }),
+          el('p', { class: 'runde__stand', role: 'status', text: drin > da ? `${drin} Plätze vergeben` : `${drin} von ${da} zugeteilt` }),
+          el('div', { class: 'steuer' },
+            losFehler ? el('p', { class: 'meldung', text: losFehler + ' Ich versuche es weiter.' }) : null,
+            drin > da ? el('p', { class: 'hilfe', text: 'Das sind mehr, als da sind. Vermutlich hat jemand mit zwei Geräten oder in einem privaten Fenster gescannt.' }) : null,
+            el('p', { class: 'hilfe', text: 'Der Server zählt nur Plätze und bekommt keine Namen. Deshalb gelten hier weder „nicht zusammen“ noch „gemischt“. Wer noch einmal scannt, behält die Gruppe.' }),
+            gezogen >= 0 ? el('p', { class: 'meldung', role: 'status', text: `Ohne iPad: Gruppe ${gezogen + 1} (${Z.farbe(gezogen).name})` }) : null,
+            el('div', { class: 'zeile', style: 'margin-top:1rem' }, knopf('Beamer', beamer, 'knopf--primaer'),
+              knopf('Platz ohne iPad ziehen', async () => { try { gezogen = await Auslosen.ziehen(l); meldung = ''; } catch (e) { meldung = e.message; } zeichnen(); losHolen(); }),
+              loeschKnopf('Auslosung beenden', () => losBeenden(k), 'Wirklich beenden?'))))),
+      el('div', { class: 'steuer zeile' }, el('div', { style: 'flex:1 1 16rem' }, el('label', { for: 'g-auftrag', text: 'Arbeitsauftrag für Beamer und iPads' }), el('input', { id: 'g-auftrag', type: 'text', maxlength: 120, value: g.auftrag || '', onchange: merke(n => { g.auftrag = K.sauber(n.value); setTimeout(liveZeichnen, 300); }) })),
+        el('div', {}, el('label', { for: 'g-min', text: 'Minuten' }), el('input', { id: 'g-min', type: 'number', min: 1, max: 180, value: g.minuten || 10, onchange: merke(n => { g.minuten = zahl(n, 1, 180); }) }))),
+      arbeitZeile(g),
+      el('div', { class: 'gruppen' }, l.zahl.map((n, i) => el('section', { class: 'gruppe', style: 'border-top-color:' + Z.farbe(i).flaeche }, el('h2', {}, Z.gruppe(i), el('span', { text: `Gruppe ${i + 1}` }), el('span', { class: 'farbname', text: Z.farbe(i).name })), el('p', { class: 'belegt', text: p(n) }))))
+    ];
+  }
+
   /* ---------- Auftrag und Timer ---------- */
   const restText = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function zeitText(g) { return !g.timerEnde ? restText((g.minuten || 10) * 60000) : g.timerEnde <= Date.now() ? 'Zeit ist um' : restText(g.timerEnde - Date.now()); }
@@ -310,6 +352,7 @@
   // Solange der Code zu sehen ist, bleibt die Liste zu, damit die Auslosung auf den iPads spannend bleibt.
   const gruppenListe = (code, l) => { const d = el('div', { class: 'gruppen' }, l); return code ? el('details', { class: 'nicht-am-beamer', open: listeOffen, ontoggle: e => { listeOffen = e.target.open; } }, el('summary', { text: 'Gruppen ansehen und ändern' }), d) : d; };
   function gruppenAnsicht(k, namen) {
+    if (k.los) return losAnsicht(k);
     const g = k.gruppen, da = anwesend(k), feld = { zahl: 'zahl', groesse: 'groesse', selbst: 'wunsch' }[g.art], selbst = g.art === 'selbst', min = selbst ? 0 : 1;
     const zugeteilt = g.ergebnis.flat(), ohne = zugeteilt.length || k.runde ? da.filter(i => !zugeteilt.includes(i)) : [];
     namen = { ...namen }; for (const id of zugeteilt) if (id.startsWith('gast:')) namen[id] = id.split(':').slice(2).join(':');
@@ -348,7 +391,7 @@
         selbst ? text('g-einladung', 'Auftrag auf den Handys (freiwillig)', g.einladung, w => { g.einladung = w; }, 'z. B. Findet euch zu viert für die Präsentation') : null,
         selbst ? knopf('QR-Code zeigen', () => rundeStarten(k), 'knopf--primaer', { disabled: !Runde.moeglich() || !!rundeKlasse() })
           : knopf(zugeteilt.length ? 'Neu mischen' : 'Gruppen bilden', bilden(false), 'knopf--primaer', { disabled: !da.length }),
-        selbst ? null : knopf('Auslosen per QR-Code', bilden(true), '', { disabled: !da.length || !location.protocol.startsWith('http') })),
+        selbst ? null : knopf('Auslosen per QR-Code', Auslosen.moeglich() ? () => losStarten(k, wieViele()) : bilden(true), '', { disabled: !da.length || !location.protocol.startsWith('http') })),
       selbst ? null : el('ul', { class: 'optionen' },
         el('li', {}, el('label', {}, el('input', { type: 'checkbox', checked: g.andere !== false, onchange: tu(e => { g.andere = e.target.checked; }) }), 'Andere Partner als beim letzten Mal')),
         el('li', {}, el('label', {}, el('input', { type: 'checkbox', checked: !!g.gemischt, onchange: tu(e => { g.gemischt = e.target.checked; }) }), 'Nach Geschlecht gemischt'))),
@@ -482,6 +525,8 @@
       teile.push(...{ klasse: klasseAnsicht, gruppen: gruppenAnsicht, puzzle: puzzle.ansicht, sitzplan: sitzplanAnsicht, auswahl: auswahlAnsicht }[S.reiter](k, namen).filter(Boolean));
     }
     const y = scrollY; app.replaceChildren(...teile); scrollTo(0, y);
+    if (k && k.los && S.reiter === 'gruppen' && !losTakt) losTakt = setTimeout(losHolen, 0);
+    else if (!k || !k.los || S.reiter !== 'gruppen') { clearTimeout(losTakt); losTakt = 0; }
   }
 
   const themaKnopf = document.getElementById('n-hell');

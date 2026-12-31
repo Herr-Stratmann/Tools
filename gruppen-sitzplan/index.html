@@ -86,6 +86,7 @@
   #scanner { position: fixed; z-index: 2; right: var(--space-3); bottom: var(--space-3); width: min(22rem, calc(100vw - 2 * var(--space-3))); background: var(--surface); border: 2px solid var(--cjd-blau); padding: var(--space-3); }
   #scanner video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #000; }
   #scanner p { margin: var(--space-2) 0; font-weight: 700; min-height: 3.2em; }
+  .belegt { margin: var(--space-2) 0 0; padding: 0; font-size: 1.25em; font-weight: 700; }
   .arbeit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
   .arbeit__text { font-size: 1.375rem; font-weight: 700; color: var(--heading); flex: 1 1 20rem; overflow-wrap: anywhere; }
   .arbeit__zeit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
@@ -172,14 +173,15 @@
   <button class="knopf knopf--klein" id="scan-aus" type="button">Kamera aus</button>
 </section>
 <!-- Bei Änderungen an den Skripten v erhöhen, sonst mischen Browser alte und neue Dateien. -->
-<script src="konfig.js?v=6"></script>
-<script src="kern.js?v=6"></script>
-<script src="teams.js?v=6"></script>
-<script src="runde.js?v=6"></script>
-<script src="../assets/qr.js?v=6"></script>
-<script src="zeichen.js?v=6"></script>
-<script src="puzzle.js?v=6"></script>
-<script src="puzzle-ansicht.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="konfig.js?v=7"></script>
+<script src="kern.js?v=7"></script>
+<script src="teams.js?v=7"></script>
+<script src="runde.js?v=7"></script>
+<script src="auslosen.js?v=7"></script>
+<script src="../assets/qr.js?v=7"></script>
+<script src="zeichen.js?v=7"></script>
+<script src="puzzle.js?v=7"></script>
+<script src="puzzle-ansicht.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

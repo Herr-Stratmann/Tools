@@ -65,7 +65,7 @@ await test('Lesezeichen: Kurse wählen, Namen übernehmen, Ausgetretene weg', as
 await test('Zweiter Abruf erneuert nur die Namen, Geschlecht auf Wunsch', async () => {
   const s = await start(); let p = await s.klick();
   await p.getByLabel('8m EK').check(); await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.getByText('8m EK: 3 Namen').waitFor();
-  const vorher = (await s.daten(p)).klassen[0]; await p.close(); SUS[3].push(['Neu', 'Nora', 'weiblich', '']);
+  const vorher = (await s.daten(p)).klassen[0]; await p.close(); await s.u.waitForTimeout(700); /* Browser räumt den Tab auf */ SUS[3].push(['Neu', 'Nora', 'weiblich', '']);
   p = await s.klick(); assert.ok(await p.getByLabel('8m EK').isChecked()); await p.getByLabel(/Auch das Geschlecht/).check();
   await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.getByText('8m EK: 1 neu, 0 entfernt').waitFor();
   const nach = (await s.daten(p)).klassen[0]; for (const x of vorher.sus) assert.ok(nach.sus.some(y => y.id === x.id));
@@ -73,12 +73,18 @@ await test('Zweiter Abruf erneuert nur die Namen, Geschlecht auf Wunsch', async 
   // Der andere offene Tab hat den neuen Stand und überschreibt ihn nicht.
   await s.t.getByRole('tab', { name: 'Klasse', exact: true }).waitFor(); await s.c.close();
 });
+await test('Zweiter Klick, während das Werkzeug noch offen ist: derselbe Tab fragt neu', async () => {
+  const s = await start(), p = await s.klick(); await p.getByRole('button', { name: 'Abbrechen' }).click(); await p.getByText('Welche Kurse').waitFor({ state: 'detached' });
+  const n = s.c.pages().length; await s.u.evaluate(code => { (0, eval)(code); }, decodeURIComponent(s.lz.slice('javascript:'.length)));
+  await p.getByText('Welche Kurse').waitFor(); assert.equal(s.c.pages().length, n);
+  await p.getByLabel('8m EK').check(); await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.getByText(/8m EK: \d Namen/).waitFor(); await s.c.close();
+});
 await test('Namen mit Sonderzeichen bleiben Text', async () => {
   const s = await start(), p = await s.klick(); await p.getByLabel('5k RE').check(); await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.getByText('5k RE: 1 Namen').waitFor();
   assert.equal(await p.locator('img[src="x"]').count(), 0); await s.c.close();
 });
 await test('Abgemeldet und geschlossener WebUntis-Tab: klare Meldung, Daten bleiben', async () => {
-  let ab = true; const s = await start({ abgemeldet: () => ab }); let p = await s.klick(); await p.getByText('Bist du dort noch angemeldet?').waitFor(); await p.close();
+  let ab = true; const s = await start({ abgemeldet: () => ab }); let p = await s.klick(); await p.getByText('Bist du dort noch angemeldet?').waitFor(); await p.close(); await s.u.waitForTimeout(700);
   ab = false; p = await s.klick(); await p.getByLabel('8m EK').check(); await s.u.close(); await p.getByRole('button', { name: 'Übernehmen' }).click();
   await p.getByText('Der WebUntis-Tab ist geschlossen').waitFor(); assert.ok(await p.getByLabel('8m EK').isVisible()); await s.c.close();
 });

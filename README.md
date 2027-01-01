@@ -1,6 +1,6 @@
 # Werkzeuge für den Unterricht
 
-Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Gymnasium Versmold). Das Design ist an den [CJD Designguide](https://www.cjd-designguide.de) angelehnt. Seite und Werkzeuge wurden mit Claude, einem KI-Modell von Anthropic, ko-konstruiert. Alles läuft clientseitig: kein Server, kein Konto, keine externen Anfragen (die Schrift liegt im Repository). Ausnahmen gibt es nur in „Gruppen und Sitzplan“ und nur, wenn sie in `konfig.js` eingerichtet sind: der Teams-Import über Microsoft und eine Live-Übertragung für „Klasse findet sich selbst“ über einen eigenen ntfy-Server.
+Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkraft und Digitalisierungsbeauftragter an der CJD Christophorusschule Gymnasium Versmold). Das Design ist an den [CJD Designguide](https://www.cjd-designguide.de) angelehnt. Seite und Werkzeuge wurden mit Claude, einem KI-Modell von Anthropic, ko-konstruiert. Alles läuft clientseitig: kein Server, kein Konto, keine externen Anfragen (die Schrift liegt im Repository). Ausnahmen gibt es nur in „Gruppen und Sitzplan“: der Abruf aus WebUntis über ein Lesezeichen in der eigenen Anmeldung und, nur wenn in `konfig.js` eingerichtet, der Teams-Import über Microsoft und eine Live-Übertragung für „Klasse findet sich selbst“ über einen eigenen ntfy-Server.
 
 | Kategorie | Werkzeug | Pfad |
 |---|---|---|
@@ -17,7 +17,7 @@ Kleine Browser-Werkzeuge für Unterricht und Beamer von Herrn Stratmann (Lehrkra
 - `assets/fonts/` – Open Sans (SIL Open Font License, siehe `OFL.txt`)
 - `klausur-uhr/` – Klausur-Uhr, `SPEC.md` beschreibt Verhalten und Abweichungen von der Vorlage
 - `assets/jsQR.js` – QR-Codes lesen (jsQR 1.4.0, Apache-2.0, siehe `jsQR-LICENSE.txt`)
-- `gruppen-sitzplan/` – `kern.js` rechnet (CSV, Verteilen), `app.js` zeichnet, `teams.js` holt auf Wunsch Namen aus Microsoft Teams (Einrichtung: `EINRICHTUNG.md`, Werte in `konfig.js`), `runde.js` und `eintragen/` gehören zu „Klasse findet sich selbst“, `zeichen.js` gibt Gruppen Farbe und Symbol, `puzzle.js` (rechnet) und `puzzle-ansicht.js` (zeichnet) sind das Gruppenpuzzle, `meine-gruppe/` zeigt nach dem Scannen die eigene Gruppe. Keine echten Namen ins Repository legen, die Tests nutzen erfundene.
+- `gruppen-sitzplan/` – `kern.js` rechnet (CSV, Verteilen), `app.js` zeichnet, `untis.js` holt Kurse und Namen über ein Lesezeichen aus WebUntis, `teams.js` holt auf Wunsch Namen aus Microsoft Teams (Einrichtung: `EINRICHTUNG.md`, Werte in `konfig.js`), `runde.js` und `eintragen/` gehören zu „Klasse findet sich selbst“, `zeichen.js` gibt Gruppen Farbe und Symbol, `puzzle.js` (rechnet) und `puzzle-ansicht.js` (zeichnet) sind das Gruppenpuzzle, `meine-gruppe/` zeigt nach dem Scannen die eigene Gruppe. Keine echten Namen ins Repository legen, die Tests nutzen erfundene.
 - `tests/` – Tests mit Playwright
 
 ## Neues Werkzeug ergänzen

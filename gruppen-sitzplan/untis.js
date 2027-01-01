@@ -1,70 +1,54 @@
-/* Namen aus WebUntis: Ein Lesezeichen läuft auf der WebUntis-Seite, auf der die Lehrkraft schon angemeldet ist, und öffnet dieses Werkzeug.
-   Es kann nur zwei Seiten lesen, die das eigene Konto ohnehin sieht: „Mein Unterricht“ und „Schüler*innen im Unterricht“. Passwort und Sitzung
-   bleiben bei WebUntis, übergeben werden nur Tabellentexte, direkt von Tab zu Tab. Es ändert in WebUntis nichts. */
+/* Namen aus WebUntis: Ein Lesezeichen läuft auf der WebUntis-Seite, auf der die Lehrkraft schon angemeldet ist, und wechselt dann im selben Tab
+   zu diesem Werkzeug. Das geht auch in Safari auf dem iPad, weil weder ein neues Fenster noch ein Tab im Hintergrund nötig ist.
+   Gelesen werden nur „Mein Unterricht“ und „Schüler*innen im Unterricht“. Passwort und Sitzung bleiben bei WebUntis, dort wird nichts geändert.
+   Die Namen stehen im Teil der Adresse hinter dem #. Den schickt der Browser an keinen Server, und die Seite entfernt ihn sofort. */
 (function (global) {
   'use strict';
   const K = global.Kern, SEITE = location.origin + location.pathname.replace(/[^/]*$/, '');
-  // Läuft als Lesezeichen auf WebUntis und darf deshalb nichts von dieser Seite benutzen. Nach Änderungen muss das Lesezeichen neu angelegt werden.
-  function bruecke(seite) {
-    if (!/\.webuntis\.com$/.test(location.hostname)) { alert('Bitte erst WebUntis öffnen und anmelden, dann das Lesezeichen anklicken.'); return; }
-    const ziel = new URL(seite).origin, w = window.open(seite + '#untis', 'gruppen-sitzplan');
-    if (!w) { alert('Der Browser hat das neue Fenster blockiert. Bitte für WebUntis erlauben und noch einmal anklicken.'); return; }
-    const tabelle = async (pfad, id) => {
+  // Läuft auf WebUntis und darf nichts von dieser Seite benutzen. Nach Änderungen muss das Lesezeichen neu angelegt werden.
+  async function bruecke(seite) {
+    if (!/\.webuntis\.com$/.test(location.hostname)) { alert('Bitte erst WebUntis im Browser öffnen und anmelden, dann das Lesezeichen antippen.'); return; }
+    if (document.getElementById('gruppen-sitzplan')) return;
+    const info = document.createElement('div'); info.id = 'gruppen-sitzplan'; info.setAttribute('role', 'status');
+    info.style.cssText = 'position:fixed;top:30%;left:50%;transform:translateX(-50%);z-index:2147483647;background:#fff;color:#111;border:3px solid #006b9a;padding:24px;font:18px sans-serif';
+    info.textContent = 'Kurse werden gelesen …'; document.body.append(info);
+    const text = n => n ? n.textContent.replace(/\s+/g, ' ').trim() || (n.querySelector('[title]') || {}).title || '' : '';
+    const tabelle = async (pfad, id, namen) => {
       const a = await fetch('/WebUntis/' + pfad, { credentials: 'same-origin' }), t = a.ok && new DOMParser().parseFromString(await a.text(), 'text/html').getElementById(id);
-      if (!t) return null;
-      const text = n => n.textContent.replace(/\s+/g, ' ').trim();
-      return { kopf: [...t.querySelectorAll('th')].map(text), zeilen: [...t.querySelectorAll('tbody tr')].map(z => {
-        const v = /lessonstudentlist\?lsid=(\d+)&(?:amp;)?startDate=(\d+)/.exec(z.innerHTML); z.querySelectorAll('script, tooltip').forEach(s => s.remove());
-        return { id: v ? [v[1], v[2]] : null, zellen: [...z.children].map(c => text(c) || (c.querySelector('[title]') || {}).title || '') };
-      }) };
+      if (!t) throw 0;
+      const html = [...t.querySelectorAll('tbody tr')].map(z => z.innerHTML); t.querySelectorAll('script, tooltip').forEach(s => s.remove());
+      const kopf = [...t.querySelectorAll('th')].map(text), sp = namen.map(n => kopf.indexOf(n));
+      if (sp[0] < 0) throw 0;
+      return [...t.querySelectorAll('tbody tr')].map((z, i) => ({ html: html[i], w: sp.map(s => text(z.children[s])) }));
     };
-    if (window.gruppenSitzplan) removeEventListener('message', window.gruppenSitzplan);
-    window.gruppenSitzplan = async e => {
-      if (e.source !== w || e.origin !== ziel || !e.data) return;
-      const d = e.data, zahl = /^\d{1,12}$/; let t = null;
-      try {
-        if (d.untis === 'liste') t = await tabelle('lessonlist.do?my=true', 'lessonListForm.lessons');
-        else if (d.untis === 'schueler' && zahl.test(d.id) && zahl.test(d.tag)) t = await tabelle('lessonstudentlist.do?lsid=' + d.id + '&startDate=' + d.tag, 'lessonStudentListForm.assignedStudents');
-        else return;
-      } catch (x) { /* t bleibt leer */ }
-      w.postMessage({ untis: 'antwort', nr: d.nr, tabelle: t }, ziel);
-    };
-    addEventListener('message', window.gruppenSitzplan); w.focus();
+    try {
+      const l = (await tabelle('lessonlist.do?my=true', 'lessonListForm.lessons', ['Klasse', 'Schülergruppe', 'Fach'])).map(z => ({ w: z.w, v: /lessonstudentlist\?lsid=(\d+)&(?:amp;)?startDate=(\d+)/.exec(z.html) })).filter(z => z.v), aus = [];
+      for (const z of l) {
+        info.textContent = 'Kurs ' + (aus.length + 1) + ' von ' + l.length + ' wird gelesen …';
+        aus.push([...z.w, (await tabelle('lessonstudentlist.do?lsid=' + z.v[1] + '&startDate=' + z.v[2], 'lessonStudentListForm.assignedStudents', ['Familienname', 'Vorname', 'Geschlecht', 'Austrittsdatum'])).map(s => s.w)]);
+      }
+      location.href = seite + '#untis=' + encodeURIComponent(JSON.stringify(aus));
+    } catch (e) { alert('WebUntis hat keine Liste geliefert. Bist du noch angemeldet? Öffne „Unterricht“ und versuche es noch einmal.'); }
+    info.remove();
   }
-  const lesezeichen = () => 'javascript:' + encodeURIComponent('(' + bruecke + ')(' + JSON.stringify(SEITE) + ')');
+  const lesezeichen = () => 'javascript:' + encodeURIComponent('void(' + bruecke + ')(' + JSON.stringify(SEITE) + ')');
 
-  const VON = /^https:\/\/[\w-]+\.webuntis\.com$/; let nr = 0;
-  const gerufen = () => location.hash === '#untis' && !!global.opener;
-  function frage(inhalt) {
-    return new Promise((ja, nein) => {
-      const n = ++nr, fertig = f => { clearInterval(takt); clearTimeout(ende); removeEventListener('message', hoer); f(); };
-      const hoer = e => { if (e.source !== global.opener || !(VON.test(e.origin)) || !e.data || e.data.untis !== 'antwort' || e.data.nr !== n) return; fertig(() => e.data.tabelle ? ja(e.data.tabelle) : nein(new Error('WebUntis hat keine Liste geliefert. Bist du dort noch angemeldet? Melde dich neu an und klicke noch einmal auf das Lesezeichen.'))); };
-      // Die Frage enthält nichts Vertrauliches, deshalb darf sie an jede Adresse gehen. Antworten zählen nur von WebUntis.
-      const senden = () => { try { global.opener.postMessage({ ...inhalt, nr: n }, '*'); } catch (e) { /* Zeitablauf meldet es */ } };
-      const takt = setInterval(() => { if (!global.opener || global.opener.closed) fertig(() => nein(new Error('Der WebUntis-Tab ist geschlossen. Öffne ihn wieder und klicke noch einmal auf das Lesezeichen.'))); }, 500);
-      const ende = setTimeout(() => fertig(() => nein(new Error('WebUntis antwortet nicht. Klicke dort noch einmal auf das Lesezeichen.'))), 20000);
-      addEventListener('message', hoer); senden();
-    });
-  }
-  const spalte = (t, name, sonst) => { const i = t.kopf.indexOf(name); return i < 0 ? sonst : i; };
   const eng = t => t.toLowerCase().replace(/[\s_.-]/g, '');
   const text = x => K.sauber(typeof x === 'string' ? x : '').slice(0, 80);
-  function unterricht(t) {
-    const s = { klasse: spalte(t, 'Klasse', 3), gruppe: spalte(t, 'Schülergruppe', 4), fach: spalte(t, 'Fach', 5) };
-    const l = t.zeilen.filter(z => z.id).map(z => {
-      const klassen = text(z.zellen[s.klasse]), gruppe = text(z.zellen[s.gruppe]), fach = text(z.zellen[s.fach]), vorn = gruppe || klassen;
-      return { id: z.id[0], tag: z.id[1], klassen, name: !fach || eng(vorn).includes(eng(fach)) ? vorn || fach : vorn + ' ' + fach };
-    });
-    // Derselbe Kurs kann mehrmals im Plan stehen, auch als „Name_1“ neben „Name“. Einmal genügt.
-    const grund = a => { const n = a.name.replace(/_\d{1,2}$/, ''); return l.some(b => b.name === n && b.klassen === a.klassen) ? n : a.name; };
-    return l.filter((a, i) => a.name && a.name === grund(a) && l.findIndex(b => b.name === a.name && b.klassen === a.klassen) === i).sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
+  const weg = (d, heute) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(d || ''); return !!m && new Date(+m[3], m[2] - 1, +m[1] + 1) <= heute; };
+  // Liest den Teil hinter dem #. Ergebnis: [{ name, klassen, sus: [{ vor, nach, g }] }] oder null, wenn er beschädigt ist.
+  function lesen(roh, heute = new Date()) {
+    let d; try { d = JSON.parse(roh); } catch (e) { return null; }
+    if (!Array.isArray(d)) return null;
+    const l = d.slice(0, 100).filter(z => Array.isArray(z) && Array.isArray(z[3])).map(z => {
+      const klassen = text(z[0]), gruppe = text(z[1]), fach = text(z[2]), vorn = gruppe || klassen;
+      return { klassen, name: !fach || eng(vorn).includes(eng(fach)) ? vorn || fach : vorn + ' ' + fach,
+        sus: z[3].slice(0, 200).filter(s => Array.isArray(s) && !weg(s[3], heute)).map(s => ({ nach: text(s[0]), vor: text(s[1]), g: text(s[2]) })).filter(s => s.vor || s.nach) };
+    }).filter(u => u.name && u.sus.length);
+    // Derselbe Kurs kann mehrmals im Plan stehen, auch als „Name_1“ neben „Name“. Einmal genügt, wenn dieselben Personen darin sind.
+    const wer = u => u.sus.map(s => s.nach + '|' + s.vor).sort().join(), gleich = (a, b) => a.klassen === b.klassen && wer(a) === wer(b);
+    const doppelt = (u, i) => l.some((b, j) => gleich(u, b) && ((b.name === u.name && j < i) || (b.name !== u.name && b.name === u.name.replace(/_\d{1,2}$/, ''))));
+    return l.filter((u, i) => !doppelt(u, i)).sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
   }
-  function schueler(t, mitGeschlecht, heute = new Date()) {
-    const s = { nach: spalte(t, 'Familienname', 2), vor: spalte(t, 'Vorname', 3), g: spalte(t, 'Geschlecht', 4), aus: spalte(t, 'Austrittsdatum', 7) };
-    const weg = d => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(d || ''); return !!m && new Date(+m[3], m[2] - 1, +m[1] + 1) <= heute; };
-    return t.zeilen.filter(z => z.zellen.length > s.aus && !weg(z.zellen[s.aus])).map(z => ({ vor: text(z.zellen[s.vor]), nach: text(z.zellen[s.nach]), ...(mitGeschlecht ? { g: text(z.zellen[s.g]) } : {}) })).filter(x => x.vor || x.nach);
-  }
-  const liste = async () => unterricht(await frage({ untis: 'liste' }));
-  const holen = async (u, mitGeschlecht) => ({ name: u.name, sus: schueler(await frage({ untis: 'schueler', id: u.id, tag: u.tag }), mitGeschlecht) });
-  global.Untis = { lesezeichen, gerufen, liste, holen, unterricht, schueler };
+  global.Untis = { lesezeichen, lesen };
 })(window);

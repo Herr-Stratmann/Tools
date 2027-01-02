@@ -16,7 +16,7 @@ async function test(name, fn) {
   catch (e) { fehl++; console.log('  ✗ ' + name + '\n    ' + (e.stack || e).toString().split('\n').slice(0, 4).join('\n    ')); }
 }
 const KURSE = [[1, '10a, 10b', 'WPS9_Jgst10', 'WPS9'], [2, '10a, 10b', 'WPS9_Jgst10_1', 'WPS9'], [5, '9m', 'Kurs_2', 'Kurs'], [3, '8m', '', 'EK'], [4, '5k', '', 'RE']];
-const SUS = { 1: [['Adler', 'Ada', 'weiblich', ''], ['Birke', 'Ben', 'männlich', '']], 3: [['Celik', 'Cem', 'männlich', ''], ['Demir', 'Dilara', 'weiblich', ''], ['Alt', 'Weg', 'männlich', '31.07.2025'], ['Später', 'Sami', 'divers', '31.07.2099']], 4: [['<img src=x onerror=alert(1)>', 'Eva', 'weiblich', '']] };
+const GRUPPE = [['Adler', 'Ada', 'weiblich', ''], ['Birke', 'Ben', 'männlich', '']], SUS = { 2: GRUPPE, 5: [['Eiche', 'Emil', 'männlich', '']], 1: [['Adler', 'Ada', 'weiblich', ''], ['Birke', 'Ben', 'männlich', '']], 3: [['Celik', 'Cem', 'männlich', ''], ['Demir', 'Dilara', 'weiblich', ''], ['Alt', 'Weg', 'männlich', '31.07.2025'], ['Später', 'Sami', 'divers', '31.07.2099']], 4: [['<img src=x onerror=alert(1)>', 'Eva', 'weiblich', '']] };
 const esc = t => t.replace(/</g, '&lt;');
 const liste = () => `<table id="lessonListForm.lessons"><thead><tr>${['', 'Unterricht', 'Art', 'Klasse', 'Schülergruppe', 'Fach', 'Lehrkraft'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>` +
   KURSE.map(([i, k, g, f]) => `<tr><td></td><td>${i}</td><td></td><td><span><tooltip>${k}</tooltip> ${k} </span></td><td>${g}</td><td><span><tooltip>Langname</tooltip> ${f} </span></td><td><button></button><script>grupet.commands.loadContent('lessonstudentlist?lsid=${i}&startDate=20261228');</script></td></tr>`).join('') + '</tbody></table>';
@@ -24,8 +24,8 @@ const namen = i => `<table id="lessonStudentListForm.assignedStudents"><thead><t
   SUS[i].map(([n, v, g, a], j) => `<tr><td>${j + 1}</td><td></td><td>${esc(n)}</td><td>${v}</td><td><div class="icon" title="${g}"></div></td><td>8m</td><td></td><td>${a}</td><td></td></tr>`).join('') + '</tbody></table>';
 
 const browser = await chromium.launch();
-async function start({ abgemeldet = () => false } = {}) {
-  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'de-DE' }); c.setDefaultTimeout(8000); const anfragen = [];
+async function start({ abgemeldet = () => false, geraet = {} } = {}) {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'de-DE', ...geraet }); c.setDefaultTimeout(8000); const anfragen = [];
   await c.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.origin === UNTIS) {
@@ -41,62 +41,52 @@ async function start({ abgemeldet = () => false } = {}) {
   });
   c.on('page', p => p.on('pageerror', e => fehler.push(e.message)));
   const t = await c.newPage(); await t.goto(TOOL);
-  const lz = await t.getByRole('link', { name: 'Namen aus Untis' }).getAttribute('href');
+  const lz = await t.locator('a[href^="javascript:"]').getAttribute('href');
   const u = await c.newPage(); await u.goto(UNTIS + '/my-lessons');
-  // So führt der Browser ein Lesezeichen aus: entschlüsseln und auf der offenen Seite laufen lassen.
-  const klick = async () => { const neu = c.waitForEvent('page'); await u.evaluate(code => { (0, eval)(code); }, decodeURIComponent(lz.slice('javascript:'.length))); const p = await neu; await p.waitForLoadState(); return p; };
+  // So führt der Browser ein Lesezeichen aus: entschlüsseln und auf der offenen Seite laufen lassen. Ein neues Fenster ist verboten.
+  await c.addInitScript(() => { window.open = () => { throw new Error('neues Fenster'); }; });
+  const klick = async () => { if (!u.url().startsWith(UNTIS)) await u.goto(UNTIS + '/my-lessons'); await u.evaluate(code => { (0, eval)(code); }, decodeURIComponent(lz.slice('javascript:'.length))); return u; };
   const daten = p => p.evaluate(() => JSON.parse(localStorage.getItem('gruppen-sitzplan')));
   return { c, t, u, lz, klick, daten, anfragen };
 }
 const bild = async (p, n) => { if (process.argv.includes('--bilder')) { fs.mkdirSync(path.join(wurzel, 'tests/bilder'), { recursive: true }); await p.screenshot({ path: path.join(wurzel, 'tests/bilder', n + '.png') }); } };
 
+const gewaehlt = async (p, ...n) => { for (const x of n) await p.getByLabel(x).check(); await p.getByRole('button', { name: 'Übernehmen' }).click(); };
 await test('Lesezeichen: Kurse wählen, Namen übernehmen, Ausgetretene weg', async () => {
   const s = await start(); await bild(s.t, 'untis-einrichten'); const p = await s.klick();
   await p.getByText('Welche Kurse sollen übernommen werden?').waitFor(); await bild(p, 'untis-auswahl');
-  const kurse = await p.locator('.liste label').allTextContents();
-  assert.deepEqual(kurse, ['5k RE', '8m EK', 'Kurs_2 (9m)', 'WPS9_Jgst10 (10a, 10b)', 'Auch das Geschlecht aus WebUntis übernehmen, für gemischte Gruppen']);
-  assert.ok(!s.anfragen.some(a => a.includes('studentlist')), 'Namen erst nach Auswahl');
-  assert.equal(new URL(p.url()).hash, '');
-  await p.getByLabel('8m EK').check(); await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.getByText('8m EK: 3 Namen').waitFor();
+  assert.deepEqual(await p.locator('.liste label').allTextContents(), ['5k RE: 1 Namen', '8m EK: 3 Namen', 'Kurs_2 (9m): 1 Namen', 'WPS9_Jgst10 (10a, 10b): 2 Namen', 'Auch das Geschlecht aus WebUntis übernehmen, für gemischte Gruppen']);
+  assert.equal(new URL(p.url()).hash, ''); assert.ok(!(await s.daten(p))?.klassen?.length, 'nichts ohne Übernehmen gespeichert');
+  await gewaehlt(p, /^8m EK/); await p.getByText('8m EK: 3 Namen').waitFor();
   const k = (await s.daten(p)).klassen; assert.equal(k.length, 1); assert.deepEqual(k[0].sus.map(x => x.vor).sort(), ['Cem', 'Dilara', 'Sami']); assert.ok(k[0].sus.every(x => !x.g));
-  assert.ok(s.anfragen.every(a => a.startsWith('GET ')));
-  await s.c.close();
+  assert.ok(s.anfragen.every(a => a.startsWith('GET '))); await s.c.close();
 });
 await test('Zweiter Abruf erneuert nur die Namen, Geschlecht auf Wunsch', async () => {
-  const s = await start(); let p = await s.klick();
-  await p.getByLabel('8m EK').check(); await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.getByText('8m EK: 3 Namen').waitFor();
-  const vorher = (await s.daten(p)).klassen[0]; await p.close(); await s.u.waitForTimeout(700); /* Browser räumt den Tab auf */ SUS[3].push(['Neu', 'Nora', 'weiblich', '']);
-  p = await s.klick(); assert.ok(await p.getByLabel('8m EK').isChecked()); await p.getByLabel(/Auch das Geschlecht/).check();
-  await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.getByText('8m EK: 1 neu, 0 entfernt').waitFor();
+  const s = await start(), p = await s.klick(); await gewaehlt(p, /^8m EK/); await p.getByText('8m EK: 3 Namen').waitFor();
+  const vorher = (await s.daten(p)).klassen[0]; SUS[3].push(['Neu', 'Nora', 'weiblich', '']);
+  await s.klick(); assert.ok(await p.getByLabel(/^8m EK/).isChecked()); await gewaehlt(p, /Auch das Geschlecht/); await p.getByText('8m EK: 1 neu, 0 entfernt').waitFor();
   const nach = (await s.daten(p)).klassen[0]; for (const x of vorher.sus) assert.ok(nach.sus.some(y => y.id === x.id));
-  assert.deepEqual(Object.fromEntries(nach.sus.map(x => [x.vor, x.g])), { Cem: 'm', Dilara: 'w', Sami: 'd', Nora: 'w' });
-  // Der andere offene Tab hat den neuen Stand und überschreibt ihn nicht.
-  await s.t.getByRole('tab', { name: 'Klasse', exact: true }).waitFor(); await s.c.close();
+  assert.deepEqual(Object.fromEntries(nach.sus.map(x => [x.vor, x.g])), { Cem: 'm', Dilara: 'w', Sami: 'd', Nora: 'w' }); await s.c.close();
 });
-await test('Zweiter Klick, während das Werkzeug noch offen ist: derselbe Tab fragt neu', async () => {
-  const s = await start(), p = await s.klick(); await p.getByRole('button', { name: 'Abbrechen' }).click(); await p.getByText('Welche Kurse').waitFor({ state: 'detached' });
-  const n = s.c.pages().length; await s.u.evaluate(code => { (0, eval)(code); }, decodeURIComponent(s.lz.slice('javascript:'.length)));
-  await p.getByText('Welche Kurse').waitFor(); assert.equal(s.c.pages().length, n);
-  await p.getByLabel('8m EK').check(); await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.getByText(/8m EK: \d Namen/).waitFor(); await s.c.close();
+await test('iPad: Anleitung offen, kopierter Code ist das Lesezeichen, Abruf im selben Tab', async () => {
+  const s = await start({ geraet: { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'] } });
+  await s.t.bringToFront(); assert.ok(await s.t.getByText('WebUntis in Safari öffnen').isVisible()); await bild(s.t, 'untis-ipad');
+  await s.t.getByRole('button', { name: 'Code kopieren' }).tap(); await s.t.getByText('Code kopiert').waitFor();
+  const code = await s.t.evaluate(() => navigator.clipboard.readText()); assert.equal(code, s.lz); assert.ok(!/\s/.test(code));
+  const n = s.c.pages().length, p = await s.klick(); await gewaehlt(p, /^WPS9/); await p.getByText('WPS9_Jgst10: 2 Namen').waitFor(); assert.equal(s.c.pages().length, n); await s.c.close();
 });
-await test('Namen mit Sonderzeichen bleiben Text', async () => {
-  const s = await start(), p = await s.klick(); await p.getByLabel('5k RE').check(); await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.getByText('5k RE: 1 Namen').waitFor();
-  assert.equal(await p.locator('img[src="x"]').count(), 0); await s.c.close();
+await test('Gleicher Name mit anderen Personen bleibt getrennt', async () => {
+  SUS[2] = [['Falke', 'Fatma', 'weiblich', '']]; const s = await start(), p = await s.klick(); await p.getByText('WPS9_Jgst10_1 (10a, 10b): 1 Namen').waitFor(); SUS[2] = GRUPPE; await s.c.close();
 });
-await test('Abgemeldet und geschlossener WebUntis-Tab: klare Meldung, Daten bleiben', async () => {
-  let ab = true; const s = await start({ abgemeldet: () => ab }); let p = await s.klick(); await p.getByText('Bist du dort noch angemeldet?').waitFor(); await p.close(); await s.u.waitForTimeout(700);
-  ab = false; p = await s.klick(); await p.getByLabel('8m EK').check(); await s.u.close(); await p.getByRole('button', { name: 'Übernehmen' }).click();
-  await p.getByText('Der WebUntis-Tab ist geschlossen').waitFor(); assert.ok(await p.getByLabel('8m EK').isVisible()); await s.c.close();
+await test('Namen mit Sonderzeichen bleiben Text, auch in untergeschobenen Links', async () => {
+  const s = await start(), p = await s.klick(); await gewaehlt(p, /^5k RE/); await p.getByText('5k RE: 1 Namen').waitFor(); assert.equal(await p.locator('img[src="x"]').count(), 0);
+  for (const h of ['#untis=%E0%A4%A', '#untis=abc', '#untis={}', '#untis=[[1,2,3,[[1]]],null,7]', '#untis']) { await p.goto('about:blank'); await p.goto(TOOL + h); await p.locator('.meldung').first().waitFor(); assert.equal((await s.daten(p)).klassen.length, 1); assert.equal(new URL(p.url()).hash, ''); }
+  await s.c.close();
 });
-await test('Fremde Seiten bekommen nichts und können nichts unterschieben', async () => {
-  const s = await start(); const p = await s.klick(); await p.getByText('Welche Kurse').waitFor();
-  const vorher = s.anfragen.length;
-  await s.u.evaluate(() => { window.postMessage({ untis: 'liste', nr: 1 }, '*'); }); await p.evaluate(() => opener.postMessage({ untis: 'schueler', id: '1&x=2', tag: '1', nr: 9 }, '*')); await s.u.waitForTimeout(300);
-  assert.equal(s.anfragen.length, vorher);
-  // Eine Seite, die nicht WebUntis ist, öffnet das Werkzeug und antwortet mit einer falschen Liste.
-  const b = await s.c.newPage(); await b.goto('https://herr-stratmann.github.io/Tools/gibtsnicht'); const neu = s.c.waitForEvent('page');
-  await b.evaluate(t => { const w = window.open(t + '#untis'); addEventListener('message', e => w.postMessage({ untis: 'antwort', nr: e.data.nr, tabelle: { kopf: [], zeilen: [{ id: ['1', '1'], zellen: ['', '', '', 'Falsch', '', 'X'] }] } }, '*')); }, TOOL);
-  const f = await neu; await f.getByText('WebUntis wird gelesen').waitFor(); await f.waitForTimeout(500); assert.equal(await f.getByText('Falsch').count(), 0); await s.c.close();
+await test('Abgemeldet oder falsche Seite: klare Meldung, kein Wechsel', async () => {
+  const s = await start({ abgemeldet: () => true }); let m = ''; s.u.on('dialog', d => { m = d.message(); d.accept(); }); await s.klick(); await s.u.waitForFunction(() => !document.getElementById('gruppen-sitzplan'));
+  assert.match(m, /noch angemeldet/); assert.ok(s.u.url().startsWith(UNTIS));
+  await s.t.evaluate(() => { window.alert = x => { window.gesagt = x; }; }); await s.t.evaluate(c => { (0, eval)(c); }, decodeURIComponent(s.lz.slice(11))); assert.match(await s.t.evaluate(() => window.gesagt), /erst WebUntis/); await s.c.close();
 });
 await test('Keine Skriptfehler, keine fremden Anfragen', async () => assert.deepEqual(fehler, []));
 await browser.close();

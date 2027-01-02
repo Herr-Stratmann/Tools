@@ -104,34 +104,31 @@
   }
 
   /* ---------- WebUntis ---------- */
-  async function untisHolen() {
-    if (!Untis.gerufen()) return;
+  function untisLesen() {
+    const h = location.hash; if (!h.startsWith('#untis')) return;
     history.replaceState(null, '', location.pathname + location.search);
-    S.reiter = 'klasse'; untis = []; teams = null; vorschau = null; meldung = ''; zeichnen(); scrollTo(0, 0);
-    try { untis = await Untis.liste(); if (!untis.length) throw new Error('In „Mein Unterricht“ stehen bei WebUntis keine Kurse. Nimm stattdessen die CSV-Datei.'); } catch (e) { untis = null; meldung = e.message; }
-    zeichnen();
+    let roh = ''; try { roh = decodeURIComponent(h.slice(7)); } catch (e) { /* unten gemeldet */ }
+    untis = Untis.lesen(roh); teams = null; vorschau = null; S.reiter = 'klasse';
+    meldung = h === '#untis' ? 'Dieses Lesezeichen ist veraltet. Bitte lösche es und lege es unten neu an.' : !untis ? 'Die Namen sind nicht vollständig angekommen. Bitte tippe in WebUntis noch einmal auf das Lesezeichen.' : untis.length ? '' : 'In „Mein Unterricht“ stehen bei WebUntis keine Kurse mit Namen.';
+    if (untis && !untis.length) untis = null;
+    zeichnen(); scrollTo(0, 0);
   }
   function untisBlock() {
-    if (!untis.length || laedt) return el('section', { class: 'block', role: 'status' }, el('h2', { text: 'WebUntis wird gelesen …' }));
     const kaesten = untis.map(u => el('input', { type: 'checkbox', checked: S.klassen.some(k => k.name === u.name) }));
     const g = el('input', { type: 'checkbox' });
     return el('section', { class: 'block' }, el('h2', { text: 'Welche Kurse sollen übernommen werden?' }),
-      el('p', { class: 'hilfe', text: 'Das ist dein Unterricht aus WebUntis. Erst beim Übernehmen werden die Namen gelesen. Gibt es den Kurs schon, wird nur die Namensliste erneuert, Sitzplan und Regeln bleiben.' }),
-      el('ul', { class: 'liste' }, untis.map((u, i) => el('li', {}, el('label', {}, kaesten[i], u.name + (u.klassen && !u.name.startsWith(u.klassen) ? ` (${u.klassen})` : ''))))),
+      el('p', { class: 'hilfe', text: 'Das ist dein Unterricht aus WebUntis. Gespeichert wird nur, was du übernimmst. Gibt es den Kurs schon, wird nur die Namensliste erneuert, Sitzplan und Regeln bleiben.' }),
+      el('ul', { class: 'liste' }, untis.map((u, i) => el('li', {}, el('label', {}, kaesten[i], u.name + (u.klassen && !u.name.startsWith(u.klassen) ? ` (${u.klassen})` : '') + `: ${u.sus.length} Namen`)))),
       el('ul', { class: 'liste', style: 'columns:auto;margin-top:1rem' }, el('li', {}, el('label', {}, g, 'Auch das Geschlecht aus WebUntis übernehmen, für gemischte Gruppen'))),
       el('div', { class: 'zeile' },
-        knopf('Übernehmen', async () => {
+        knopf('Übernehmen', () => {
           const l = untis.filter((_, i) => kaesten[i].checked); if (!l.length) return;
-          const mit = g.checked; laedt = true; meldung = ''; zeichnen();
-          try {
-            const k = []; for (const u of l) k.push(await Untis.holen(u, mit));
-            const voll = k.filter(x => x.sus.length); if (!voll.length) throw new Error('In diesen Kursen stehen keine Namen.');
-            untis = null; laedt = false; uebernehmen(voll);
-          } catch (e) { laedt = false; meldung = e.message; zeichnen(); }
+          untis = null; uebernehmen(l.map(u => ({ name: u.name, sus: u.sus.map(s => ({ vor: s.vor, nach: s.nach, ...(g.checked ? { g: s.g } : {}) })) })));
         }, 'knopf--primaer'),
         knopf('Abbrechen', () => { untis = null; meldung = ''; zeichnen(); })));
   }
 
+  const tablet = matchMedia('(pointer: coarse)').matches;
   function importBlock() {
     if (untis) return untisBlock();
     if (laedt || teams) return teamsBlock();
@@ -150,12 +147,19 @@
     return el('section', { class: 'block' }, el('h2', { text: 'Namen einlesen' }),
       Teams.bereit() ? el('div', { class: 'zeile' }, knopf('Aus Teams holen', teamsHolen, 'knopf--primaer')) : null,
       el('h3', { text: 'Aus WebUntis', style: 'margin-top:1.5rem' }),
-      el('p', { class: 'hilfe', text: 'Einmal einrichten, danach genügt ein Klick. Das geht am Computer, zum Beispiel in Chrome auf dem Mac.' }),
-      el('ol', { class: 'schritte' },
-        el('li', { text: 'Lesezeichenleiste einblenden: Am Mac Umschalt, Befehl und B, unter Windows Umschalt, Strg und B.' }),
-        el('li', {}, 'Diesen Knopf mit der Maus in die Leiste ziehen: ', el('a', { class: 'knopf knopf--klein', href: Untis.lesezeichen(), onclick: e => { e.preventDefault(); meldung = 'Nicht klicken, sondern mit der Maus in die Lesezeichenleiste ziehen.'; zeichnen(); } }, 'Namen aus Untis')),
-        el('li', { text: 'In WebUntis anmelden und dort auf „Namen aus Untis“ klicken. Diese Seite öffnet sich, und du wählst deine Kurse.' })),
-      el('p', { class: 'hilfe', text: 'Das Lesezeichen liest nur die Liste deines Unterrichts und die Namen der gewählten Kurse. Passwort und Anmeldung bleiben bei WebUntis, dort wird nichts geändert.' }),
+      el('p', { class: 'hilfe', text: 'Einmal ein Lesezeichen anlegen, danach genügt es, in WebUntis darauf zu tippen. Das geht mit dem Browser, nicht in der Untis-App.' }),
+      el('details', { open: tablet }, el('summary', { text: 'Auf dem iPad einrichten' }),
+        el('ol', { class: 'schritte' },
+          el('li', {}, 'Diese Seite in Safari öffnen und hier tippen: ', knopf('Code kopieren', async () => { try { await navigator.clipboard.writeText(Untis.lesezeichen()); meldung = 'Code kopiert. Jetzt das Lesezeichen anlegen.'; } catch (e) { meldung = 'Kopieren hat der Browser nicht erlaubt.'; } zeichnen(); }, 'knopf--klein')),
+          el('li', { text: 'In Safari auf „Teilen“ und „Lesezeichen hinzufügen“ tippen. Als Namen „Namen aus Untis“ eintragen, als Ort „Favoriten“ wählen und sichern.' }),
+          el('li', { text: 'Die Lesezeichen öffnen, den Eintrag gedrückt halten und „Bearbeiten“ wählen. Die Adresse löschen, den Code einsetzen und sichern.' }),
+          el('li', { text: 'WebUntis in Safari öffnen, anmelden und in den Lesezeichen auf „Namen aus Untis“ tippen. Dann wählst du hier deine Kurse.' }))),
+      el('details', { open: !tablet }, el('summary', { text: 'Am Computer einrichten' }),
+        el('ol', { class: 'schritte' },
+          el('li', { text: 'Lesezeichenleiste einblenden: Am Mac Umschalt, Befehl und B, unter Windows Umschalt, Strg und B.' }),
+          el('li', {}, 'Diesen Knopf mit der Maus in die Leiste ziehen: ', el('a', { class: 'knopf knopf--klein', href: Untis.lesezeichen(), onclick: e => { e.preventDefault(); meldung = 'Nicht klicken, sondern mit der Maus in die Lesezeichenleiste ziehen.'; zeichnen(); } }, 'Namen aus Untis')),
+          el('li', { text: 'In WebUntis anmelden und dort auf „Namen aus Untis“ klicken. Dann wählst du hier deine Kurse.' }))),
+      el('p', { class: 'hilfe', text: 'Das Lesezeichen liest nur die Namenslisten deines eigenen Unterrichts und gibt sie direkt an diese Seite weiter. Passwort und Anmeldung bleiben bei WebUntis, dort wird nichts geändert.' }),
       el('details', {}, el('summary', { text: 'Stattdessen eine CSV-Datei verwenden' }),
       el('ol', { class: 'schritte' },
         el('li', { text: 'In WebUntis im Browser „Stammdaten“ und dann „Schüler*innen“ öffnen.' }),
@@ -226,7 +230,7 @@
     S.reiter = 'klasse'; if (l) pruefen([l]); else { meldung = 'Der Link zur Lerngruppe ist unvollständig oder beschädigt.'; zeichnen(); }
     if (l) scrollTo(0, 0);
   }
-  addEventListener('hashchange', () => { linkLesen(); untisHolen(); });
+  addEventListener('hashchange', () => { linkLesen(); untisLesen(); });
   // Ein zweiter Tab hat gespeichert: dessen Stand übernehmen, statt ihn später zu überschreiben.
   addEventListener('storage', e => { if (e.key !== SCHLUESSEL || !e.newValue) return; try { const g = JSON.parse(e.newValue); if (Array.isArray(g.klassen)) { S = { ...g, aktiv: g.klassen.some(k => k.id === S.aktiv) ? S.aktiv : g.aktiv, reiter: S.reiter }; wahl = null; liveZeichnen(); } } catch (x) { /* eigener Stand bleibt */ } });
   function loeschKnopf(text, fn) {
@@ -527,7 +531,7 @@
   const dunkel = () => document.documentElement.dataset.theme === 'dark';
   const themaText = () => { themaKnopf.textContent = dunkel() ? 'Hell' : 'Dunkel'; };
   themaKnopf.addEventListener('click', () => { const t = dunkel() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEMA, t); } catch (e) { /* egal */ } themaText(); });
-  themaText(); zeichnen(); verbinden(); linkLesen(); untisHolen();
+  themaText(); zeichnen(); verbinden(); linkLesen(); untisLesen();
   if (Teams.bereit() && location.hash.includes('state=')) {
     S.reiter = 'klasse';
     mitTeams(async () => { if (await Teams.rueckkehr()) teams = await Teams.liste(); });
